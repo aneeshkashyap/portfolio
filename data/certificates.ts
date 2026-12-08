@@ -4,6 +4,13 @@ export interface CertificateSignatory {
   organization: string;
 }
 
+export interface SnapshotMetric {
+  label: string;
+  value: string;
+  sublabel: string;
+  accent?: "emerald" | "cyan" | "white" | "amber";
+}
+
 export interface TechnicalDetails {
   modelsUsed: string[];
   metrics: { label: string; value: string }[];
@@ -21,17 +28,34 @@ export interface CertificateData {
   yearOfStudy: string;
   college: string;
   organizedBy: string;
+  shortOrg: string;
   departmentOrganizer: string;
+  issuingAuthority: string;
+  eventScope: string;
   date: string;
   formattedDate: string;
   rankBadge: string;
-  teamName: string;
+  teamName?: string;
+  teamLabel?: string;
   teammate: string;
-  credentialId: string;
+  teammates: string[];
+  credentialId?: string;
+  verificationNote?: string;
   imageAsset: string;
+  downloadFilename: string;
   status: "Verified Authentic" | "Active";
   category: "Machine Learning" | "Hackathon" | "Academic" | "Data Science";
   summary: string;
+  highlightBox: {
+    title: string;
+    text: string;
+  };
+  caseStudyTabLabel: string;
+  storyButtonLabel: string;
+  solutionSectionTitle: string;
+  highlightsSectionTitle: string;
+  takeawaysSectionTitle: string;
+  snapshotMetrics: SnapshotMetric[];
   narrativeStory: {
     overview: string;
     theChallenge: string;
@@ -51,6 +75,130 @@ export interface CertificateData {
 
 export const certificatesData: CertificateData[] = [
   {
+    id: "clash-of-commits-2026",
+    title: "Clash of Commits — 24-Hour Hackathon",
+    event: "Clash of Commits",
+    awardType: "Certificate of Participation",
+    recipientName: "ANEESH KASHYAP K S",
+    department: "Computer Science and Engineering (CSE)",
+    yearOfStudy: "3rd Year",
+    college: "Sri Venkateswara College of Engineering (SVCE)",
+    organizedBy: "IEEE Robotics & Automation Society, SENSE & Atom Robotics",
+    shortOrg: "VIT Chennai · SENSE & IEEE RAS",
+    departmentOrganizer: "VIT Chennai (School of Electronics Engineering — SENSE)",
+    issuingAuthority: "IEEE RAS, SENSE & Atom Robotics",
+    eventScope: "24-Hour Hackathon · VIT Chennai",
+    date: "2026-12-04",
+    formattedDate: "4–5 December 2026",
+    rankBadge: "24-Hour Hackathon",
+    teamLabel: "5-Member Team",
+    teammate: "Ananya Kannan, T Fayaz Ahmed, Akshaya, Gayatri V",
+    teammates: ["Ananya Kannan", "T Fayaz Ahmed", "Akshaya", "Gayatri V"],
+    verificationNote: "Officially issued at VIT Chennai · 4–5 December 2026",
+    imageAsset: "/certificates/clash-of-commits-2026.jpg",
+    downloadFilename: "Clash_of_Commits_2026_Certificate_Aneesh_Kashyap.jpg",
+    status: "Verified Authentic",
+    category: "Hackathon",
+    summary:
+      "Participated in Clash of Commits, an intensive 24-hour hackathon held on 4–5 December 2026 at VIT Chennai, organized by IEEE Robotics & Automation Society, SENSE, and Atom Robotics. Collaborated closely in a 5-member team alongside Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.",
+    highlightBox: {
+      title: "Team Collaboration & 24-Hour Sprint:",
+      text: "Worked alongside teammates Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V throughout the 24-hour hackathon at VIT Chennai—combining creativity, perseverance, and collaborative execution in a true battle of ideas."
+    },
+    caseStudyTabLabel: "Hackathon Story",
+    storyButtonLabel: "Event Story & Team",
+    solutionSectionTitle: "Teamwork & 24-Hour Execution",
+    highlightsSectionTitle: "Event & Collaboration Highlights",
+    takeawaysSectionTitle: "Key Experience Takeaways",
+    snapshotMetrics: [
+      {
+        label: "Format",
+        value: "24 Hours",
+        sublabel: "Non-Stop Hackathon",
+        accent: "emerald"
+      },
+      {
+        label: "Host Venue",
+        value: "VIT Chennai",
+        sublabel: "4–5 December 2026",
+        accent: "cyan"
+      },
+      {
+        label: "Team Size",
+        value: "5 Members",
+        sublabel: "Cross-Functional Squad",
+        accent: "white"
+      },
+      {
+        label: "Organizers",
+        value: "IEEE RAS & SENSE",
+        sublabel: "With Atom Robotics",
+        accent: "amber"
+      }
+    ],
+    narrativeStory: {
+      overview:
+        "On 4–5 December 2026, participated in Clash of Commits, a 24-hour hackathon hosted at VIT Chennai and jointly organized by the IEEE Robotics & Automation Society, School of Electronics Engineering (SENSE), and Atom Robotics.",
+      theChallenge:
+        "Over an intense 24-hour build window, teams were challenged to conceptualize, engineer, and iterate on a working technical solution under tight time constraints—turning raw ideas into demonstrable prototypes amidst continuous rounds of evaluation.",
+      theProcess:
+        "Working side by side with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V, we divided responsibilities across ideation, architecture, implementation, debugging, and presentation—maintaining momentum through overnight coding sprints and rapid iteration.",
+      theSolution:
+        "By combining diverse perspectives across our 5-member team, we coordinated commits cleanly, resolved integration bottlenecks quickly, and refined our prototype to address the problem statement with clarity and practical focus.",
+      theResult:
+        "Completed the full 24-hour Clash of Commits sprint at VIT Chennai and received the official Certificate of Participation recognizing our creativity, perseverance, and spirit of collaboration.",
+      takeaway:
+        "Building under a 24-hour clock with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V reinforced how clear communication, shared ownership, and steady teamwork turn high-pressure hackathons into rewarding engineering experiences."
+    },
+    technicalDetails: {
+      modelsUsed: ["Rapid Prototyping", "Team Git Workflow", "Problem Solving", "Pitching"],
+      metrics: [
+        { label: "Duration", value: "24 Hours" },
+        { label: "Host Campus", value: "VIT Chennai" },
+        { label: "Team Size", value: "5 Collaborators" },
+        { label: "Dates", value: "4–5 Dec 2026" }
+      ],
+      featureEngineeringHighlights: [
+        "24-hour continuous ideation, engineering, and rapid prototyping sprint at VIT Chennai",
+        "Coordinated multi-member team workflow alongside Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V",
+        "Jointly organized by IEEE Robotics & Automation Society, SENSE, and Atom Robotics",
+        "Focused on creative problem-solving, iterative commits, and collaborative delivery"
+      ],
+      keyTakeaways: [
+        "Effective task delegation across a 5-person team keeps momentum high during 24-hour sprints",
+        "Rapid prototyping and frequent integration checks prevent last-hour bottlenecks",
+        "Strong peer collaboration amplifies both technical execution and final presentation quality"
+      ]
+    },
+    signatories: [
+      {
+        name: "Dr. Saranyanair M",
+        role: "Faculty Coordinator",
+        organization: "VIT Chennai"
+      },
+      {
+        name: "Dr. Berlin Hency V",
+        role: "Faculty Coordinator",
+        organization: "VIT Chennai"
+      },
+      {
+        name: "Dr. A. Ravi Sankar",
+        role: "Dean, SENSE",
+        organization: "VIT Chennai"
+      }
+    ],
+    tags: [
+      "Hackathon",
+      "24-Hour Sprint",
+      "VIT Chennai",
+      "IEEE RAS",
+      "SENSE",
+      "Atom Robotics",
+      "Team Collaboration",
+      "Rapid Prototyping"
+    ]
+  },
+  {
     id: "heatcode-2025",
     title: "HEATCODE 2025 ML Competition",
     event: "HeatCode 2025",
@@ -60,18 +208,59 @@ export const certificatesData: CertificateData[] = [
     yearOfStudy: "2nd Year",
     college: "Sri Venkateswara College of Engineering (SVCE)",
     organizedBy: "FODSE (Forum Of Data Science Engineers)",
+    shortOrg: "SVCE FODSE",
     departmentOrganizer: "Artificial Intelligence and Data Science, Department of Computer Science and Engineering",
+    issuingAuthority: "FODSE & Dept. of AI&DS / CSE",
+    eventScope: "Competitive Machine Learning Hackathon",
     date: "2025-08-30",
     formattedDate: "30th August 2025",
     rankBadge: "Top 10 Leaderboard Finish",
     teamName: "Pair-o-dox",
+    teamLabel: "Team Pair-o-dox",
     teammate: "Ananya Kannan",
+    teammates: ["Ananya Kannan"],
     credentialId: "SVCE-FODSE-HC25-PAIR09",
     imageAsset: "/certificates/heatcode-2025.png",
+    downloadFilename: "HEATCODE_2025_Certificate_Aneesh_Kashyap.png",
     status: "Verified Authentic",
     category: "Machine Learning",
     summary:
       "Engineered an ensemble of XGBoost and LightGBM regressors to predict Chennai's Sunday temperature during a high-intensity hackathon, clinching a Top 10 leaderboard finish against university seniors and peers.",
+    highlightBox: {
+      title: "The Architecture Decision:",
+      text: "Together with teammate Ananya Kannan, we built an ensemble of XGBoost and LightGBM regressors with cyclic temporal features and humidity interaction terms, securing a Top 10 position on the Kaggle leaderboard."
+    },
+    caseStudyTabLabel: "ML Case Study",
+    storyButtonLabel: "ML Story & Leaderboard",
+    solutionSectionTitle: "The Ensemble Architecture & Top 10 Result",
+    highlightsSectionTitle: "Feature Engineering Highlights",
+    takeawaysSectionTitle: "Key Methodological Takeaways",
+    snapshotMetrics: [
+      {
+        label: "Leaderboard Finish",
+        value: "Top 10",
+        sublabel: "Kaggle Competition",
+        accent: "emerald"
+      },
+      {
+        label: "Team Name",
+        value: "Pair-o-dox",
+        sublabel: "2-Person Collaborative ML",
+        accent: "cyan"
+      },
+      {
+        label: "Ensemble Models",
+        value: "XGBoost + LightGBM",
+        sublabel: "Gradient Boosted Trees",
+        accent: "white"
+      },
+      {
+        label: "Target Task",
+        value: "Sunday Temp Predict",
+        sublabel: "Chennai Weather Data",
+        accent: "amber"
+      }
+    ],
     narrativeStory: {
       overview:
         "On 30th August 2025, participated in HEATCODE, a competitive machine learning hackathon organized by FODSE (Forum Of Data Science Engineers), Department of CSE and AI&DS at Sri Venkateswara College of Engineering.",

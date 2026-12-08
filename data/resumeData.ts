@@ -321,6 +321,13 @@ export const currentlyExploring: ExploringTopic[] = [
 
 export const verifiedAchievements: Achievement[] = [
   {
+    name: "Clash of Commits — 24-Hour Hackathon",
+    organization: "IEEE RAS, SENSE & Atom Robotics · VIT Chennai",
+    year: "2026",
+    context: "Participated in the 24-hour hackathon (4–5 Dec 2026), collaborating with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.",
+    type: "Competition"
+  },
+  {
     name: "HEATCODE 2025 — Top 10 ML Finalist",
     organization: "FODSE, Sri Venkateswara College of Engineering",
     year: "2025",

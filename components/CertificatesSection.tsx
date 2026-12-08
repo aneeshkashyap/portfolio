@@ -4,13 +4,9 @@ import React, { useState } from "react";
 import certificatesData, { CertificateData } from "@/data/certificates";
 import CertificateModal from "./CertificateModal";
 import {
-  Award,
   ShieldCheck,
-  Calendar,
   Users,
   Cpu,
-  ChevronRight,
-  ExternalLink,
   Eye,
   Sparkles,
   Trophy,
@@ -18,6 +14,7 @@ import {
 
 export default function CertificatesSection() {
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateData | null>(null);
+  const [modalInitialTab, setModalInitialTab] = useState<"certificate" | "caseStudy" | "verification">("certificate");
   const [activeTab, setActiveTab] = useState<string>("All");
 
   const categories = ["All", "Machine Learning", "Hackathons & Competitions"];
@@ -26,9 +23,19 @@ export default function CertificatesSection() {
     if (activeTab === "All") return true;
     if (activeTab === "Machine Learning") return cert.category === "Machine Learning";
     if (activeTab === "Hackathons & Competitions")
-      return cert.tags.includes("Competitive Coding") || cert.tags.includes("Kaggle");
+      return (
+        cert.category === "Hackathon" ||
+        cert.tags.includes("Hackathon") ||
+        cert.tags.includes("Competitive Coding") ||
+        cert.tags.includes("Kaggle")
+      );
     return true;
   });
+
+  const openModal = (cert: CertificateData, tab: "certificate" | "caseStudy" | "verification" = "certificate") => {
+    setModalInitialTab(tab);
+    setSelectedCertificate(cert);
+  };
 
   return (
     <section id="certificates" className="w-full max-w-6xl mx-auto py-16 px-4 sm:px-6 relative z-10">
@@ -43,7 +50,7 @@ export default function CertificatesSection() {
             Certifications &amp; Hackathons
           </h2>
           <p className="text-zinc-400 text-sm sm:text-base mt-2 max-w-2xl font-sans">
-            Verified academic credentials, competitive hackathon standings, and data science awards with full technical documentation and authentic issuance records.
+            Verified academic credentials, competitive hackathon standings, and collaborative engineering events with full documentation and official issuance records.
           </p>
         </div>
 
@@ -80,7 +87,7 @@ export default function CertificatesSection() {
               <div className="lg:col-span-6 flex flex-col justify-between space-y-4">
                 {/* Mini interactive preview of the actual certificate */}
                 <div
-                  onClick={() => setSelectedCertificate(cert)}
+                  onClick={() => openModal(cert, "certificate")}
                   className="relative group/preview rounded-2xl overflow-hidden cursor-pointer border border-zinc-700/60 shadow-lg hover:shadow-emerald-500/10 transition-all hover:scale-[1.01] bg-zinc-900"
                 >
                   <img
@@ -107,15 +114,15 @@ export default function CertificatesSection() {
                 <div className="flex items-center justify-between text-xs font-mono text-zinc-400 px-2">
                   <div className="flex items-center gap-1.5 text-emerald-400">
                     <ShieldCheck size={14} />
-                    <span>Verified Academic Credential</span>
+                    <span>Verified Official Credential</span>
                   </div>
                   <span className="text-[11px] text-zinc-500">
-                    ID: {cert.credentialId}
+                    {cert.credentialId ? `ID: ${cert.credentialId}` : cert.shortOrg}
                   </span>
                 </div>
               </div>
 
-              {/* Right Column: Narrative Context & Technical Breakthrough */}
+              {/* Right Column: Narrative Context & Technical Highlights */}
               <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
                 <div>
                   {/* Badges Bar */}
@@ -128,7 +135,7 @@ export default function CertificatesSection() {
                       {cert.formattedDate}
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 text-[11px] font-mono">
-                      Team {cert.teamName}
+                      {cert.teamLabel ?? (cert.teamName ? `Team ${cert.teamName}` : "Team Collaboration")}
                     </span>
                   </div>
 
@@ -136,13 +143,13 @@ export default function CertificatesSection() {
                   <h3 className="text-2xl font-bold font-mono text-white tracking-tight">
                     {cert.title}
                   </h3>
-                  <div className="text-sm font-mono text-emerald-400 mt-1 flex items-center gap-2">
+                  <div className="text-sm font-mono text-emerald-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span>{cert.organizedBy}</span>
                     <span>•</span>
-                    <span className="text-zinc-400">{cert.college}</span>
+                    <span className="text-zinc-400">{cert.departmentOrganizer}</span>
                   </div>
 
-                  {/* Summary / Challenge Description */}
+                  {/* Summary / Event Description */}
                   <p className="text-zinc-300 text-sm leading-relaxed font-sans mt-3">
                     {cert.summary}
                   </p>
@@ -164,16 +171,34 @@ export default function CertificatesSection() {
                     ))}
                   </div>
 
-                  {/* Key Technical Highlights */}
+                  {/* Key Technical / Collaboration Highlight */}
                   <div className="mt-4 p-3.5 rounded-2xl bg-zinc-900/40 border border-zinc-850 space-y-2">
                     <div className="flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400">
                       <Cpu size={14} />
-                      <span>The Architecture Decision:</span>
+                      <span>{cert.highlightBox.title}</span>
                     </div>
                     <p className="text-xs text-zinc-300 leading-relaxed font-sans">
-                      &ldquo;Together with teammate Ananya Kannan, we built an ensemble of XGBoost and LightGBM regressors with cyclic temporal features and humidity interaction terms, securing a Top 10 position on the Kaggle leaderboard.&rdquo;
+                      &ldquo;{cert.highlightBox.text}&rdquo;
                     </p>
                   </div>
+
+                  {/* Worked With / Teammates */}
+                  {cert.teammates.length > 0 && (
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs font-mono">
+                      <span className="inline-flex items-center gap-1.5 text-purple-300 mr-1">
+                        <Users size={13} className="text-purple-400" />
+                        Worked with:
+                      </span>
+                      {cert.teammates.map((member) => (
+                        <span
+                          key={member}
+                          className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-200 border border-purple-500/25 text-[11px]"
+                        >
+                          {member}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Tech Tags and Action Buttons */}
@@ -191,7 +216,7 @@ export default function CertificatesSection() {
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <button
-                      onClick={() => setSelectedCertificate(cert)}
+                      onClick={() => openModal(cert, "certificate")}
                       className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-mono font-bold shadow-lg shadow-emerald-500/20 transition-all"
                     >
                       <Eye size={15} />
@@ -199,11 +224,11 @@ export default function CertificatesSection() {
                     </button>
 
                     <button
-                      onClick={() => setSelectedCertificate(cert)}
+                      onClick={() => openModal(cert, "caseStudy")}
                       className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-mono transition-colors"
                     >
                       <Sparkles size={14} className="text-cyan-400" />
-                      <span>ML Story &amp; Leaderboard</span>
+                      <span>{cert.storyButtonLabel}</span>
                     </button>
                   </div>
                 </div>
@@ -215,8 +240,10 @@ export default function CertificatesSection() {
 
       {/* Fullscreen Interactive Certificate Modal */}
       <CertificateModal
+        key={`${selectedCertificate?.id ?? "closed"}-${modalInitialTab}`}
         certificate={selectedCertificate}
         isOpen={!!selectedCertificate}
+        initialTab={modalInitialTab}
         onClose={() => setSelectedCertificate(null)}
       />
     </section>

@@ -297,7 +297,7 @@ export const atsAuditData: AtsAuditReport = {
     { section: "Academic Projects", status: "Parsed 100%", notes: "Ola/Uber, Delhi AQI, Sports Footwear, and ICC T20 parsed with tech stacks." },
     { section: "Skills & Tooling", status: "Parsed 100%", notes: "28/30 industry standard skills indexed into candidate taxonomy." },
     { section: "Formal Education", status: "Parsed 100%", notes: "B.E. Computer Science, SVCE Chennai, 8.1 CGPA, Class of 2028." },
-    { section: "Leadership & Competitions", status: "Parsed 100%", notes: "ACM Membership Chair and HEATCODE 2025 Top 10 standing captured." }
+    { section: "Leadership & Competitions", status: "Parsed 100%", notes: "ACM Membership Chair, Clash of Commits 24-Hour Hackathon (VIT Chennai), and HEATCODE 2025 Top 10 standing captured." }
   ],
 
   strengths: [

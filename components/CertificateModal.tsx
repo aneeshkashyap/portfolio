@@ -14,7 +14,6 @@ import {
   Cpu,
   TrendingUp,
   FileCheck2,
-  ExternalLink,
   Sparkles,
   Download,
 } from "lucide-react";
@@ -23,16 +22,25 @@ import { CertificateData } from "@/data/certificates";
 interface CertificateModalProps {
   certificate: CertificateData | null;
   isOpen: boolean;
+  initialTab?: "certificate" | "caseStudy" | "verification";
   onClose: () => void;
 }
+
+const ACCENT_CLASSES: Record<string, string> = {
+  emerald: "text-emerald-400",
+  cyan: "text-cyan-400",
+  amber: "text-amber-400",
+  white: "text-white",
+};
 
 export default function CertificateModal({
   certificate,
   isOpen,
+  initialTab = "certificate",
   onClose,
 }: CertificateModalProps) {
   const [activeTab, setActiveTab] = useState<"certificate" | "caseStudy" | "verification">(
-    "certificate"
+    initialTab
   );
   const [copiedId, setCopiedId] = useState(false);
 
@@ -53,6 +61,7 @@ export default function CertificateModal({
   if (!isOpen || !certificate) return null;
 
   const handleCopyCredential = () => {
+    if (!certificate.credentialId) return;
     navigator.clipboard.writeText(certificate.credentialId);
     setCopiedId(true);
     setTimeout(() => setCopiedId(false), 2000);
@@ -61,6 +70,11 @@ export default function CertificateModal({
   const handlePrint = () => {
     window.print();
   };
+
+  const signatoriesGridClass =
+    certificate.signatories.length >= 3
+      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+      : "grid grid-cols-1 sm:grid-cols-2 gap-3";
 
   return (
     <AnimatePresence>
@@ -89,7 +103,7 @@ export default function CertificateModal({
                 <Award size={18} />
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-bold text-sm sm:text-base font-mono text-white leading-tight">
                     {certificate.title}
                   </h3>
@@ -101,7 +115,7 @@ export default function CertificateModal({
                   <Calendar size={12} className="text-zinc-500" />
                   <span>{certificate.formattedDate}</span>
                   <span>•</span>
-                  <span>SVCE FODSE</span>
+                  <span>{certificate.shortOrg}</span>
                 </div>
               </div>
             </div>
@@ -126,7 +140,7 @@ export default function CertificateModal({
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                ML Case Study
+                {certificate.caseStudyTabLabel}
               </button>
               <button
                 onClick={() => setActiveTab("verification")}
@@ -144,7 +158,7 @@ export default function CertificateModal({
             <div className="flex items-center gap-2">
               <a
                 href={certificate.imageAsset}
-                download="HEATCODE_2025_Certificate_Aneesh_Kashyap.png"
+                download={certificate.downloadFilename}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-semibold transition-colors"
                 title="Download original certificate image"
               >
@@ -193,41 +207,52 @@ export default function CertificateModal({
                     </div>
                     <div>
                       <div className="text-xs font-mono font-bold text-white flex items-center gap-1.5">
-                        <span>Official Academic Credential</span>
+                        <span>Official Credential</span>
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         <span className="text-[10px] text-emerald-400 font-normal">Verified</span>
                       </div>
                       <div className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                        Credential ID:{" "}
-                        <span className="text-zinc-200 select-all font-semibold">
-                          {certificate.credentialId}
-                        </span>
+                        {certificate.credentialId ? (
+                          <>
+                            Credential ID:{" "}
+                            <span className="text-zinc-200 select-all font-semibold">
+                              {certificate.credentialId}
+                            </span>
+                          </>
+                        ) : (
+                          <span>
+                            {certificate.verificationNote ??
+                              `${certificate.organizedBy} · ${certificate.formattedDate}`}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
-                      onClick={handleCopyCredential}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 transition-colors"
-                    >
-                      {copiedId ? (
-                        <>
-                          <Check size={13} className="text-emerald-400" />
-                          <span>Copied ID</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={13} />
-                          <span>Copy ID</span>
-                        </>
-                      )}
-                    </button>
+                    {certificate.credentialId && (
+                      <button
+                        onClick={handleCopyCredential}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 transition-colors"
+                      >
+                        {copiedId ? (
+                          <>
+                            <Check size={13} className="text-emerald-400" />
+                            <span>Copied ID</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={13} />
+                            <span>Copy ID</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                     <button
                       onClick={() => setActiveTab("caseStudy")}
                       className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold transition-all"
                     >
-                      <span>Read Story &amp; Tech Stack</span>
+                      <span>{certificate.storyButtonLabel}</span>
                       <Sparkles size={13} />
                     </button>
                   </div>
@@ -235,58 +260,28 @@ export default function CertificateModal({
               </div>
             )}
 
-            {/* TAB 2: ML CASE STUDY & NARRATIVE */}
+            {/* TAB 2: CASE STUDY / EVENT STORY & NARRATIVE */}
             {activeTab === "caseStudy" && (
               <div className="max-w-4xl mx-auto space-y-6">
-                {/* Competition Snapshot Grid */}
+                {/* Snapshot Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
-                    <span className="text-[11px] font-mono text-zinc-400 block mb-1">
-                      Leaderboard Finish
-                    </span>
-                    <span className="text-xl sm:text-2xl font-bold font-mono text-emerald-400">
-                      Top 10
-                    </span>
-                    <span className="text-[10px] font-mono text-zinc-500 block mt-0.5">
-                      Kaggle Competition
-                    </span>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
-                    <span className="text-[11px] font-mono text-zinc-400 block mb-1">
-                      Team Name
-                    </span>
-                    <span className="text-lg sm:text-xl font-bold font-mono text-cyan-400 truncate block">
-                      Pair-o-dox
-                    </span>
-                    <span className="text-[10px] font-mono text-zinc-500 block mt-0.5">
-                      2-Person Collaborative ML
-                    </span>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
-                    <span className="text-[11px] font-mono text-zinc-400 block mb-1">
-                      Ensemble Models
-                    </span>
-                    <span className="text-base sm:text-lg font-bold font-mono text-white truncate block">
-                      XGBoost + LightGBM
-                    </span>
-                    <span className="text-[10px] font-mono text-zinc-500 block mt-0.5">
-                      Gradient Boosted Trees
-                    </span>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
-                    <span className="text-[11px] font-mono text-zinc-400 block mb-1">
-                      Target Task
-                    </span>
-                    <span className="text-base sm:text-lg font-bold font-mono text-amber-400 truncate block">
-                      Sunday Temp Predict
-                    </span>
-                    <span className="text-[10px] font-mono text-zinc-500 block mt-0.5">
-                      Chennai Weather Data
-                    </span>
-                  </div>
+                  {certificate.snapshotMetrics.map((metric, idx) => (
+                    <div key={idx} className="p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
+                      <span className="text-[11px] font-mono text-zinc-400 block mb-1">
+                        {metric.label}
+                      </span>
+                      <span
+                        className={`text-base sm:text-xl font-bold font-mono truncate block ${
+                          ACCENT_CLASSES[metric.accent ?? "white"]
+                        }`}
+                      >
+                        {metric.value}
+                      </span>
+                      <span className="text-[10px] font-mono text-zinc-500 block mt-0.5">
+                        {metric.sublabel}
+                      </span>
+                    </div>
+                  ))}
                 </div>
 
                 {/* The Narrative Story */}
@@ -315,7 +310,7 @@ export default function CertificateModal({
                     <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-2">
                       <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-400">
                         <Cpu size={14} />
-                        <span>The Engineering Process</span>
+                        <span>The Process &amp; Teamwork</span>
                       </div>
                       <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
                         {certificate.narrativeStory.theProcess}
@@ -327,7 +322,7 @@ export default function CertificateModal({
                   <div className="p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/20 space-y-2">
                     <div className="flex items-center gap-2 text-xs font-mono font-bold text-emerald-400">
                       <Award size={15} />
-                      <span>The Ensemble Architecture &amp; Top 10 Result</span>
+                      <span>{certificate.solutionSectionTitle}</span>
                     </div>
                     <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed font-sans">
                       {certificate.narrativeStory.theSolution}
@@ -343,13 +338,12 @@ export default function CertificateModal({
                   </div>
                 </div>
 
-                {/* Technical Highlights & Feature Engineering */}
+                {/* Highlights & Takeaways */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Feature Engineering */}
                   <div className="p-5 rounded-3xl bg-zinc-900/50 border border-zinc-800 space-y-3">
                     <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                       <Cpu size={14} />
-                      Feature Engineering Highlights
+                      {certificate.highlightsSectionTitle}
                     </h4>
                     <ul className="space-y-2">
                       {certificate.technicalDetails.featureEngineeringHighlights.map((feat, idx) => (
@@ -361,11 +355,10 @@ export default function CertificateModal({
                     </ul>
                   </div>
 
-                  {/* Key Learnings */}
                   <div className="p-5 rounded-3xl bg-zinc-900/50 border border-zinc-800 space-y-3">
                     <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
                       <FileCheck2 size={14} />
-                      Key Methodological Takeaways
+                      {certificate.takeawaysSectionTitle}
                     </h4>
                     <ul className="space-y-2">
                       {certificate.technicalDetails.keyTakeaways.map((item, idx) => (
@@ -379,13 +372,21 @@ export default function CertificateModal({
                 </div>
 
                 {/* Team Roster */}
-                <div className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
-                    <Users size={15} className="text-purple-400" />
-                    <span>Team Roster (Pair-o-dox):</span>
-                    <span className="text-white font-bold">Aneesh Kashyap KS</span>
-                    <span>&amp;</span>
-                    <span className="text-white font-bold">Ananya Kannan</span>
+                <div className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400">
+                    <Users size={15} className="text-purple-400 shrink-0" />
+                    <span>
+                      {certificate.teamName
+                        ? `Team Roster (${certificate.teamName}):`
+                        : "Worked With (Team Collaborators):"}
+                    </span>
+                    <span className="text-white font-bold">{certificate.recipientName}</span>
+                    {certificate.teammates.map((member) => (
+                      <React.Fragment key={member}>
+                        <span className="text-zinc-600">•</span>
+                        <span className="text-purple-200 font-bold">{member}</span>
+                      </React.Fragment>
+                    ))}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {certificate.tags.map((tag) => (
@@ -415,7 +416,7 @@ export default function CertificateModal({
                           Credential Verification Record
                         </h4>
                         <p className="text-xs font-mono text-zinc-400">
-                          Sri Venkateswara College of Engineering · Autonomous Institution
+                          {certificate.departmentOrganizer}
                         </p>
                       </div>
                     </div>
@@ -431,27 +432,27 @@ export default function CertificateModal({
                         {certificate.recipientName}
                       </span>
                       <span className="text-zinc-400 text-[11px]">
-                        Department of CSE, 2nd Year
+                        {certificate.department}, {certificate.yearOfStudy}
                       </span>
                     </div>
 
                     <div className="p-3.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-1">
                       <span className="text-zinc-500 block">Issuing Authority</span>
                       <span className="text-white font-bold text-sm block">
-                        FODSE &amp; Dept. of AI&amp;DS / CSE
+                        {certificate.issuingAuthority}
                       </span>
                       <span className="text-zinc-400 text-[11px]">
-                        Sri Venkateswara College of Engineering
+                        {certificate.departmentOrganizer}
                       </span>
                     </div>
 
                     <div className="p-3.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-1">
                       <span className="text-zinc-500 block">Event &amp; Scope</span>
                       <span className="text-white font-bold text-sm block">
-                        HEATCODE 2025
+                        {certificate.event}
                       </span>
                       <span className="text-zinc-400 text-[11px]">
-                        Competitive Machine Learning Hackathon
+                        {certificate.eventScope}
                       </span>
                     </div>
 
@@ -461,21 +462,38 @@ export default function CertificateModal({
                         {certificate.formattedDate}
                       </span>
                       <span className="text-zinc-400 text-[11px]">
-                        Verified &amp; Awarded in Person
+                        {certificate.awardType}
                       </span>
                     </div>
                   </div>
+
+                  {/* Team Collaborators */}
+                  {certificate.teammates.length > 0 && (
+                    <div className="p-3.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-1.5 text-xs font-mono">
+                      <span className="text-zinc-500 block">Collaborators / Teammates</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {certificate.teammates.map((member) => (
+                          <span
+                            key={member}
+                            className="px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-200 border border-purple-500/25 text-[11px]"
+                          >
+                            {member}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Signatories Record */}
                   <div>
                     <span className="text-xs font-mono text-zinc-400 uppercase tracking-wider block mb-3">
                       Authorized Signatories
                     </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className={signatoriesGridClass}>
                       {certificate.signatories.map((sig, idx) => (
                         <div
                           key={idx}
-                          className="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800/80 flex items-center justify-between"
+                          className="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800/80 flex items-center justify-between gap-2"
                         >
                           <div>
                             <span className="font-bold text-sm text-white font-mono block">
@@ -485,7 +503,7 @@ export default function CertificateModal({
                               {sig.role}, {sig.organization}
                             </span>
                           </div>
-                          <Check size={16} className="text-emerald-400" />
+                          <Check size={16} className="text-emerald-400 shrink-0" />
                         </div>
                       ))}
                     </div>
@@ -495,28 +513,32 @@ export default function CertificateModal({
                   <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
                     <div>
                       <span className="text-[10px] font-mono text-zinc-500 block uppercase">
-                        Credential Identifier
+                        {certificate.credentialId ? "Credential Identifier" : "Issuance Record"}
                       </span>
                       <span className="text-xs font-mono text-emerald-400 font-bold select-all">
-                        {certificate.credentialId}
+                        {certificate.credentialId ??
+                          certificate.verificationNote ??
+                          `${certificate.event} · ${certificate.formattedDate}`}
                       </span>
                     </div>
-                    <button
-                      onClick={handleCopyCredential}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 transition-colors"
-                    >
-                      {copiedId ? (
-                        <>
-                          <Check size={13} className="text-emerald-400" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={13} />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
+                    {certificate.credentialId && (
+                      <button
+                        onClick={handleCopyCredential}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 transition-colors"
+                      >
+                        {copiedId ? (
+                          <>
+                            <Check size={13} className="text-emerald-400" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={13} />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

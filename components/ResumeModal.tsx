@@ -334,6 +334,12 @@ export default function ResumeModal({
                   <ul className="list-disc list-outside space-y-1 text-zinc-300 print:text-black pl-4 text-xs leading-relaxed">
                     <li>
                       <strong className="text-white print:text-black font-semibold">
+                        Clash of Commits — 24-Hour Hackathon
+                      </strong>{" "}
+                      (VIT Chennai · IEEE RAS, SENSE &amp; Atom Robotics · Dec 2026): Completed a 24-hour hackathon sprint collaborating with teammates Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.
+                    </li>
+                    <li>
+                      <strong className="text-white print:text-black font-semibold">
                         Top 10 Finalist — HEATCODE 2025 Machine Learning Hackathon
                       </strong>{" "}
                       (FODSE, SVCE · Aug 2025): Developed an ensemble of XGBoost &amp; LightGBM regressors to predict Chennai weather temperatures, securing a verified Top 10 Kaggle leaderboard standing.
