@@ -91,7 +91,8 @@ export const certificatesData: CertificateData[] = [
     date: "2026-12-04",
     formattedDate: "4–5 December 2026",
     rankBadge: "24-Hour Hackathon",
-    teamLabel: "5-Member Team",
+    teamName: "PEKKA Guard",
+    teamLabel: "Team PEKKA Guard",
     teammate: "Ananya Kannan, T Fayaz Ahmed, Akshaya, Gayatri V",
     teammates: ["Ananya Kannan", "T Fayaz Ahmed", "Akshaya", "Gayatri V"],
     verificationNote: "Officially issued at VIT Chennai · 4–5 December 2026",
@@ -100,21 +101,21 @@ export const certificatesData: CertificateData[] = [
     status: "Verified Authentic",
     category: "Hackathon",
     summary:
-      "Participated in Clash of Commits, an intensive 24-hour hackathon held on 4–5 December 2026 at VIT Chennai, organized by IEEE Robotics & Automation Society, SENSE, and Atom Robotics. Collaborated closely in a 5-member team alongside Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.",
+      "Participated in Clash of Commits, an intensive 24-hour hackathon held on 4–5 December 2026 at VIT Chennai (IEEE RAS, SENSE & Atom Robotics). As Team PEKKA Guard alongside Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V, we built PEKKA Guard — a firewall for AI assistants that inspects every agent tool call before execution.",
     highlightBox: {
-      title: "Team Collaboration & 24-Hour Sprint:",
-      text: "Worked alongside teammates Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V throughout the 24-hour hackathon at VIT Chennai—combining creativity, perseverance, and collaborative execution in a true battle of ideas."
+      title: "Team PEKKA Guard — AI Agent Firewall:",
+      text: "Together with teammates Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V, we engineered PEKKA Guard using FastAPI, LangGraph, React, Tailwind CSS, and Ollama — checking every AI tool call across role policies, prompt-injection detection, secrets/PII masking, data-flow quarantine, and 0–100 risk scoring."
     },
     caseStudyTabLabel: "Hackathon Story",
     storyButtonLabel: "Event Story & Team",
-    solutionSectionTitle: "Teamwork & 24-Hour Execution",
-    highlightsSectionTitle: "Event & Collaboration Highlights",
-    takeawaysSectionTitle: "Key Experience Takeaways",
+    solutionSectionTitle: "Team PEKKA Guard Architecture & Execution",
+    highlightsSectionTitle: "System & Collaboration Highlights",
+    takeawaysSectionTitle: "Key Engineering Takeaways",
     snapshotMetrics: [
       {
-        label: "Format",
-        value: "24 Hours",
-        sublabel: "Non-Stop Hackathon",
+        label: "Team Name",
+        value: "PEKKA Guard",
+        sublabel: "5-Member Squad",
         accent: "emerald"
       },
       {
@@ -124,50 +125,50 @@ export const certificatesData: CertificateData[] = [
         accent: "cyan"
       },
       {
-        label: "Team Size",
-        value: "5 Members",
-        sublabel: "Cross-Functional Squad",
+        label: "Format",
+        value: "24 Hours",
+        sublabel: "Non-Stop Hackathon",
         accent: "white"
       },
       {
-        label: "Organizers",
-        value: "IEEE RAS & SENSE",
-        sublabel: "With Atom Robotics",
+        label: "Security Pipeline",
+        value: "5-Stage Guard",
+        sublabel: "0–100 Risk Scoring",
         accent: "amber"
       }
     ],
     narrativeStory: {
       overview:
-        "On 4–5 December 2026, participated in Clash of Commits, a 24-hour hackathon hosted at VIT Chennai and jointly organized by the IEEE Robotics & Automation Society, School of Electronics Engineering (SENSE), and Atom Robotics.",
+        "On 4–5 December 2026, competed as Team PEKKA Guard in Clash of Commits, a 24-hour hackathon at VIT Chennai jointly organized by the IEEE Robotics & Automation Society, School of Electronics Engineering (SENSE), and Atom Robotics.",
       theChallenge:
-        "Over an intense 24-hour build window, teams were challenged to conceptualize, engineer, and iterate on a working technical solution under tight time constraints—turning raw ideas into demonstrable prototypes amidst continuous rounds of evaluation.",
+        "AI agents that read external PDFs, emails, or web pages can be hijacked by hidden prompt-injection instructions to exfiltrate secrets or send unauthorized emails and Slack posts. We set out to build a pre-execution firewall that intercepts every agent tool call before it runs.",
       theProcess:
-        "Working side by side with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V, we divided responsibilities across ideation, architecture, implementation, debugging, and presentation—maintaining momentum through overnight coding sprints and rapid iteration.",
+        "Working alongside Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V over the 24-hour sprint, we built a FastAPI guard proxy and LangGraph demo agent paired with a React + Vite + Tailwind CSS security dashboard and deployed an interactive demo to Vercel.",
       theSolution:
-        "By combining diverse perspectives across our 5-member team, we coordinated commits cleanly, resolved integration bottlenecks quickly, and refined our prototype to address the problem statement with clarity and practical focus.",
+        "PEKKA Guard evaluates every tool call (read_file, send_email, query_db, post_slack) across five checks — JWT/YAML role policies, rule + local Ollama (Llama 3.2) injection detection, secrets/PII masking, cross-session quarantine, and 0–100 risk scoring — with origin proof, damage preview, and a keyed-hash audit log.",
       theResult:
-        "Completed the full 24-hour Clash of Commits sprint at VIT Chennai and received the official Certificate of Participation recognizing our creativity, perseverance, and spirit of collaboration.",
+        "Shipped a working full-stack AI agent firewall prototype and live interactive demo (pekka-guard.vercel.app) within 24 hours, earning official recognition for creativity, perseverance, and team collaboration.",
       takeaway:
-        "Building under a 24-hour clock with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V reinforced how clear communication, shared ownership, and steady teamwork turn high-pressure hackathons into rewarding engineering experiences."
+        "Building PEKKA Guard under a 24-hour deadline with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V showed how combining clean security boundaries, fast iteration, and tight team ownership produces reliable systems under pressure."
     },
     technicalDetails: {
-      modelsUsed: ["Rapid Prototyping", "Team Git Workflow", "Problem Solving", "Pitching"],
+      modelsUsed: ["FastAPI", "LangGraph", "React", "Ollama (Llama 3.2)"],
       metrics: [
+        { label: "Team Name", value: "PEKKA Guard" },
         { label: "Duration", value: "24 Hours" },
         { label: "Host Campus", value: "VIT Chennai" },
-        { label: "Team Size", value: "5 Collaborators" },
-        { label: "Dates", value: "4–5 Dec 2026" }
+        { label: "Guard Checks", value: "5-Stage Proxy" }
       ],
       featureEngineeringHighlights: [
-        "24-hour continuous ideation, engineering, and rapid prototyping sprint at VIT Chennai",
-        "Coordinated multi-member team workflow alongside Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V",
-        "Jointly organized by IEEE Robotics & Automation Society, SENSE, and Atom Robotics",
-        "Focused on creative problem-solving, iterative commits, and collaborative delivery"
+        "FastAPI guard proxy sitting between LangGraph agent and tool calls (read_file, send_email, query_db, post_slack)",
+        "5-layer inspection: JWT/YAML role policies, rule + Ollama LLM prompt-injection detection, PII/secret masking, quarantine, and 0–100 risk scoring",
+        "Origin proof tracing blocked actions to exact document lines, masked damage previews, and keyed-hash tamper-evident audit logs",
+        "Interactive React + Tailwind CSS + Framer Motion + Zustand security dashboard deployed at pekka-guard.vercel.app"
       ],
       keyTakeaways: [
-        "Effective task delegation across a 5-person team keeps momentum high during 24-hour sprints",
-        "Rapid prototyping and frequent integration checks prevent last-hour bottlenecks",
-        "Strong peer collaboration amplifies both technical execution and final presentation quality"
+        "Pre-execution tool-call interception stops indirect prompt injection before sensitive actions occur",
+        "Combining deterministic policy/secret rules with local LLM fallback keeps latency low while catching subtle attacks",
+        "Clear role division across backend security checks, agent orchestration, and frontend visualization sped up our 24-hour delivery"
       ]
     },
     signatories: [
@@ -188,14 +189,26 @@ export const certificatesData: CertificateData[] = [
       }
     ],
     tags: [
+      "Python",
+      "FastAPI",
+      "LangGraph",
+      "React",
+      "Tailwind CSS",
+      "Vite",
+      "Zustand",
+      "Framer Motion",
+      "Ollama",
+      "Pydantic",
+      "PyJWT",
       "Hackathon",
       "24-Hour Sprint",
-      "VIT Chennai",
-      "IEEE RAS",
-      "SENSE",
-      "Atom Robotics",
-      "Team Collaboration",
-      "Rapid Prototyping"
+      "VIT Chennai"
+    ],
+    externalLinks: [
+      {
+        label: "Live Deploy: PEKKA Guard",
+        url: "https://pekka-guard.vercel.app/"
+      }
     ]
   },
   {

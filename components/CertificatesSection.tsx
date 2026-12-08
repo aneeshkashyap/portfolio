@@ -10,6 +10,7 @@ import {
   Eye,
   Sparkles,
   Trophy,
+  ExternalLink,
 } from "lucide-react";
 
 export default function CertificatesSection() {
@@ -230,6 +231,19 @@ export default function CertificatesSection() {
                       <Sparkles size={14} className="text-cyan-400" />
                       <span>{cert.storyButtonLabel}</span>
                     </button>
+
+                    {cert.externalLinks?.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 hover:text-cyan-200 border border-cyan-500/30 text-xs font-mono font-semibold transition-colors"
+                      >
+                        <ExternalLink size={14} />
+                        <span>{link.label}</span>
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>

@@ -321,10 +321,10 @@ export const currentlyExploring: ExploringTopic[] = [
 
 export const verifiedAchievements: Achievement[] = [
   {
-    name: "Clash of Commits — 24-Hour Hackathon",
+    name: "Clash of Commits — Team PEKKA Guard",
     organization: "IEEE RAS, SENSE & Atom Robotics · VIT Chennai",
     year: "2026",
-    context: "Participated in the 24-hour hackathon (4–5 Dec 2026), collaborating with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.",
+    context: "Built PEKKA Guard (AI agent tool-call firewall using FastAPI, LangGraph, React & Ollama) during a 24-hour hackathon with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.",
     type: "Competition"
   },
   {

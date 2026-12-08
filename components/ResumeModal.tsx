@@ -334,9 +334,9 @@ export default function ResumeModal({
                   <ul className="list-disc list-outside space-y-1 text-zinc-300 print:text-black pl-4 text-xs leading-relaxed">
                     <li>
                       <strong className="text-white print:text-black font-semibold">
-                        Clash of Commits — 24-Hour Hackathon
+                        Clash of Commits — 24-Hour Hackathon (Team PEKKA Guard)
                       </strong>{" "}
-                      (VIT Chennai · IEEE RAS, SENSE &amp; Atom Robotics · Dec 2026): Completed a 24-hour hackathon sprint collaborating with teammates Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.
+                      (VIT Chennai · IEEE RAS, SENSE &amp; Atom Robotics · Dec 2026): Built PEKKA Guard, a 5-stage AI agent tool-call firewall (Python, FastAPI, LangGraph, React, Tailwind CSS, Ollama), collaborating with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V (live demo: pekka-guard.vercel.app).
                     </li>
                     <li>
                       <strong className="text-white print:text-black font-semibold">

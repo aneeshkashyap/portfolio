@@ -16,6 +16,7 @@ import {
   FileCheck2,
   Sparkles,
   Download,
+  ExternalLink,
 } from "lucide-react";
 import { CertificateData } from "@/data/certificates";
 
@@ -229,7 +230,19 @@ export default function CertificateModal({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {certificate.externalLinks?.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-semibold transition-all"
+                      >
+                        <ExternalLink size={13} />
+                        <span>{link.label}</span>
+                      </a>
+                    ))}
                     {certificate.credentialId && (
                       <button
                         onClick={handleCopyCredential}
@@ -371,21 +384,35 @@ export default function CertificateModal({
                   </div>
                 </div>
 
-                {/* Team Roster */}
+                {/* Team Roster & Tech Stack */}
                 <div className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col gap-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400">
-                    <Users size={15} className="text-purple-400 shrink-0" />
-                    <span>
-                      {certificate.teamName
-                        ? `Team Roster (${certificate.teamName}):`
-                        : "Worked With (Team Collaborators):"}
-                    </span>
-                    <span className="text-white font-bold">{certificate.recipientName}</span>
-                    {certificate.teammates.map((member) => (
-                      <React.Fragment key={member}>
-                        <span className="text-zinc-600">•</span>
-                        <span className="text-purple-200 font-bold">{member}</span>
-                      </React.Fragment>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400">
+                      <Users size={15} className="text-purple-400 shrink-0" />
+                      <span>
+                        {certificate.teamName
+                          ? `Team Roster (${certificate.teamName}):`
+                          : "Worked With (Team Collaborators):"}
+                      </span>
+                      <span className="text-white font-bold">{certificate.recipientName}</span>
+                      {certificate.teammates.map((member) => (
+                        <React.Fragment key={member}>
+                          <span className="text-zinc-600">•</span>
+                          <span className="text-purple-200 font-bold">{member}</span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                    {certificate.externalLinks?.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-semibold transition-colors"
+                      >
+                        <ExternalLink size={12} />
+                        <span>{link.label}</span>
+                      </a>
                     ))}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
