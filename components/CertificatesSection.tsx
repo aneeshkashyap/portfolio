@@ -18,11 +18,13 @@ export default function CertificatesSection() {
   const [modalInitialTab, setModalInitialTab] = useState<"certificate" | "caseStudy" | "verification">("certificate");
   const [activeTab, setActiveTab] = useState<string>("All");
 
-  const categories = ["All", "Machine Learning", "Hackathons & Competitions"];
+  const categories = ["All", "Data Analytics", "Machine Learning", "Hackathons & Competitions"];
 
   const filteredCertificates = certificatesData.filter((cert) => {
     if (activeTab === "All") return true;
-    if (activeTab === "Machine Learning") return cert.category === "Machine Learning";
+    if (activeTab === "Data Analytics") return cert.category === "Data Science";
+    if (activeTab === "Machine Learning")
+      return cert.category === "Machine Learning" || cert.tags.includes("GenAI");
     if (activeTab === "Hackathons & Competitions")
       return (
         cert.category === "Hackathon" ||

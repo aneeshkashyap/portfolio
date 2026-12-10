@@ -328,6 +328,20 @@ export const verifiedAchievements: Achievement[] = [
     type: "Competition"
   },
   {
+    name: "Tata GenAI Powered Data Analytics",
+    organization: "Tata · Forage Job Simulation",
+    year: "2026",
+    context: "Completed practical tasks in EDA & risk profiling, predicting delinquency with AI, data storytelling, and AI-driven collections strategy.",
+    type: "Competition"
+  },
+  {
+    name: "Deloitte Data Analytics Simulation",
+    organization: "Deloitte · Forage Job Simulation",
+    year: "2026",
+    context: "Completed practical industry tasks in structured data analysis and forensic technology.",
+    type: "Competition"
+  },
+  {
     name: "HEATCODE 2025 — Top 10 ML Finalist",
     organization: "FODSE, Sri Venkateswara College of Engineering",
     year: "2025",

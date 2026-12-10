@@ -340,6 +340,18 @@ export default function ResumeModal({
                     </li>
                     <li>
                       <strong className="text-white print:text-black font-semibold">
+                        Tata — GenAI Powered Data Analytics Job Simulation
+                      </strong>{" "}
+                      (Forage · Dec 2026): Completed practical tasks in exploratory data analysis &amp; risk profiling, predicting delinquency with AI, data storytelling, and implementing an AI-driven collections strategy.
+                    </li>
+                    <li>
+                      <strong className="text-white print:text-black font-semibold">
+                        Deloitte — Data Analytics Job Simulation
+                      </strong>{" "}
+                      (Forage · Nov 2026): Completed practical tasks in structured data analysis and forensic technology.
+                    </li>
+                    <li>
+                      <strong className="text-white print:text-black font-semibold">
                         Top 10 Finalist — HEATCODE 2025 Machine Learning Hackathon
                       </strong>{" "}
                       (FODSE, SVCE · Aug 2025): Developed an ensemble of XGBoost &amp; LightGBM regressors to predict Chennai weather temperatures, securing a verified Top 10 Kaggle leaderboard standing.

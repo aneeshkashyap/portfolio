@@ -75,6 +75,8 @@ export default function CertificateModal({
   const signatoriesGridClass =
     certificate.signatories.length >= 3
       ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+      : certificate.signatories.length === 1
+      ? "grid grid-cols-1 gap-3"
       : "grid grid-cols-1 sm:grid-cols-2 gap-3";
 
   return (
@@ -301,7 +303,7 @@ export default function CertificateModal({
                 <div className="p-6 rounded-3xl bg-zinc-900/50 border border-zinc-800 space-y-4">
                   <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-wider">
                     <Sparkles size={14} />
-                    <span>The Hackathon Experience &amp; Journey</span>
+                    <span>{certificate.narrativeTitle ?? "The Hackathon Experience & Journey"}</span>
                   </div>
 
                   <p className="text-zinc-200 text-sm sm:text-base leading-relaxed font-sans">
@@ -390,9 +392,11 @@ export default function CertificateModal({
                     <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400">
                       <Users size={15} className="text-purple-400 shrink-0" />
                       <span>
-                        {certificate.teamName
-                          ? `Team Roster (${certificate.teamName}):`
-                          : "Worked With (Team Collaborators):"}
+                        {certificate.teammates.length > 0
+                          ? certificate.teamName
+                            ? `Team Roster (${certificate.teamName}):`
+                            : "Worked With (Team Collaborators):"
+                          : "Credential Holder:"}
                       </span>
                       <span className="text-white font-bold">{certificate.recipientName}</span>
                       {certificate.teammates.map((member) => (

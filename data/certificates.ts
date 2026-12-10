@@ -52,6 +52,7 @@ export interface CertificateData {
   };
   caseStudyTabLabel: string;
   storyButtonLabel: string;
+  narrativeTitle?: string;
   solutionSectionTitle: string;
   highlightsSectionTitle: string;
   takeawaysSectionTitle: string;
@@ -209,6 +210,234 @@ export const certificatesData: CertificateData[] = [
         label: "Live Deploy: PEKKA Guard",
         url: "https://pekka-guard.vercel.app/"
       }
+    ]
+  },
+  {
+    id: "tata-genai-data-analytics-2026",
+    title: "GenAI Powered Data Analytics Job Simulation",
+    event: "Tata GenAI Powered Data Analytics Job Simulation",
+    awardType: "Certificate of Completion",
+    recipientName: "Aneesh Kashyap K S",
+    department: "Computer Science and Engineering (CSE)",
+    yearOfStudy: "3rd Year",
+    college: "Sri Venkateswara College of Engineering (SVCE)",
+    organizedBy: "Tata (via Forage)",
+    shortOrg: "Tata · Forage",
+    departmentOrganizer: "Forage Virtual Job Simulation Program",
+    issuingAuthority: "Tata & Forage",
+    eventScope: "Virtual Job Simulation · Nov–Dec 2026",
+    date: "2026-12-01",
+    formattedDate: "1st December 2026",
+    rankBadge: "Job Simulation",
+    teamLabel: "Individual Completion",
+    teammate: "",
+    teammates: [],
+    credentialId: "6b0d60577d751f0d36f1590d",
+    verificationNote: "Enrolment Code: 6b0d60577d751f0d36f1590d | User Code: 692698f14afd99a1b957983d | Issued by Forage",
+    imageAsset: "/certificates/tata-genai-data-analytics-2026.png",
+    downloadFilename: "Tata_GenAI_Data_Analytics_Certificate_Aneesh_Kashyap.png",
+    status: "Verified Authentic",
+    category: "Data Science",
+    summary:
+      "Completed Tata's GenAI Powered Data Analytics Job Simulation on Forage (November–December 2026), applying exploratory data analysis, risk profiling, AI-powered delinquency prediction, data storytelling, and AI-driven collections strategy design.",
+    highlightBox: {
+      title: "Core Simulation Modules:",
+      text: "Completed four practical tasks spanning exploratory data analysis and risk profiling, predicting delinquency with AI, business reporting & data storytelling for collections strategy, and implementing an AI-driven collections strategy."
+    },
+    caseStudyTabLabel: "Program Details",
+    storyButtonLabel: "Program Overview & Tasks",
+    narrativeTitle: "Simulation Overview & Practical Tasks",
+    solutionSectionTitle: "Collections Strategy & Data Storytelling",
+    highlightsSectionTitle: "Practical Tasks Completed",
+    takeawaysSectionTitle: "Key Analytical Takeaways",
+    snapshotMetrics: [
+      {
+        label: "Partner",
+        value: "Tata / Forage",
+        sublabel: "Job Simulation",
+        accent: "emerald"
+      },
+      {
+        label: "Issued Date",
+        value: "Dec 1, 2026",
+        sublabel: "Nov–Dec 2026",
+        accent: "cyan"
+      },
+      {
+        label: "Practical Tasks",
+        value: "4 Modules",
+        sublabel: "EDA to AI Strategy",
+        accent: "white"
+      },
+      {
+        label: "Focus Area",
+        value: "GenAI Analytics",
+        sublabel: "Risk & Collections",
+        accent: "amber"
+      }
+    ],
+    narrativeStory: {
+      overview:
+        "Over November 2026 to December 2026, completed Tata's GenAI Powered Data Analytics Job Simulation on Forage, tackling industry-grade tasks across financial risk profiling, delinquency prediction, and collections strategy.",
+      theChallenge:
+        "Collections and credit risk teams must detect early delinquency signals accurately while translating technical findings into clear, actionable strategies for business stakeholders.",
+      theProcess:
+        "Performed exploratory data analysis and risk profiling on customer indicators, explored AI-based delinquency prediction workflows, and structured analytical insights into an executive business report.",
+      theSolution:
+        "Combined data storytelling with GenAI-assisted analytical workflows to design and outline an AI-driven collections strategy aligned with customer risk segments.",
+      theResult:
+        "Completed all four practical tasks and received the official Certificate of Completion issued by Forage on December 1st, 2026 (Enrolment Verification Code: 6b0d60577d751f0d36f1590d).",
+      takeaway:
+        "Integrating exploratory risk profiling with AI-assisted delinquency modeling and persuasive data storytelling bridges the gap between raw data and real-world collections strategy."
+    },
+    technicalDetails: {
+      modelsUsed: ["EDA & Risk Profiling", "AI Delinquency Prediction", "Data Storytelling", "AI Collections Strategy"],
+      metrics: [
+        { label: "Issuer", value: "Tata / Forage" },
+        { label: "Modules", value: "4 Practical Tasks" },
+        { label: "Completed", value: "1 Dec 2026" },
+        { label: "Domain", value: "GenAI Risk Analytics" }
+      ],
+      featureEngineeringHighlights: [
+        "Exploratory data analysis and risk profiling",
+        "Predicting delinquency with AI",
+        "Business report and data storytelling for collections strategy",
+        "Implementing an AI-driven collections strategy"
+      ],
+      keyTakeaways: [
+        "Thorough EDA and risk profiling anchor reliable delinquency prediction models",
+        "Clear data storytelling translates technical risk scores into executive decisions",
+        "AI-driven collections strategies tailor outreach to measurable customer risk tiers"
+      ]
+    },
+    signatories: [
+      {
+        name: "Tom Brunskill",
+        role: "Co-Founder of Forage",
+        organization: "Forage"
+      }
+    ],
+    tags: [
+      "GenAI",
+      "Data Analytics",
+      "Risk Profiling",
+      "Delinquency Prediction",
+      "Data Storytelling",
+      "Collections Strategy",
+      "EDA",
+      "Tata",
+      "Forage"
+    ]
+  },
+  {
+    id: "deloitte-data-analytics-2026",
+    title: "Deloitte Data Analytics Job Simulation",
+    event: "Deloitte Data Analytics Job Simulation",
+    awardType: "Certificate of Completion",
+    recipientName: "Aneesh Kashyap K S",
+    department: "Computer Science and Engineering (CSE)",
+    yearOfStudy: "3rd Year",
+    college: "Sri Venkateswara College of Engineering (SVCE)",
+    organizedBy: "Deloitte (via Forage)",
+    shortOrg: "Deloitte · Forage",
+    departmentOrganizer: "Deloitte Virtual Job Simulation on Forage",
+    issuingAuthority: "Deloitte & Forage",
+    eventScope: "Virtual Job Simulation · Nov 2025–Nov 2026",
+    date: "2026-11-30",
+    formattedDate: "30th November 2026",
+    rankBadge: "Job Simulation",
+    teamLabel: "Individual Completion",
+    teammate: "",
+    teammates: [],
+    credentialId: "vBxdJYKxdwJjfWToG",
+    verificationNote: "Enrolment Code: vBxdJYKxdwJjfWToG | User Code: 692698f14afd99a1b957983d | Issued by Forage",
+    imageAsset: "/certificates/deloitte-data-analytics-2026.png",
+    downloadFilename: "Deloitte_Data_Analytics_Certificate_Aneesh_Kashyap.png",
+    status: "Verified Authentic",
+    category: "Data Science",
+    summary:
+      "Completed Deloitte's Data Analytics Job Simulation on Forage (November 2025–November 2026), executing practical consulting tasks focused on structured data analysis and forensic technology.",
+    highlightBox: {
+      title: "Core Simulation Modules:",
+      text: "Completed Deloitte's practical simulation tracks in Data Analysis and Forensic Technology—applying investigative analytical techniques to inspect records, detect anomalies, and support evidence-driven findings."
+    },
+    caseStudyTabLabel: "Program Details",
+    storyButtonLabel: "Program Overview & Tasks",
+    narrativeTitle: "Simulation Overview & Practical Tasks",
+    solutionSectionTitle: "Data Analysis & Forensic Technology Execution",
+    highlightsSectionTitle: "Practical Tasks Completed",
+    takeawaysSectionTitle: "Key Analytical Takeaways",
+    snapshotMetrics: [
+      {
+        label: "Partner",
+        value: "Deloitte / Forage",
+        sublabel: "Job Simulation",
+        accent: "emerald"
+      },
+      {
+        label: "Issued Date",
+        value: "Nov 30, 2026",
+        sublabel: "Nov 2025–Nov 2026",
+        accent: "cyan"
+      },
+      {
+        label: "Practical Tasks",
+        value: "2 Core Tracks",
+        sublabel: "Analysis & Forensics",
+        accent: "white"
+      },
+      {
+        label: "Focus Area",
+        value: "Forensic Tech",
+        sublabel: "Data Investigation",
+        accent: "amber"
+      }
+    ],
+    narrativeStory: {
+      overview:
+        "Over November 2025 to November 2026, completed the Deloitte Data Analytics Job Simulation via Forage, practicing consulting-oriented analytical and forensic technology workflows.",
+      theChallenge:
+        "Forensic and business analytics teams must examine operational datasets rigorously to isolate discrepancies, preserve data integrity, and produce clear, verifiable insights.",
+      theProcess:
+        "Worked through Deloitte's practical simulation tasks in data analysis and forensic technology, systematically auditing records and structuring findings for decision-makers.",
+      theSolution:
+        "Applied methodical data analysis and forensic inspection practices to surface anomalies accurately and summarize evidence with clarity.",
+      theResult:
+        "Completed all practical tasks and earned the official Certificate of Completion issued by Forage on November 30th, 2026 (Enrolment Verification Code: vBxdJYKxdwJjfWToG).",
+      takeaway:
+        "Combining structured data analysis with forensic technology principles builds strong habits around auditability, anomaly detection, and evidence-backed reporting."
+    },
+    technicalDetails: {
+      modelsUsed: ["Data Analysis", "Forensic Technology", "Anomaly Investigation", "Reporting"],
+      metrics: [
+        { label: "Issuer", value: "Deloitte / Forage" },
+        { label: "Modules", value: "2 Practical Tasks" },
+        { label: "Completed", value: "30 Nov 2026" },
+        { label: "Domain", value: "Analytics & Forensics" }
+      ],
+      featureEngineeringHighlights: [
+        "Data analysis — structured dataset exploration, validation, and insight synthesis",
+        "Forensic technology — investigative data inspection and anomaly-focused analysis"
+      ],
+      keyTakeaways: [
+        "Forensic technology workflows prioritize precision, traceability, and verifiable evidence",
+        "Structured data analysis makes irregular patterns immediately visible to stakeholders"
+      ]
+    },
+    signatories: [
+      {
+        name: "Tina McCreery",
+        role: "Chief Human Resources Officer",
+        organization: "Deloitte"
+      }
+    ],
+    tags: [
+      "Data Analysis",
+      "Forensic Technology",
+      "Anomaly Investigation",
+      "Business Analytics",
+      "Deloitte",
+      "Forage"
     ]
   },
   {
