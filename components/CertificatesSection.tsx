@@ -11,11 +11,12 @@ import {
   Sparkles,
   Trophy,
   ExternalLink,
+  FileText,
 } from "lucide-react";
 
 export default function CertificatesSection() {
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateData | null>(null);
-  const [modalInitialTab, setModalInitialTab] = useState<"certificate" | "caseStudy" | "verification">("certificate");
+  const [modalInitialTab, setModalInitialTab] = useState<"certificate" | "caseStudy" | "presentation" | "verification">("certificate");
   const [activeTab, setActiveTab] = useState<string>("All");
 
   const categories = ["All", "Data Analytics", "Machine Learning", "Hackathons & Competitions"];
@@ -35,7 +36,7 @@ export default function CertificatesSection() {
     return true;
   });
 
-  const openModal = (cert: CertificateData, tab: "certificate" | "caseStudy" | "verification" = "certificate") => {
+  const openModal = (cert: CertificateData, tab: "certificate" | "caseStudy" | "presentation" | "verification" = "certificate") => {
     setModalInitialTab(tab);
     setSelectedCertificate(cert);
   };
@@ -233,6 +234,16 @@ export default function CertificatesSection() {
                       <Sparkles size={14} className="text-cyan-400" />
                       <span>{cert.storyButtonLabel}</span>
                     </button>
+
+                    {cert.presentationPdf && (
+                      <button
+                        onClick={() => openModal(cert, "presentation")}
+                        className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 hover:text-purple-200 border border-purple-500/30 text-xs font-mono font-semibold transition-colors"
+                      >
+                        <FileText size={14} />
+                        <span>{cert.presentationPdf.label}</span>
+                      </button>
+                    )}
 
                     {cert.externalLinks?.map((link) => (
                       <a

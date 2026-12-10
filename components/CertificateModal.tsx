@@ -17,13 +17,14 @@ import {
   Sparkles,
   Download,
   ExternalLink,
+  FileText,
 } from "lucide-react";
 import { CertificateData } from "@/data/certificates";
 
 interface CertificateModalProps {
   certificate: CertificateData | null;
   isOpen: boolean;
-  initialTab?: "certificate" | "caseStudy" | "verification";
+  initialTab?: "certificate" | "caseStudy" | "presentation" | "verification";
   onClose: () => void;
 }
 
@@ -40,7 +41,7 @@ export default function CertificateModal({
   initialTab = "certificate",
   onClose,
 }: CertificateModalProps) {
-  const [activeTab, setActiveTab] = useState<"certificate" | "caseStudy" | "verification">(
+  const [activeTab, setActiveTab] = useState<"certificate" | "caseStudy" | "presentation" | "verification">(
     initialTab
   );
   const [copiedId, setCopiedId] = useState(false);
@@ -145,6 +146,18 @@ export default function CertificateModal({
               >
                 {certificate.caseStudyTabLabel}
               </button>
+              {certificate.presentationPdf && (
+                <button
+                  onClick={() => setActiveTab("presentation")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all ${
+                    activeTab === "presentation"
+                      ? "bg-purple-500/20 text-purple-300 border border-purple-500/30 font-semibold"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {certificate.presentationPdf.label}
+                </button>
+              )}
               <button
                 onClick={() => setActiveTab("verification")}
                 className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all ${
@@ -433,7 +446,62 @@ export default function CertificateModal({
               </div>
             )}
 
-            {/* TAB 3: VERIFICATION & CREDENTIAL DETAILS */}
+            {/* TAB 3: PRESENTATION PITCH DECK PDF */}
+            {activeTab === "presentation" && certificate.presentationPdf && (
+              <div className="max-w-4xl mx-auto space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 shrink-0">
+                      <FileText size={20} />
+                    </div>
+                    <div>
+                      <div className="text-xs sm:text-sm font-mono font-bold text-white flex items-center gap-2">
+                        <span>{certificate.presentationPdf.label}</span>
+                        {certificate.presentationPdf.pages && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                            {certificate.presentationPdf.pages} Slides
+                          </span>
+                        )}
+                      </div>
+                      {certificate.presentationPdf.description && (
+                        <p className="text-xs text-zinc-400 font-sans mt-1">
+                          {certificate.presentationPdf.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={certificate.presentationPdf.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 transition-colors"
+                    >
+                      <ExternalLink size={13} />
+                      <span>Open PDF</span>
+                    </a>
+                    <a
+                      href={certificate.presentationPdf.url}
+                      download={certificate.presentationPdf.filename}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 text-xs font-mono font-semibold transition-colors"
+                    >
+                      <Download size={13} />
+                      <span>Download</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="w-full rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 shadow-2xl">
+                  <iframe
+                    src={certificate.presentationPdf.url}
+                    title={`${certificate.title} Pitch Deck PDF`}
+                    className="w-full h-[64vh] border-0"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: VERIFICATION & CREDENTIAL DETAILS */}
             {activeTab === "verification" && (
               <div className="max-w-3xl mx-auto space-y-6">
                 <div className="p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800 space-y-6">

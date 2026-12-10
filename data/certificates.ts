@@ -72,6 +72,13 @@ export interface CertificateData {
     label: string;
     url: string;
   }[];
+  presentationPdf?: {
+    label: string;
+    url: string;
+    filename: string;
+    pages?: number;
+    description?: string;
+  };
 }
 
 export const certificatesData: CertificateData[] = [
@@ -194,6 +201,7 @@ export const certificatesData: CertificateData[] = [
       "FastAPI",
       "LangGraph",
       "React",
+      "SQLite",
       "Tailwind CSS",
       "Vite",
       "Zustand",
@@ -201,6 +209,7 @@ export const certificatesData: CertificateData[] = [
       "Ollama",
       "Pydantic",
       "PyJWT",
+      "Docker",
       "Hackathon",
       "24-Hour Sprint",
       "VIT Chennai"
@@ -210,7 +219,15 @@ export const certificatesData: CertificateData[] = [
         label: "Live Deploy: PEKKA Guard",
         url: "https://pekka-guard.vercel.app/"
       }
-    ]
+    ],
+    presentationPdf: {
+      label: "Pitch Deck (PDF)",
+      url: "/certificates/clash-of-commits-pekka-guard-deck.pdf",
+      filename: "Clash_of_Commits_PEKKA_Guard_Deck.pdf",
+      pages: 8,
+      description:
+        "8-slide Clash of Commits pitch deck (Track PS-CYB-02) covering Problem Definition, Proposed Solution, System Architecture, Feasibility & Scope, Impact Metrics, and References."
+    }
   },
   {
     id: "tata-genai-data-analytics-2026",
