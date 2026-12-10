@@ -12,7 +12,6 @@ import {
   Code2,
   CheckCircle2,
   ShieldCheck,
-  MapPin,
 } from "lucide-react";
 import { personalInfo } from "@/data/resumeData";
 
@@ -154,54 +153,25 @@ export default function Hero({ onOpenResume, onOpenContact, onOpenAtsScore }: He
           </div>
         </motion.div>
 
-        {/* Right Column: Profile Spotlight & Verified Analytical Workflow Terminal */}
+        {/* Right Column: Circular Portrait & Verified Analytical Workflow Terminal */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.15 }}
-          className="lg:col-span-5 space-y-4"
+          className="lg:col-span-5 space-y-5"
         >
-          {/* Executive Profile Spotlight Card */}
-          <div className="rounded-3xl border border-zinc-800/90 bg-zinc-950/85 backdrop-blur-xl shadow-2xl p-4 sm:p-5 relative overflow-hidden">
-            <div className="absolute -top-10 -right-10 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="flex items-center gap-4 relative z-10">
-              {/* Studio Portrait Frame */}
-              <div className="relative shrink-0">
-                <div className="p-[2px] rounded-2xl bg-gradient-to-br from-cyan-400/70 via-teal-400/40 to-emerald-500/70 shadow-lg shadow-cyan-500/10">
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[14px] overflow-hidden bg-zinc-900">
-                    <Image
-                      src="/profile/aneesh-kashyap.png"
-                      alt="Aneesh Kashyap K S"
-                      width={402}
-                      height={402}
-                      priority
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
-                </div>
-                <span
-                  title="Available for opportunities"
-                  className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-zinc-950 shadow-sm"
+          {/* Circular Studio Portrait */}
+          <div className="flex justify-center">
+            <div className="p-[2px] rounded-full bg-gradient-to-br from-cyan-400/75 via-teal-400/40 to-emerald-500/75 shadow-xl shadow-cyan-500/15">
+              <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden bg-zinc-900">
+                <Image
+                  src="/profile/aneesh-kashyap.png"
+                  alt="Aneesh Kashyap K S"
+                  width={402}
+                  height={402}
+                  priority
+                  className="w-full h-full object-cover object-top"
                 />
-              </div>
-
-              {/* Identity & Quick Metadata */}
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
-                  Aneesh Kashyap K S
-                </h2>
-                <p className="text-xs font-mono text-cyan-400 truncate">
-                  B.E. CSE · SVCE Chennai
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-zinc-900 text-zinc-300 border border-zinc-800">
-                    <MapPin size={10} className="text-cyan-400" />
-                    {personalInfo.location}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-                    Open to SDE / Data &amp; ML
-                  </span>
-                </div>
               </div>
             </div>
           </div>
