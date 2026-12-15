@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Terminal, Play, FileText, CheckCircle2, Code2, RotateCcw } from "lucide-react";
+import { Terminal, Play, FileText, CheckCircle2, Code2, RotateCcw, Database } from "lucide-react";
 import { personalInfo } from "@/data/resumeData";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { GlowCard } from "@/components/ui/GlowCard";
 import { KpiCard } from "@/components/ui/KpiCard";
+import { CountUp } from "@/components/ui/CountUp";
 import { Typewriter } from "@/components/ui/Typewriter";
 import { useInViewOnce, useReducedMotionSafe } from "@/lib/hooks";
 
@@ -384,6 +385,45 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
           </div>
         </motion.div>
       </div>
+
+      {/* Pro Max Dataset Telemetry Bar */}
+      <motion.div
+        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.22 }}
+        className="mt-8"
+      >
+        <GlowCard>
+          <div className="px-4 py-3.5 grid grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border)]">
+            {[
+              { dataset: "ola_uber.csv", count: 103024, suffix: " records", note: "37.9% cancellation audit" },
+              { dataset: "delhi_aqi.csv", count: 52560, suffix: " readings", note: "r = -0.78 temp correlation" },
+              { dataset: "footwear.csv", count: 30000, suffix: " orders", note: "$3.45M top SKU category" },
+              { dataset: "t20_wc24.csv", count: 12850, suffix: " deliveries", note: "9.8 RPO death-over surge" },
+            ].map((item) => (
+              <a
+                key={item.dataset}
+                href="#playground"
+                className="flex items-center justify-between gap-2 lg:pl-4 first:lg:pl-0 pt-2 sm:pt-0 group"
+              >
+                <div className="min-w-0 font-mono">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-[var(--blue)]">
+                    <Database size={10} />
+                    {item.dataset}
+                  </span>
+                  <div className="text-sm sm:text-base font-bold text-[var(--green)] tabular-nums">
+                    <CountUp end={item.count} suffix={item.suffix} />
+                  </div>
+                  <span className="text-[10px] text-[var(--text-2)] block truncate">
+                    {item.note}
+                  </span>
+                </div>
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)]/70 group-hover:scale-150 group-hover:bg-[var(--green)] transition-transform shrink-0" />
+              </a>
+            ))}
+          </div>
+        </GlowCard>
+      </motion.div>
     </section>
   );
 }

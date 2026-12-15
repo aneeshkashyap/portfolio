@@ -27,18 +27,18 @@ export function GlowCard({ children, className, ...rest }: GlowCardProps) {
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setPointer(null)}
       className={cn(
-        "group relative rounded-xl p-[1px] bg-gradient-to-br from-[#00F5A0]/20 via-[#38BDF8]/15 to-[#2563EB]/20 hover:from-[#00F5A0]/50 hover:via-[#38BDF8]/35 hover:to-[#2563EB]/50 transition-colors duration-200",
+        "group relative rounded-2xl p-[1px] bg-gradient-to-br from-[#00F5A0]/25 via-[#38BDF8]/18 to-[#2563EB]/25 hover:from-[#00F5A0]/55 hover:via-[#38BDF8]/40 hover:to-[#2563EB]/55 shadow-[0_16px_42px_-18px_rgba(3,7,18,0.85)] transition-all duration-200",
         className
       )}
       {...rest}
     >
-      <div className="relative h-full w-full rounded-[11px] bg-[var(--surface)] backdrop-blur-xl overflow-hidden">
+      <div className="relative h-full w-full rounded-[15px] bg-[var(--surface)] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(230,241,255,0.07)] overflow-hidden">
         {pointer && !reducedMotion && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-200"
             style={{
-              background: `radial-gradient(320px circle at ${pointer.x}px ${pointer.y}px, rgba(0, 245, 160, 0.14), rgba(56, 189, 248, 0.08) 45%, transparent 72%)`,
+              background: `radial-gradient(340px circle at ${pointer.x}px ${pointer.y}px, rgba(0, 245, 160, 0.14), rgba(56, 189, 248, 0.08) 45%, transparent 72%)`,
             }}
           />
         )}
