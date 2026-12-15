@@ -1,0 +1,289 @@
+"use client";
+
+import React, { useState } from "react";
+import { Command } from "cmdk";
+import { useTheme } from "next-themes";
+import {
+  Search,
+  Compass,
+  FolderGit2,
+  Award,
+  Sun,
+  Moon,
+  Copy,
+  FileText,
+  Download,
+  ExternalLink,
+  History,
+  X,
+} from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
+import { useToast } from "@/components/ui/Toast";
+import projects, { Project } from "@/data/projects";
+import certificatesData, { CertificateData } from "@/data/certificates";
+import { personalInfo } from "@/data/resumeData";
+
+interface CommandPaletteProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectProject: (project: Project) => void;
+  onSelectCertificate: (cert: CertificateData) => void;
+  onOpenResume: () => void;
+  onOpenAtsScore: () => void;
+}
+
+export function CommandPalette({
+  isOpen,
+  onClose,
+  onSelectProject,
+  onSelectCertificate,
+  onOpenResume,
+  onOpenAtsScore,
+}: CommandPaletteProps) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const { pushToast } = useToast();
+  const [recentActions, setRecentActions] = useState<string[]>([]);
+
+  const recordAndRun = (label: string, fn: () => void) => {
+    setRecentActions((prev) => [label, ...prev.filter((item) => item !== label)].slice(0, 3));
+    onClose();
+    fn();
+  };
+
+  const jumpToSection = (id: string, label: string) => {
+    recordAndRun(label, () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    });
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="cmdk-title"
+      maxWidthClass="max-w-2xl"
+      className="bg-[var(--bg-surface)]"
+    >
+      <Command label="Portfolio command palette" className="flex flex-col w-full">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-inset)]">
+          <Search size={16} className="text-[#22D3EE] shrink-0" />
+          <Command.Input
+            id="cmdk-title"
+            autoFocus
+            placeholder="Type a command, project, certificate, or section..."
+            className="flex-1 bg-transparent text-sm font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          />
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded border border-[var(--border-subtle)] text-[var(--text-muted)]">
+            Esc
+          </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close command palette"
+            className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          >
+            <X size={15} />
+          </button>
+        </div>
+
+        <Command.List className="max-h-[60vh] overflow-y-auto p-2 space-y-2">
+          <Command.Empty className="py-10 text-center font-mono text-xs text-[var(--text-muted)]">
+            No matching commands or records found.
+          </Command.Empty>
+
+          {recentActions.length > 0 && (
+            <Command.Group
+              heading="Recent"
+              className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]"
+            >
+              {recentActions.map((recent) => (
+                <Command.Item
+                  key={`recent-${recent}`}
+                  value={`recent ${recent}`}
+                  onSelect={() => onClose()}
+                  className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-secondary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+                >
+                  <History size={13} />
+                  <span>{recent}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
+
+          <Command.Group
+            heading="Sections"
+            className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            {[
+              { id: "overview", label: "Overview / Hero" },
+              { id: "what-i-build", label: "Core Competencies" },
+              { id: "projects", label: "Projects & Case Studies" },
+              { id: "playground", label: "Interactive Data Lab" },
+              { id: "skills", label: "Technical Stack" },
+              { id: "certificates", label: "Certificates & Hackathons" },
+              { id: "experience", label: "Experience, Education & ACM" },
+              { id: "contact", label: "Contact & Quick Dispatch" },
+            ].map((sec) => (
+              <Command.Item
+                key={sec.id}
+                value={`jump section ${sec.label}`}
+                onSelect={() => jumpToSection(sec.id, `Jump: ${sec.label}`)}
+                className="flex items-center justify-between px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Compass size={13} className="text-[#22D3EE]" />
+                  <span>{sec.label}</span>
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)]">#{sec.id}</span>
+              </Command.Item>
+            ))}
+          </Command.Group>
+
+          <Command.Group
+            heading="Project Case Studies"
+            className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            {projects.map((project) => (
+              <Command.Item
+                key={project.id}
+                value={`project ${project.title} ${project.tags.join(" ")}`}
+                onSelect={() =>
+                  recordAndRun(`Project: ${project.title}`, () => onSelectProject(project))
+                }
+                className="flex items-center justify-between px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <FolderGit2 size={13} className="text-[#34D399] shrink-0" />
+                  <span className="truncate">{project.title}</span>
+                </span>
+                <span className="text-[10px] text-[#34D399] shrink-0 ml-2">
+                  {project.highlightMetric.value}
+                </span>
+              </Command.Item>
+            ))}
+          </Command.Group>
+
+          <Command.Group
+            heading="Certificates & Hackathons"
+            className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            {certificatesData.map((cert) => (
+              <Command.Item
+                key={cert.id}
+                value={`certificate ${cert.title} ${cert.organizedBy} ${cert.tags.join(" ")}`}
+                onSelect={() =>
+                  recordAndRun(`Certificate: ${cert.title}`, () => onSelectCertificate(cert))
+                }
+                className="flex items-center justify-between px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Award size={13} className="text-[#FBBF24] shrink-0" />
+                  <span className="truncate">{cert.title}</span>
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)] shrink-0 ml-2">
+                  {cert.formattedDate}
+                </span>
+              </Command.Item>
+            ))}
+          </Command.Group>
+
+          <Command.Group
+            heading="Actions"
+            className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            <Command.Item
+              value="toggle dark light theme"
+              onSelect={() =>
+                recordAndRun("Toggle Theme", () => {
+                  const next = resolvedTheme === "dark" ? "light" : "dark";
+                  setTheme(next);
+                  pushToast(`theme switched to ${next}`, "info");
+                })
+              }
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+            >
+              {resolvedTheme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
+              <span>Toggle Theme ({resolvedTheme === "dark" ? "Light" : "Dark"})</span>
+            </Command.Item>
+
+            <Command.Item
+              value="copy email address ksaneeshkashyap"
+              onSelect={() =>
+                recordAndRun("Copy Email", () => {
+                  navigator.clipboard.writeText(personalInfo.email);
+                  pushToast("email copied to clipboard", "success");
+                })
+              }
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+            >
+              <Copy size={13} className="text-[#34D399]" />
+              <span>Copy Email ({personalInfo.email})</span>
+            </Command.Item>
+
+            <Command.Item
+              value="open resume cv modal"
+              onSelect={() => recordAndRun("Open Resume", onOpenResume)}
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+            >
+              <FileText size={13} className="text-[#22D3EE]" />
+              <span>Open Resume (CV)</span>
+            </Command.Item>
+
+            <Command.Item
+              value="open ats score diagnostic 94"
+              onSelect={() => recordAndRun("Open ATS Diagnostic", onOpenAtsScore)}
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+            >
+              <FileText size={13} className="text-[#34D399]" />
+              <span>Inspect ATS Score (94/100)</span>
+            </Command.Item>
+
+            <Command.Item
+              value="download resume pdf"
+              onSelect={() =>
+                recordAndRun("Download Resume PDF", () => {
+                  const link = document.createElement("a");
+                  link.href = "/Aneesh_Kashyap_Resume.pdf";
+                  link.download = "Aneesh_Kashyap_Resume.pdf";
+                  link.click();
+                  pushToast("downloading Aneesh_Kashyap_Resume.pdf", "info");
+                })
+              }
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+            >
+              <Download size={13} className="text-[#A78BFA]" />
+              <span>Download Resume PDF</span>
+            </Command.Item>
+
+            <Command.Item
+              value="open github profile"
+              onSelect={() =>
+                recordAndRun("Open GitHub", () => {
+                  window.open(personalInfo.github, "_blank", "noopener,noreferrer");
+                })
+              }
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+            >
+              <ExternalLink size={13} />
+              <span>Open GitHub</span>
+            </Command.Item>
+
+            <Command.Item
+              value="open linkedin profile"
+              onSelect={() =>
+                recordAndRun("Open LinkedIn", () => {
+                  window.open(personalInfo.linkedin, "_blank", "noopener,noreferrer");
+                })
+              }
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-xl font-mono text-xs text-[var(--text-primary)] aria-selected:bg-[#22D3EE]/15 aria-selected:text-[#22D3EE] cursor-pointer"
+            >
+              <ExternalLink size={13} />
+              <span>Open LinkedIn</span>
+            </Command.Item>
+          </Command.Group>
+        </Command.List>
+      </Command>
+    </Modal>
+  );
+}

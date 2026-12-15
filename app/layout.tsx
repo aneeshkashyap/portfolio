@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const siteSummary =
@@ -56,6 +58,29 @@ export const metadata: Metadata = {
   },
 };
 
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Aneesh Kashyap K S",
+  url: "https://portfolio-ksaneeshkashyap.vercel.app/",
+  email: "mailto:ksaneeshkashyap@gmail.com",
+  telephone: "+91 7397303538",
+  jobTitle: "Software Engineering Candidate & Data Analyst",
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "Sri Venkateswara College of Engineering",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Chennai",
+      addressCountry: "IN",
+    },
+  },
+  sameAs: [
+    "https://github.com/aneeshkashyap",
+    "https://linkedin.com/in/aneeshkashyap-k-s",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -64,13 +89,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200 transition-colors duration-300"
+        className="min-h-full flex flex-col font-sans selection:bg-cyan-400/30 selection:text-cyan-200 transition-colors duration-300"
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>

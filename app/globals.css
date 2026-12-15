@@ -1,27 +1,64 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 :root {
-  --background: #060913;
-  --foreground: #f3f4f6;
-  --card-bg: rgba(10, 15, 29, 0.75);
-  --card-border: rgba(255, 255, 255, 0.08);
+  --bg-base: #0a0e14;
+  --bg-surface: #0f1520;
+  --bg-elevated: #141c2b;
+  --bg-inset: #080b10;
+  --border-subtle: #1c2433;
+  --border-strong: #2a364d;
+  --text-primary: #f3f6fb;
+  --text-secondary: #b4c0d3;
+  --text-muted: #7b8aa1;
+  --accent-cyan: #22d3ee;
+  --accent-emerald: #34d399;
+  --accent-amber: #fbbf24;
+  --accent-violet: #a78bfa;
+  --accent-rose: #fb7185;
+  --grid-dot: rgba(148, 163, 184, 0.14);
+  --grid-line: rgba(34, 211, 238, 0.04);
+  --scanline-opacity: 0.03;
+
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+  --card-bg: rgba(15, 21, 32, 0.86);
+  --card-border: var(--border-subtle);
 }
 
 .light,
 html.light {
-  --background: #f8fafc;
-  --foreground: #090d16;
-  --card-bg: rgba(255, 255, 255, 0.95);
-  --card-border: #cbd5e1;
+  --bg-base: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef3f9;
+  --bg-inset: #e8eef6;
+  --border-subtle: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text-primary: #0a0e14;
+  --text-secondary: #1e293b;
+  --text-muted: #475569;
+  --accent-cyan: #0891b2;
+  --accent-emerald: #059669;
+  --accent-amber: #d97706;
+  --accent-violet: #7c3aed;
+  --accent-rose: #e11d48;
+  --grid-dot: rgba(15, 23, 42, 0.12);
+  --grid-line: rgba(8, 145, 178, 0.05);
+  --scanline-opacity: 0.015;
+
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+  --card-bg: rgba(255, 255, 255, 0.94);
+  --card-border: var(--border-subtle);
   color-scheme: light !important;
 }
 
 .dark,
 html.dark {
-  --background: #060913;
-  --foreground: #f3f4f6;
-  --card-bg: rgba(10, 15, 29, 0.75);
-  --card-border: rgba(255, 255, 255, 0.08);
   color-scheme: dark !important;
 }
 
@@ -29,37 +66,83 @@ html {
   scroll-behavior: smooth;
 }
 
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* =========================================================
-   LIGHT MODE TEXT ENHANCEMENTS: ZERO FADING, MAX CONTRAST
-   ========================================================= */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
 
-/* Primary Headings & Strong Labels */
+/* Custom cursor hiding only on desktop fine-pointer when active */
+@media (pointer: fine) {
+  body.workstation-cursor-active,
+  body.workstation-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body.workstation-cursor-active,
+  body.workstation-cursor-active * {
+    cursor: auto !important;
+  }
+}
+
+/* Focus-visible ring */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Workstation graph-paper & scanline helpers */
+.workstation-grid {
+  background-image:
+    radial-gradient(circle, var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px, 96px 96px, 96px 96px;
+}
+
+.workstation-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, var(--scanline-opacity)) 2px,
+    rgba(255, 255, 255, var(--scanline-opacity)) 3px
+  );
+}
+
+/* =========================================================
+   LIGHT MODE COMPATIBILITY FOR SHARED UTILITY CLASSES
+   ========================================================= */
 .light .text-white,
 .light .text-zinc-50,
 .light .text-zinc-100 {
-  color: #090d16 !important;
+  color: #0a0e14 !important;
 }
 
-/* Secondary Readable Text & Descriptions */
 .light .text-zinc-200,
 .light .text-zinc-300 {
   color: #1e293b !important;
 }
 
-/* Subtitles, Metadata & Tags (Prevents pale gray fading) */
 .light .text-zinc-400 {
   color: #334155 !important;
 }
 
-/* Tertiary & Micro Details */
 .light .text-zinc-500 {
   color: #475569 !important;
 }
@@ -68,54 +151,36 @@ body {
   color: #64748b !important;
 }
 
-/* High-Contrast Accents for Light Backgrounds */
 .light .text-cyan-400,
-.light .text-cyan-300 {
-  color: #0891b2 !important;
+.light .text-cyan-300,
+.light .text-cyan-200 {
+  color: #0e7490 !important;
 }
 
 .light .text-emerald-400,
-.light .text-emerald-300 {
-  color: #059669 !important;
+.light .text-emerald-300,
+.light .text-emerald-200 {
+  color: #047857 !important;
 }
 
 .light .text-amber-400,
 .light .text-amber-300 {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 
 .light .text-purple-400,
-.light .text-purple-300 {
-  color: #7c3aed !important;
+.light .text-purple-300,
+.light .text-purple-200,
+.light .text-violet-400,
+.light .text-violet-300 {
+  color: #6d28d9 !important;
 }
 
 .light .text-rose-400,
+.light .text-rose-300,
 .light .text-red-400 {
-  color: #dc2626 !important;
+  color: #be123c !important;
 }
-
-.light .text-blue-400 {
-  color: #2563eb !important;
-}
-
-/* Hover States */
-.light .hover\:text-white:hover {
-  color: #090d16 !important;
-}
-
-.light .hover\:text-zinc-200:hover,
-.light .hover\:text-zinc-300:hover {
-  color: #0f172a !important;
-}
-
-.light .hover\:text-cyan-300:hover,
-.light .hover\:text-cyan-400:hover {
-  color: #0e7490 !important;
-}
-
-/* =========================================================
-   LIGHT MODE CARDS, PANELS & BACKGROUNDS
-   ========================================================= */
 
 .light .bg-zinc-950,
 .light .bg-zinc-950\/95,
@@ -126,8 +191,7 @@ body {
 .light .bg-zinc-950\/60,
 .light .bg-zinc-950\/50,
 .light .bg-zinc-950\/40 {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+  background-color: rgba(255, 255, 255, 0.95) !important;
 }
 
 .light .bg-zinc-900,
@@ -137,136 +201,21 @@ body {
 .light .bg-zinc-900\/60,
 .light .bg-zinc-900\/50,
 .light .bg-zinc-900\/40 {
-  background-color: rgba(241, 245, 249, 0.92) !important;
+  background-color: rgba(241, 245, 249, 0.94) !important;
 }
 
-.light .bg-zinc-850,
 .light .bg-zinc-800,
 .light .bg-zinc-800\/80,
-.light .bg-zinc-800\/60,
-.light .bg-zinc-800\/40 {
+.light .bg-zinc-800\/60 {
   background-color: #e2e8f0 !important;
 }
 
-.light .bg-zinc-800\/20,
-.light .bg-zinc-800\/10 {
-  background-color: rgba(226, 232, 240, 0.5) !important;
-}
-
-.light .hover\:bg-zinc-800:hover,
-.light .hover\:bg-zinc-700:hover {
-  background-color: #cbd5e1 !important;
-}
-
-.light .hover\:bg-zinc-800\/60:hover {
-  background-color: rgba(203, 213, 225, 0.7) !important;
-}
-
-/* Tinted Card Backgrounds */
-.light .bg-cyan-950\/40,
-.light .bg-cyan-950\/30,
-.light .bg-cyan-950\/20 {
-  background-color: rgba(6, 182, 212, 0.1) !important;
-}
-
-.light .bg-emerald-950\/40,
-.light .bg-emerald-950\/30,
-.light .bg-emerald-950\/20 {
-  background-color: rgba(16, 185, 129, 0.1) !important;
-}
-
-.light .bg-purple-950\/40,
-.light .bg-purple-950\/30 {
-  background-color: rgba(139, 92, 246, 0.1) !important;
-}
-
-.light .bg-amber-950\/40,
-.light .bg-amber-950\/30 {
-  background-color: rgba(245, 158, 11, 0.1) !important;
-}
-
-/* =========================================================
-   LIGHT MODE BORDERS & DIVIDERS
-   ========================================================= */
-
 .light .border-zinc-800,
 .light .border-zinc-800\/80,
-.light .border-zinc-800\/60,
+.light .border-zinc-800\/90,
 .light .border-zinc-850,
-.light .border-zinc-850\/80,
-.light .border-zinc-900,
-.light .border-zinc-950,
-.light .border-white\/5,
-.light .border-white\/10 {
+.light .border-zinc-900 {
   border-color: #cbd5e1 !important;
-}
-
-.light .border-zinc-700 {
-  border-color: #94a3b8 !important;
-}
-
-.light .border-cyan-500\/30,
-.light .border-cyan-500\/20 {
-  border-color: rgba(8, 145, 178, 0.35) !important;
-}
-
-.light .border-emerald-500\/30,
-.light .border-emerald-500\/20 {
-  border-color: rgba(5, 150, 105, 0.35) !important;
-}
-
-.light .hover\:border-cyan-500\/50:hover,
-.light .hover\:border-cyan-500\/40:hover {
-  border-color: #0891b2 !important;
-}
-
-/* =========================================================
-   LIGHT MODE FORM CONTROLS (Inputs, Selects, Buttons)
-   ========================================================= */
-
-.light input,
-.light textarea,
-.light select {
-  background-color: #ffffff !important;
-  color: #090d16 !important;
-  border-color: #cbd5e1 !important;
-}
-
-.light select option {
-  background-color: #ffffff !important;
-  color: #090d16 !important;
-}
-
-.light input::placeholder,
-.light textarea::placeholder {
-  color: #64748b !important;
-}
-
-/* =========================================================
-   LIGHT MODE NAVBAR, MODALS & SPECIAL CONTAINERS
-   ========================================================= */
-
-.light header {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  border-bottom-color: rgba(0, 0, 0, 0.08) !important;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04) !important;
-}
-
-.light nav {
-  background-color: rgba(241, 245, 249, 0.9) !important;
-  border-color: #cbd5e1 !important;
-}
-
-.light footer {
-  background-color: rgba(255, 255, 255, 0.9) !important;
-  border-top-color: #cbd5e1 !important;
-}
-
-.light .glass-panel {
-  background: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(16px);
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
 }
 
 /* Custom Sleek Scrollbar */
@@ -276,35 +225,17 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: var(--bg-base);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #1c2433;
   border-radius: 9999px;
-  border: 1px solid #334155;
+  border: 1px solid #2a364d;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #06b6d4;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 9999px;
-}
-
-/* Light Mode Scrollbars */
-.light ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #22d3ee;
 }
 
 .light ::-webkit-scrollbar-thumb {
@@ -315,12 +246,3 @@ body {
 .light ::-webkit-scrollbar-thumb:hover {
   background: #0891b2;
 }
-
-.light .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(241, 245, 249, 0.8);
-}
-
-.light .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #94a3b8;
-}
-

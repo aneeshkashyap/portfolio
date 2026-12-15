@@ -10,7 +10,6 @@ import {
   Download,
   FileText,
   ShieldCheck,
-  Award,
 } from "lucide-react";
 import {
   personalInfo,
@@ -35,12 +34,6 @@ export default function ResumeModal({
 }: ResumeModalProps) {
   const [activeTab, setActiveTab] = useState<"resume" | "ats-score">(initialTab);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setActiveTab(initialTab);
-    }
-  }, [isOpen, initialTab]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

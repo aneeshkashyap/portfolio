@@ -1,45 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aneesh Kashyap K S — Portfolio ("The Analyst's Workstation")
 
-## Getting Started
+A technical computer science & data analytics portfolio built with Next.js (App Router), TypeScript, Tailwind CSS, Recharts, and Framer Motion — styled as a live IDE, terminal, and BI cockpit.
 
-First, run the development server:
+Live Site: [portfolio-ksaneeshkashyap.vercel.app](https://portfolio-ksaneeshkashyap.vercel.app/)
+
+## Architecture
+
+- `/app` — App Router entry (`layout.tsx`, `page.tsx`, `globals.css`, `opengraph-image.tsx`, `providers.tsx`)
+- `/components/ui` — Reusable workstation primitives (`Button`, `Chip`, `Panel`, `KpiTile`, `Sparkline`, `Toast`, `Modal`, `Tooltip`)
+- `/components/layout` — Global shell (`Navbar`, `ScrollPipeline`, `CommandPalette`, `Cursor`, `BootScreen`, `WorkstationBackground`, `Footer`)
+- `/components/sections` — Domain sections (`Hero`, `Competencies`, `Projects`, `ProjectNotebookModal`, `DataLab`, `Stack`, `Certificates`, `CertificateInspectModal`, `Experience`, `Contact`)
+- `/components/charts` — Typed Recharts & D3 visualization wrappers (`Bar`, `Line`, `Scatter`, `Histogram`, `Heatmap`, `Radar`)
+- `/data` — Typed single-source-of-truth modules (`projects.ts`, `certificates.ts`, `resumeData.ts`, `skills.ts`, `experience.ts`, `datalab.ts`, `atsData.ts`)
+- `/lib` — Shared motion tokens (`motion.ts`), accessibility/animation hooks (`hooks.ts`), and export helpers (`utils.ts`)
+
+## Dependencies & Justification
+
+- `next` / `react` / `tailwindcss` — App Router static rendering, typography (`next/font`), image optimization (`next/image`), and token styling.
+- `framer-motion` — Motion tokens, `useSpring` cursor tracking, and `layoutId` shared element pills.
+- `recharts` — Composable responsive SVG charts (bar, area/line with brush, scatter + regression trend, radar) for Projects and Data Lab.
+- `cmdk` — Accessible fuzzy-search `Ctrl/⌘ + K` command palette with keyboard navigation.
+- `@tanstack/react-table` — Headless sorting and filtering for the Data Lab tabular view toggle.
+- `d3-scale` / `d3-array` — Continuous diverging color interpolation for the Data Lab correlation heatmap.
+- `lucide-react` — Lightweight tree-shaken technical and UI icons.
+- `next-themes` — Persistent dark-first (`#0A0E14`) and high-contrast light theme switching.
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-Environment:
-
-Create a `.env.local` file based on `.env.example` and set your GitHub and Google OAuth credentials.
+## Verification Commands
 
 ```bash
-cp .env.example .env.local
-# then edit .env.local
+npx tsc --noEmit
+npm run build
 ```
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
