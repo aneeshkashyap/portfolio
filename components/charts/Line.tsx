@@ -12,6 +12,7 @@ import {
   Brush,
 } from "recharts";
 import { ChartTooltip } from "./ChartTooltip";
+import { useMounted } from "@/lib/hooks";
 
 export interface LineDatum {
   label: string;
@@ -34,12 +35,13 @@ export function Line({
   data,
   primaryLabel = "Primary",
   secondaryLabel = "Secondary",
-  primaryColor = "#22D3EE",
-  secondaryColor = "#34D399",
+  primaryColor = "#38BDF8",
+  secondaryColor = "#00F5A0",
   unitSuffix = "",
   height = 240,
   showBrush = false,
 }: LineProps) {
+  const mounted = useMounted();
   const hasSecondary = data.some((d) => d.secondary !== undefined);
   const [showPrimary, setShowPrimary] = useState(true);
   const [showSecondary, setShowSecondary] = useState(true);
@@ -77,6 +79,9 @@ export function Line({
       </div>
 
       <div style={{ width: "100%", height }}>
+        {!mounted ? (
+          <div className="w-full h-full rounded-xl bg-gradient-to-r from-[#0A1220] via-[#0F1C2E] to-[#0A1220] animate-pulse" />
+        ) : (
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
@@ -99,7 +104,7 @@ export function Line({
                 <stop offset="95%" stopColor={secondaryColor} stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.09)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#B4C0D3" }} />
             <YAxis tick={{ fontSize: 10, fill: "#7B8AA1" }} />
             <Tooltip
@@ -130,12 +135,13 @@ export function Line({
               <Brush
                 dataKey="label"
                 height={20}
-                stroke="#22D3EE"
-                fill="rgba(15, 21, 32, 0.9)"
+                stroke="#38BDF8"
+                fill="rgba(10, 18, 32, 0.9)"
               />
             )}
           </AreaChart>
         </ResponsiveContainer>
+        )}
       </div>
     </div>
   );

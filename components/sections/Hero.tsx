@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Terminal, Play, FileText, CheckCircle2, Code2, RotateCcw, Database, BarChart3, Braces } from "lucide-react";
+import { Terminal, Play, FileText, CheckCircle2, Code2, RotateCcw, Database, BarChart3, ArrowUpRight } from "lucide-react";
 import { personalInfo } from "@/data/resumeData";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -59,8 +59,8 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
   const { ref: terminalElRef, inView: terminalInView } = useInViewOnce<HTMLDivElement>();
   const [runId, setRunId] = useState(0);
   const [visibleLines, setVisibleLines] = useState(1);
+  const [consoleTab, setConsoleTab] = useState<"terminal" | "chart">("terminal");
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const [cockpitTab, setCockpitTab] = useState<"terminal" | "eda" | "schema">("terminal");
 
   useEffect(() => {
     if (reducedMotion || !terminalInView) return;
@@ -96,13 +96,6 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
       id="overview"
       className="relative z-10 w-full max-w-7xl mx-auto pt-24 sm:pt-28 pb-14 px-4 sm:px-6 lg:px-10"
     >
-      {/* Pro Max Hero Mesh Spotlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-12 left-1/4 w-[36rem] h-[18rem] -translate-x-1/2 rounded-full blur-[110px] opacity-[0.14]"
-        style={{ background: "radial-gradient(circle, #00F5A0 0%, #38BDF8 48%, transparent 75%)" }}
-      />
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column */}
         <motion.div
@@ -116,11 +109,10 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
               {"// 00 — OVERVIEW"}
             </span>
             <Badge category="data">SVCE · CLASS OF 2028</Badge>
-            <Badge category="web">ANALYST WORKBENCH v2</Badge>
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.03em] text-[var(--text-0)] leading-[1.06]">
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.45rem] font-bold tracking-tight text-[var(--text-0)] leading-[1.08]">
               Hi, I&apos;m{" "}
               <span className="text-signature-gradient">Aneesh Kashyap</span>
             </h1>
@@ -320,46 +312,51 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
             </div>
           </GlowCard>
 
-          {/* Interactive Pro Max Cockpit: Terminal | EDA Preview | Schema */}
+          {/* Animated Cockpit Console (Terminal | Live BI Chart) */}
           <div ref={terminalElRef}>
             <GlowCard>
-              <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]/85" />
                   <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]/85" />
                   <span className="w-2.5 h-2.5 rounded-full bg-[#00F5A0]/85" />
-                  <div className="flex items-center gap-1 ml-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px]">
-                    {[
-                      { id: "terminal" as const, label: "bash", icon: <Terminal size={10} /> },
-                      { id: "eda" as const, label: "eda_chart", icon: <BarChart3 size={10} /> },
-                      { id: "schema" as const, label: "profile.json", icon: <Braces size={10} /> },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setCockpitTab(tab.id)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors ${
-                          cockpitTab === tab.id
-                            ? "bg-signature-gradient text-[#030712] font-bold"
-                            : "text-[var(--text-2)] hover:text-[var(--text-0)]"
-                        }`}
-                      >
-                        {tab.icon}
-                        <span>{tab.label}</span>
-                      </button>
-                    ))}
+                  <div className="ml-1 flex items-center gap-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => setConsoleTab("terminal")}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors ${
+                        consoleTab === "terminal"
+                          ? "bg-[#00F5A0]/15 text-[#00F5A0] font-semibold"
+                          : "text-[var(--text-2)] hover:text-[var(--text-0)]"
+                      }`}
+                    >
+                      <Terminal size={10} />
+                      bash
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConsoleTab("chart")}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors ${
+                        consoleTab === "chart"
+                          ? "bg-[#38BDF8]/15 text-[#38BDF8] font-semibold"
+                          : "text-[var(--text-2)] hover:text-[var(--text-0)]"
+                      }`}
+                    >
+                      <BarChart3 size={10} />
+                      telemetry.viz
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <span className="px-2 py-0.5 rounded border border-[#00F5A0]/35 bg-[#00F5A0]/10 font-mono text-[10px] text-[var(--green)] font-semibold">
                     Verified Run
                   </span>
-                  {cockpitTab === "terminal" && (
+                  {consoleTab === "terminal" && (
                     <button
                       type="button"
                       onClick={replayTerminal}
                       aria-label="Replay terminal sequence"
-                      className="inline-flex items-center gap-1 p-1 rounded border border-[var(--border)] font-mono text-[10px] text-[var(--text-2)] hover:text-[var(--green)]"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border)] font-mono text-[10px] text-[var(--text-2)] hover:text-[var(--green)]"
                     >
                       <RotateCcw size={10} />
                     </button>
@@ -367,10 +364,10 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                 </div>
               </div>
 
-              {cockpitTab === "terminal" && (
+              {consoleTab === "terminal" ? (
                 <div
                   onClick={replayTerminal}
-                  className="cursor-pointer p-4 font-mono text-[11px] sm:text-xs space-y-1.5 min-h-[205px]"
+                  className="p-4 font-mono text-[11px] sm:text-xs space-y-1.5 min-h-[208px] cursor-pointer"
                   title="Click to replay terminal pipeline"
                 >
                   <div className="text-[var(--text-2)] text-[10px]">
@@ -406,38 +403,23 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                     </span>
                   </div>
                 </div>
-              )}
-
-              {cockpitTab === "eda" && (
-                <div className="p-4 space-y-2 min-h-[205px]">
+              ) : (
+                <div className="p-4 min-h-[208px] space-y-2">
                   <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
-                    <span>Ola/Uber Cancellation Split (%)</span>
-                    <span className="text-[var(--green)]">37.9% total</span>
+                    <span>Ola/Uber Verified Split (37.9% Total Failure Rate)</span>
+                    <span className="text-[var(--green)]">103,024 rows</span>
                   </div>
                   <Bar
                     data={[
-                      { label: "Driver", value: 17.9, color: "#00F5A0" },
-                      { label: "Customer", value: 10.2, color: "#38BDF8" },
+                      { label: "Driver Drop", value: 17.9, color: "#00F5A0" },
+                      { label: "Cust Cancel", value: 10.2, color: "#38BDF8" },
                       { label: "No Driver", value: 9.8, color: "#2563EB" },
                     ]}
                     primaryLabel="Cancellation %"
                     unitSuffix="%"
-                    height={155}
+                    height={165}
                   />
                 </div>
-              )}
-
-              {cockpitTab === "schema" && (
-                <pre className="p-4 font-mono text-[11px] leading-relaxed text-[var(--text-1)] min-h-[205px] overflow-x-auto">
-                  <code>{`{
-  "candidate": "Aneesh Kashyap K S",
-  "degree": "B.E. CSE (2024–2028) · SVCE",
-  "cgpa": 8.1,
-  "ats_score": "94%",
-  "leadership": "ACM Membership Chair (2026-27)",
-  "stack": ["Python", "SQL", "Pandas", "Power BI", "React"]
-}`}</code>
-                </pre>
               )}
             </GlowCard>
           </div>
@@ -452,7 +434,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
         className="mt-8"
       >
         <GlowCard>
-          <div className="px-4 py-3.5 grid grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border)]">
+          <div className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border)]">
             {[
               { dataset: "ola_uber.csv", count: 103024, suffix: " records", note: "37.9% cancellation audit" },
               { dataset: "delhi_aqi.csv", count: 52560, suffix: " readings", note: "r = -0.78 temp correlation" },
@@ -462,21 +444,24 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
               <a
                 key={item.dataset}
                 href="#playground"
-                className="flex items-center justify-between gap-2 lg:pl-4 first:lg:pl-0 pt-2 sm:pt-0 group"
+                className="flex items-center justify-between gap-2 lg:pl-5 first:lg:pl-0 pt-2 sm:pt-0 group"
               >
                 <div className="min-w-0 font-mono">
                   <span className="inline-flex items-center gap-1 text-[10px] text-[var(--blue)]">
                     <Database size={10} />
                     {item.dataset}
                   </span>
-                  <div className="text-sm sm:text-base font-bold text-[var(--green)] tabular-nums">
+                  <div className="text-base font-bold text-[var(--green)] tabular-nums">
                     <CountUp end={item.count} suffix={item.suffix} />
                   </div>
                   <span className="text-[10px] text-[var(--text-2)] block truncate">
                     {item.note}
                   </span>
                 </div>
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)]/70 group-hover:scale-150 group-hover:bg-[var(--green)] transition-transform shrink-0" />
+                <ArrowUpRight
+                  size={15}
+                  className="text-[var(--text-2)] group-hover:text-[var(--green)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                />
               </a>
             ))}
           </div>

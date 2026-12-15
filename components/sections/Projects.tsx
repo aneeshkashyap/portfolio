@@ -23,6 +23,8 @@ import { GithubIcon, LinkedinIcon } from "@/components/Icons";
 import { personalInfo } from "@/data/resumeData";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { Bar } from "@/components/charts/Bar";
+import { Line } from "@/components/charts/Line";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
 interface ProjectsProps {
@@ -45,123 +47,92 @@ function getToolCategory(tool: string): BadgeCategory {
 
 function ProjectInlineVisual({ projectId }: { projectId: string }) {
   if (projectId === "ola-uber-cancellation") {
-    const items = [
-      { label: "Driver", val: 17.9, color: "#00F5A0" },
-      { label: "Customer", val: 10.2, color: "#38BDF8" },
-      { label: "No Driver", val: 9.8, color: "#2563EB" },
-    ];
     return (
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/90 p-3 space-y-2">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-2">
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
           <span>Cancellation Split (37.9% total)</span>
-          <span className="text-[var(--green)]">1.75x driver skew</span>
+          <span className="text-[var(--green)] font-semibold">1.75x driver skew</span>
         </div>
-        <div className="space-y-1.5 font-mono text-[10px] tabular-nums">
-          {items.map((item) => (
-            <div key={item.label} className="flex items-center gap-2">
-              <span className="w-16 text-[var(--text-1)]">{item.label}</span>
-              <div className="flex-1 h-2 rounded-full bg-[var(--bg-2)] overflow-hidden">
-                <div
-                  className="h-full rounded-full"
-                  style={{ width: `${(item.val / 20) * 100}%`, backgroundColor: item.color }}
-                />
-              </div>
-              <span className="w-10 text-right font-bold" style={{ color: item.color }}>
-                {item.val}%
-              </span>
-            </div>
-          ))}
-        </div>
+        <Bar
+          data={[
+            { label: "Driver", value: 17.9, color: "#00F5A0" },
+            { label: "Customer", value: 10.2, color: "#38BDF8" },
+            { label: "No Driver", value: 9.8, color: "#2563EB" },
+          ]}
+          primaryLabel="Share %"
+          unitSuffix="%"
+          horizontal
+          height={165}
+        />
       </div>
     );
   }
 
   if (projectId === "delhi-weather-aqi") {
     return (
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/90 p-3 space-y-1.5">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-1.5">
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
           <span>Temp vs PM2.5 Inverse Trend (r = -0.78)</span>
           <span className="text-[#38BDF8]">illustrative</span>
         </div>
-        <svg viewBox="0 0 220 56" className="w-full h-14" aria-hidden="true">
-          <path
-            d="M10 46 L55 36 L100 22 L145 14 L190 18 L210 42"
-            fill="none"
-            stroke="#38BDF8"
-            strokeWidth="2"
-          />
-          <path
-            d="M10 10 L55 20 L100 38 L145 46 L190 40 L210 12"
-            fill="none"
-            stroke="#00F5A0"
-            strokeWidth="2"
-          />
-        </svg>
-        <div className="flex justify-between font-mono text-[9px] text-[var(--text-2)]">
-          <span className="text-[#00F5A0]">— PM2.5 / AQI</span>
-          <span className="text-[#38BDF8]">— Surface Temp</span>
-        </div>
+        <Line
+          data={[
+            { label: "Jan", value: 280, secondary: 13 },
+            { label: "Mar", value: 140, secondary: 24 },
+            { label: "May", value: 95, secondary: 36 },
+            { label: "Jul", value: 55, secondary: 32 },
+            { label: "Oct", value: 185, secondary: 26 },
+            { label: "Nov", value: 340, secondary: 19 },
+            { label: "Dec", value: 310, secondary: 14 },
+          ]}
+          primaryLabel="PM2.5"
+          secondaryLabel="Temp °C"
+          primaryColor="#00F5A0"
+          secondaryColor="#38BDF8"
+          height={165}
+        />
       </div>
     );
   }
 
   if (projectId === "sports-footwear-sales") {
-    const shares = [
-      { label: "Running", pct: 36, highlight: true },
-      { label: "Lifestyle", pct: 30, highlight: false },
-      { label: "Training", pct: 18, highlight: false },
-      { label: "Basketball", pct: 16, highlight: false },
-    ];
     return (
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/90 p-3 space-y-2">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-2">
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
           <span>Category Share ($3.45M Running)</span>
-          <span className="text-[var(--green)]">30,000 orders</span>
+          <span className="text-[var(--green)] font-semibold">30,000 orders</span>
         </div>
-        <div className="grid grid-cols-4 gap-2 items-end h-14 font-mono text-[9px] tabular-nums">
-          {shares.map((s) => (
-            <div key={s.label} className="flex flex-col items-center justify-end h-full gap-1">
-              <div
-                style={{ height: `${(s.pct / 36) * 100}%` }}
-                className={`w-full rounded-t ${
-                  s.highlight ? "bg-[#00F5A0]" : "bg-[#38BDF8]/55"
-                }`}
-              />
-              <span className={s.highlight ? "text-[#00F5A0] font-bold" : "text-[var(--text-2)]"}>
-                {s.label} {s.pct}%
-              </span>
-            </div>
-          ))}
-        </div>
+        <Bar
+          data={[
+            { label: "Running", value: 36, color: "#00F5A0" },
+            { label: "Lifestyle", value: 30, color: "#38BDF8" },
+            { label: "Training", value: 18, color: "#10B981" },
+            { label: "Basketball", value: 16, color: "#2563EB" },
+          ]}
+          primaryLabel="Share %"
+          unitSuffix="%"
+          height={165}
+        />
       </div>
     );
   }
 
-  // T20 World Cup
-  const phases = [
-    { label: "Powerplay", rpo: 6.8, max: false },
-    { label: "Middle", rpo: 7.4, max: false },
-    { label: "Death", rpo: 9.8, max: true },
-  ];
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/90 p-3 space-y-2">
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-2">
       <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
         <span>Phase Run-Rate (RPO)</span>
-        <span className="text-[var(--green)]">76% PP win corr.</span>
+        <span className="text-[var(--green)] font-semibold">76% PP win corr.</span>
       </div>
-      <div className="grid grid-cols-3 gap-2 items-end h-14 font-mono text-[9px] tabular-nums">
-        {phases.map((p) => (
-          <div key={p.label} className="flex flex-col items-center justify-end h-full gap-1">
-            <div
-              style={{ height: `${(p.rpo / 10) * 100}%` }}
-              className={`w-full rounded-t ${p.max ? "bg-[#00F5A0]" : "bg-[#38BDF8]/55"}`}
-            />
-            <span className={p.max ? "text-[#00F5A0] font-bold" : "text-[var(--text-2)]"}>
-              {p.label} {p.rpo}
-            </span>
-          </div>
-        ))}
-      </div>
+      <Bar
+        data={[
+          { label: "Powerplay", value: 6.8, color: "#38BDF8" },
+          { label: "Middle", value: 7.4, color: "#10B981" },
+          { label: "Death", value: 9.8, color: "#00F5A0" },
+        ]}
+        primaryLabel="Run Rate"
+        unitSuffix="RPO"
+        height={165}
+      />
     </div>
   );
 }

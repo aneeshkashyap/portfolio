@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 
 const MINIMAP_ITEMS = [
   { id: "overview", label: "overview.tsx" },
-  { id: "what-i-build", label: "modules.py" },
+  { id: "what-i-build", label: "modules.ipynb" },
   { id: "projects", label: "projects.sql" },
   { id: "playground", label: "data_lab.ipynb" },
-  { id: "skills", label: "skills.json" },
+  { id: "skills", label: "skills.df" },
   { id: "certificates", label: "certs.log" },
   { id: "experience", label: "exp.git" },
   { id: "contact", label: "contact.sh" },
@@ -70,7 +70,7 @@ export function Minimap() {
                 className={cn(
                   "h-[3px] rounded-full transition-all duration-200",
                   isActive
-                    ? "w-6 bg-[var(--green)] shadow-[0_0_10px_rgba(16,245,160,0.85)]"
+                    ? "w-6 bg-[var(--green)] shadow-[0_0_10px_rgba(0,245,160,0.85)]"
                     : "w-3 bg-[var(--text-2)]/45 group-hover:w-5 group-hover:bg-[var(--blue)]"
                 )}
               />
