@@ -135,7 +135,7 @@ export function Navbar({
                   className={cn(
                     "relative px-2.5 py-1.5 font-mono text-[11px] rounded-lg transition-colors whitespace-nowrap",
                     isActive
-                      ? "text-[var(--green)] font-semibold"
+                      ? "text-[var(--green)] font-semibold bg-[#00F5A0]/10"
                       : "text-[var(--text-2)] hover:text-[var(--text-0)]"
                   )}
                 >

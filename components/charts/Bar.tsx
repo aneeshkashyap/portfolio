@@ -92,7 +92,7 @@ export function Bar({
             }}
             onMouseLeave={() => setHoverVal("")}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.09)" />
             {horizontal ? (
               <>
                 <XAxis type="number" tick={{ fontSize: 10, fill: "#7B8AA1" }} />

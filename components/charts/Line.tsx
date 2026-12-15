@@ -99,7 +99,7 @@ export function Line({
                 <stop offset="95%" stopColor={secondaryColor} stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.09)" />
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#B4C0D3" }} />
             <YAxis tick={{ fontSize: 10, fill: "#7B8AA1" }} />
             <Tooltip

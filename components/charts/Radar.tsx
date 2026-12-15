@@ -56,7 +56,7 @@ export function Radar({
             }}
             onMouseLeave={() => setHoverVal("")}
           >
-            <PolarGrid stroke="rgba(148,163,184,0.2)" />
+            <PolarGrid stroke="rgba(56,189,248,0.14)" />
             <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: "#B4C0D3" }} />
             <PolarRadiusAxis tick={{ fontSize: 9, fill: "#7B8AA1" }} />
             <Tooltip content={<ChartTooltip />} />

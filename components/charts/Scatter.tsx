@@ -60,7 +60,7 @@ export function Scatter({
             }}
             onMouseLeave={() => setHoverVal("")}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(56,189,248,0.09)" />
             <XAxis
               dataKey="x"
               type="number"
