@@ -358,21 +358,21 @@ export const verifiedAchievements: Achievement[] = [
   {
     name: "Academic Standing — 8.1 CGPA",
     organization: "Sri Venkateswara College of Engineering",
-    year: "2023–2028",
+    year: "2024–2028",
     context: "B.E. Computer Science Engineering, Semester 5. Solid grounding in OOP (Python, C++), DSA, and software design.",
     type: "Academic"
   },
   {
     name: "Future Interns ML Internship",
     organization: "Future Interns",
-    year: "2024",
+    year: "2025",
     context: "Designed and built three end-to-end software pipelines (churn prediction web app, sales forecasting, semantic chat-bot).",
     type: "Internship"
   },
   {
     name: "3Skill Data Analytics Internship",
     organization: "3Skill",
-    year: "2024",
+    year: "2025",
     context: "Delivered 3 end-to-end analytical pipelines (Ola/Uber cancellation analysis, Delhi AQI, sports footwear retail).",
     type: "Internship"
   }
