@@ -104,14 +104,9 @@ export function BootIntro() {
           >
             {/* Header Strip */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-[#38BDF8]/15 bg-[#030712]/80 font-mono text-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00F5A0]" />
-                <span className="ml-1.5 flex items-center gap-1.5 text-[#00F5A0] font-semibold">
-                  <Terminal size={13} />
-                  ak_analytics_kernel ~ init
-                </span>
+              <div className="flex items-center gap-2 text-[#00F5A0] font-semibold">
+                <Terminal size={13} />
+                <span>ANALYTICS WORKSTATION · INITIALIZING</span>
               </div>
               <button
                 type="button"

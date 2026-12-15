@@ -133,18 +133,11 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
         transition={{ duration: reducedMotion ? 0 : 0.45 }}
       >
         <GlowCard>
-          {/* Terminal Window Header */}
+          {/* Direct Channels Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]/85" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]/85" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00F5A0]/85" />
-              </div>
-              <span className="text-[var(--green)] truncate">
-                $ ./contact --open-to &quot;data analytics, analytics engineering, AI/ML, SWE&quot;
-              </span>
-            </div>
+            <span className="text-[var(--green)] truncate">
+              $ ./contact --open-to &quot;data analytics, analytics engineering, AI/ML, SWE&quot;
+            </span>
 
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md border border-[#00F5A0]/35 bg-[#00F5A0]/10 text-[var(--green)] text-[11px] shrink-0">
               <span

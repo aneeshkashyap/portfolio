@@ -317,26 +317,23 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
             <GlowCard>
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]/85" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]/85" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#00F5A0]/85" />
-                  <div className="ml-1 flex items-center gap-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px]">
+                  <div className="flex items-center gap-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px]">
                     <button
                       type="button"
                       onClick={() => setConsoleTab("terminal")}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors ${
                         consoleTab === "terminal"
                           ? "bg-[#00F5A0]/15 text-[#00F5A0] font-semibold"
                           : "text-[var(--text-2)] hover:text-[var(--text-0)]"
                       }`}
                     >
                       <Terminal size={10} />
-                      bash
+                      pipeline.cli
                     </button>
                     <button
                       type="button"
                       onClick={() => setConsoleTab("chart")}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors ${
                         consoleTab === "chart"
                           ? "bg-[#38BDF8]/15 text-[#38BDF8] font-semibold"
                           : "text-[var(--text-2)] hover:text-[var(--text-0)]"
