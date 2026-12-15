@@ -34,8 +34,8 @@ export function Scatter({
   data,
   xLabel,
   yLabel,
-  pointColor = "#22D3EE",
-  trendColor = "#FB7185",
+  pointColor = "#38BDF8",
+  trendColor = "#00F5A0",
   height = 240,
 }: ScatterProps) {
   const [hoverVal, setHoverVal] = useState("");

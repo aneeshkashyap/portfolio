@@ -14,11 +14,11 @@ interface PanelProps {
 }
 
 const STATUS_STYLE: Record<NonNullable<PanelProps["statusTone"]>, string> = {
-  cyan: "text-[#22D3EE] bg-[#22D3EE]/10 border-[#22D3EE]/30",
-  emerald: "text-[#34D399] bg-[#34D399]/10 border-[#34D399]/30",
-  amber: "text-[#FBBF24] bg-[#FBBF24]/10 border-[#FBBF24]/30",
-  violet: "text-[#A78BFA] bg-[#A78BFA]/10 border-[#A78BFA]/30",
-  rose: "text-[#FB7185] bg-[#FB7185]/10 border-[#FB7185]/30",
+  cyan: "text-[#38BDF8] bg-[#38BDF8]/10 border-[#38BDF8]/30",
+  emerald: "text-[#00F5A0] bg-[#00F5A0]/10 border-[#00F5A0]/30",
+  amber: "text-[#10B981] bg-[#10B981]/10 border-[#10B981]/30",
+  violet: "text-[#38BDF8] bg-[#2563EB]/15 border-[#2563EB]/35",
+  rose: "text-[#38BDF8] bg-[#38BDF8]/10 border-[#38BDF8]/30",
 };
 
 export function Panel({
@@ -35,22 +35,22 @@ export function Panel({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl shadow-xl overflow-hidden transition-colors",
+        "rounded-xl border border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl shadow-xl overflow-hidden transition-colors",
         className
       )}
     >
       {(title || status || rightSlot) && (
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-inset)]/90">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90">
           <div className="flex items-center gap-2.5 min-w-0">
             {showTrafficLights && (
               <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FB7185]/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FBBF24]/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#34D399]/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#00F5A0]/85" />
               </div>
             )}
             {title && (
-              <span className="font-mono text-xs text-[var(--text-muted)] truncate">
+              <span className="font-mono text-xs text-[var(--text-2)] truncate">
                 {title}
               </span>
             )}
@@ -76,7 +76,7 @@ export function Panel({
         <div className={cn("flex", bodyClassName)}>
           <div
             aria-hidden="true"
-            className="hidden sm:flex flex-col select-none px-3 py-4 border-r border-[var(--border-subtle)] bg-[var(--bg-inset)]/50 font-mono text-[10px] leading-6 text-[var(--text-muted)]/60 tabular-nums"
+            className="hidden sm:flex flex-col select-none px-3 py-4 border-r border-[var(--border)] bg-[var(--bg-1)]/50 font-mono text-[10px] leading-6 text-[var(--text-2)]/70 tabular-nums"
           >
             {Array.from({ length: lineNumbers }, (_, idx) => (
               <span key={idx}>{String(idx + 1).padStart(2, "0")}</span>

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Lenis from "lenis";
 import projects, { Project } from "@/data/projects";
 import certificatesData, { CertificateData } from "@/data/certificates";
 import { WorkstationBackground } from "@/components/layout/WorkstationBackground";
@@ -17,7 +18,7 @@ import { Stack } from "@/components/sections/Stack";
 import { Certificates } from "@/components/sections/Certificates";
 import { Experience } from "@/components/sections/Experience";
 import { Contact } from "@/components/sections/Contact";
-import { useHotkeys } from "@/lib/hooks";
+import { useHotkeys, useReducedMotionSafe } from "@/lib/hooks";
 
 const DataLab = dynamic(
   () => import("@/components/sections/DataLab").then((mod) => mod.DataLab),
@@ -63,6 +64,7 @@ const ResumeModal = dynamic(() => import("@/components/ResumeModal"), {
 });
 
 export default function PortfolioClient() {
+  const reducedMotion = useReducedMotionSafe();
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [resumeTab, setResumeTab] = useState<"resume" | "ats-score">("resume");
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -72,6 +74,28 @@ export default function PortfolioClient() {
     index: number | null;
     tab: "certificate" | "story" | "presentation" | "verification";
   }>({ index: null, tab: "certificate" });
+
+  // Smooth scrolling via Lenis, disabled automatically under reduced motion
+  useEffect(() => {
+    if (reducedMotion) return;
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, [reducedMotion]);
 
   // Deep-link URL hash support (#project=<id>)
   useEffect(() => {

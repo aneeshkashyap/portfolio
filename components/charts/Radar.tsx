@@ -31,8 +31,8 @@ export function Radar({
   data,
   primaryLabel = "Current",
   secondaryLabel = "Baseline",
-  primaryColor = "#22D3EE",
-  secondaryColor = "#FBBF24",
+  primaryColor = "#38BDF8",
+  secondaryColor = "#00F5A0",
   height = 250,
 }: RadarProps) {
   const [hoverVal, setHoverVal] = useState("");

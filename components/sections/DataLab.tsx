@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Car,
@@ -16,6 +16,9 @@ import {
   Table as TableIcon,
   Code2,
   ArrowUpDown,
+  Download,
+  Camera,
+  Terminal,
 } from "lucide-react";
 import {
   DatasetKey,
@@ -27,13 +30,16 @@ import {
   computeCricketModel,
 } from "@/data/datalab";
 import { GlowCard } from "@/components/ui/GlowCard";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { Bar } from "@/components/charts/Bar";
 import { Line } from "@/components/charts/Line";
 import { Scatter } from "@/components/charts/Scatter";
 import { Radar } from "@/components/charts/Radar";
+import { Heatmap } from "@/components/charts/Heatmap";
 import { useReducedMotionSafe } from "@/lib/hooks";
+import { copySvgChartAsPng, downloadCsvFile } from "@/lib/utils";
 
 type ViewMode = "chart" | "table" | "sql";
 type SortField = "index" | "segment" | "primaryValue" | "secondaryValue" | "status";
@@ -41,6 +47,7 @@ type SortField = "index" | "segment" | "primaryValue" | "secondaryValue" | "stat
 export function DataLab() {
   const { pushToast } = useToast();
   const reducedMotion = useReducedMotionSafe();
+  const chartCaptureRef = useRef<HTMLDivElement | null>(null);
 
   const [activeDataset, setActiveDataset] = useState<DatasetKey>("ola-uber");
   const [viewMode, setViewMode] = useState<ViewMode>("chart");
@@ -65,56 +72,84 @@ export function DataLab() {
   const [cricketPhase, setCricketPhase] = useState<"powerplay" | "middle" | "death">("death");
   const [pitchCondition, setPitchCondition] = useState<"slow-turn" | "true-bounce">("slow-turn");
 
-  const olaUberData = useMemo(
+  const olaUberModel = useMemo(
     () => computeOlaUberModel(vehicleFilter, timeWindow, surgeMultiplier),
     [vehicleFilter, timeWindow, surgeMultiplier]
   );
 
-  const aqiData = useMemo(
+  const delhiAqiModel = useMemo(
     () => computeDelhiAqiModel(selectedMonth, humidityLevel),
     [selectedMonth, humidityLevel]
   );
 
-  const footwearData = useMemo(
+  const footwearModel = useMemo(
     () => computeFootwearModel(selectedCategory, discountPercent),
     [selectedCategory, discountPercent]
   );
 
-  const cricketData = useMemo(
+  const cricketModel = useMemo(
     () => computeCricketModel(cricketPhase, pitchCondition),
     [cricketPhase, pitchCondition]
   );
 
   const activeSql =
     activeDataset === "ola-uber"
-      ? olaUberData.sql
+      ? olaUberModel.sql
       : activeDataset === "delhi-aqi"
-      ? aqiData.sql
+      ? delhiAqiModel.sql
       : activeDataset === "footwear-sales"
-      ? footwearData.sql
-      : cricketData.sql;
+      ? footwearModel.sql
+      : cricketModel.sql;
 
-  const rawRows: DataLabTableRow[] = useMemo(() => {
-    if (activeDataset === "ola-uber") return olaUberData.tableRows;
-    if (activeDataset === "delhi-aqi") return aqiData.tableRows;
-    if (activeDataset === "footwear-sales") return footwearData.tableRows;
-    return cricketData.tableRows;
-  }, [activeDataset, olaUberData.tableRows, aqiData.tableRows, footwearData.tableRows, cricketData.tableRows]);
+  const activeQueryLog =
+    activeDataset === "ola-uber"
+      ? olaUberModel.queryLog
+      : activeDataset === "delhi-aqi"
+      ? delhiAqiModel.queryLog
+      : activeDataset === "footwear-sales"
+      ? footwearModel.queryLog
+      : cricketModel.queryLog;
 
-  const sortedRows = useMemo(() => {
-    const copy = [...rawRows];
+  const activeTableRows: DataLabTableRow[] = useMemo(() => {
+    const raw =
+      activeDataset === "ola-uber"
+        ? olaUberModel.tableRows
+        : activeDataset === "delhi-aqi"
+        ? delhiAqiModel.tableRows
+        : activeDataset === "footwear-sales"
+        ? footwearModel.tableRows
+        : cricketModel.tableRows;
+
+    const copy = [...raw];
     copy.sort((a, b) => {
-      const av = a[sortField];
-      const bv = b[sortField];
-      if (typeof av === "number" && typeof bv === "number") {
-        return sortAsc ? av - bv : bv - av;
+      const valA = a[sortField];
+      const valB = b[sortField];
+      if (typeof valA === "number" && typeof valB === "number") {
+        return sortAsc ? valA - valB : valB - valA;
       }
       return sortAsc
-        ? String(av).localeCompare(String(bv))
-        : String(bv).localeCompare(String(av));
+        ? String(valA).localeCompare(String(valB))
+        : String(valB).localeCompare(String(valA));
     });
     return copy;
-  }, [rawRows, sortField, sortAsc]);
+  }, [
+    activeDataset,
+    olaUberModel.tableRows,
+    delhiAqiModel.tableRows,
+    footwearModel.tableRows,
+    cricketModel.tableRows,
+    sortField,
+    sortAsc,
+  ]);
+
+  const activeMatrix =
+    activeDataset === "ola-uber"
+      ? olaUberModel.correlationMatrix
+      : activeDataset === "delhi-aqi"
+      ? delhiAqiModel.correlationMatrix
+      : activeDataset === "footwear-sales"
+      ? footwearModel.correlationMatrix
+      : cricketModel.correlationMatrix;
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -125,7 +160,7 @@ export function DataLab() {
     }
   };
 
-  const handleReset = () => {
+  const resetFilters = () => {
     setVehicleFilter("all");
     setTimeWindow("evening");
     setSurgeMultiplier(1.5);
@@ -145,671 +180,811 @@ export function DataLab() {
     window.setTimeout(() => setCopiedSql(false), 2000);
   };
 
+  const handleExportCsv = () => {
+    downloadCsvFile(
+      `datalab-${activeDataset}-illustrative.csv`,
+      activeTableRows.map((r) => ({
+        index: r.index,
+        segment: r.segment,
+        cohort: r.cohort,
+        primary_value: `${r.primaryValue} ${r.primaryUnit}`,
+        secondary_value: `${r.secondaryValue} ${r.secondaryUnit}`,
+        status: r.status,
+      }))
+    );
+    pushToast(`exported ${activeDataset} CSV`, "success");
+  };
+
+  const handleCopyChartPng = async () => {
+    if (viewMode !== "chart") {
+      setViewMode("chart");
+      pushToast("switched to Chart view — click Copy PNG again", "info");
+      return;
+    }
+    const status = await copySvgChartAsPng(
+      chartCaptureRef.current,
+      `datalab-${activeDataset}-chart.png`
+    );
+    if (status === "copied") {
+      pushToast("chart PNG copied to clipboard", "success");
+    } else if (status === "downloaded") {
+      pushToast("chart PNG exported as download", "success");
+    } else {
+      pushToast("no SVG chart active to export", "info");
+    }
+  };
+
+  const renderDeltaPill = (delta: number, inversePositive = false, suffix = "") => {
+    const isZero = delta === 0;
+    const good = inversePositive ? delta <= 0 : delta >= 0;
+    const arrow = delta > 0 ? "▲" : delta < 0 ? "▼" : "●";
+    const text = isZero
+      ? "Baseline"
+      : `${arrow} ${delta > 0 ? "+" : ""}${delta}${suffix} vs baseline`;
+    return (
+      <span
+        className={`inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded border tabular-nums ${
+          isZero
+            ? "border-[var(--border)] bg-[var(--bg-0)] text-[var(--text-2)]"
+            : good
+            ? "border-[#00F5A0]/35 bg-[#00F5A0]/12 text-[#00F5A0]"
+            : "border-[#2563EB]/40 bg-[#2563EB]/15 text-[#38BDF8]"
+        }`}
+      >
+        {text}
+      </span>
+    );
+  };
+
   return (
     <section
       id="playground"
       className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
     >
-      {/* Header + Animated Dataset Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-        <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] block mb-1.5">
-            {"// 03 DATA LAB"}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">
-            Interactive EDA Lab
-          </h2>
-          <p className="text-sm text-[var(--text-1)] mt-1.5 max-w-2xl">
-            BI dashboard workbench modeled from project datasets. Adjust filters to inspect reactive KPIs, charts, DataFrame tables, and SQL queries.
-          </p>
-        </div>
+      <SectionHeader
+        index="03"
+        label="DATA LAB"
+        title="Interactive EDA Lab"
+        subtitle="BI dashboard workbench modeled from project datasets. Select a dataset in the sidebar, tune analytics filters, and inspect live KPIs, distributions, correlations, and queries."
+      />
 
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
-          {[
-            { id: "ola-uber" as const, label: "Ola / Uber EDA", icon: <Car size={13} /> },
-            { id: "delhi-aqi" as const, label: "Delhi AQI & Weather", icon: <CloudFog size={13} /> },
-            { id: "footwear-sales" as const, label: "Footwear Sales", icon: <ShoppingBag size={13} /> },
-            { id: "t20-cricket" as const, label: "T20 World Cup", icon: <Trophy size={13} /> },
-          ].map((tab) => {
-            const active = activeDataset === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveDataset(tab.id)}
-                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                  active ? "text-[#050A10] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="datalab-active-tab"
-                    transition={
-                      reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }
-                    }
-                    className="absolute inset-0 rounded-lg bg-signature-gradient"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {tab.icon}
-                  {tab.label}
-                </span>
-              </button>
-            );
-          })}
+      {/* Methodology Note Disclaimer Banner (Preserved) */}
+      <div className="mb-6 p-3.5 rounded-xl border border-[var(--blue)]/30 bg-[var(--surface)] flex items-start gap-3 font-mono text-xs text-[var(--text-1)]">
+        <Info size={16} className="text-[var(--blue)] shrink-0 mt-0.5" />
+        <div>
+          <strong className="text-[var(--blue)]">Methodology Note:</strong> The controls and outputs below illustrate exploratory patterns derived from each project&apos;s verified findings using synthesized parameter curves for interactive demonstration.
         </div>
       </div>
 
-      <GlowCard>
-        <div className="p-5 sm:p-7 space-y-6">
-          {/* Methodology Note Banner */}
-          <div className="flex items-start gap-3 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-xs text-[var(--text-1)]">
-            <Info size={16} className="text-[var(--cyan)] shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              <strong className="text-[var(--text-0)]">Methodology Note:</strong> Interactive demonstration using synthesized data derived from project patterns. Metrics are illustrative and should not be interpreted as production estimates.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Power BI Filter Control Panel */}
-            <aside className="lg:col-span-4 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 p-4 space-y-5">
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--green)]">
-                  Filters &amp; Parameters
-                </span>
-                <Button variant="ghost" onClick={handleReset} className="text-[11px]">
-                  <RotateCcw size={11} />
-                  Reset filters
-                </Button>
-              </div>
-
-              {activeDataset === "ola-uber" && (
-                <div className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="ola-vehicle-select"
-                      className="block font-mono text-[11px] text-[var(--text-2)] mb-1.5"
+      {/* Main BI Workbench Grid: Left Sidebar + Right Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT SIDEBAR: Dataset Tabs + Active Filters */}
+        <div className="lg:col-span-4 space-y-4">
+          {/* Dataset Switcher Sidebar */}
+          <GlowCard>
+            <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 flex items-center justify-between font-mono text-xs">
+              <span className="text-[var(--text-0)] font-bold">DATASETS (4)</span>
+              <span className="text-[10px] text-[var(--green)]">● READY</span>
+            </div>
+            <div className="p-2.5 space-y-1.5" role="tablist" aria-label="Select dataset workbench">
+              {[
+                { id: "ola-uber" as const, label: "Ola / Uber EDA", meta: "103,024 rows", icon: <Car size={14} /> },
+                { id: "delhi-aqi" as const, label: "Delhi AQI & Weather", meta: "52,560 hrs", icon: <CloudFog size={14} /> },
+                { id: "footwear-sales" as const, label: "Footwear Sales", meta: "30,000 orders", icon: <ShoppingBag size={14} /> },
+                { id: "t20-cricket" as const, label: "T20 World Cup", meta: "55 matches", icon: <Trophy size={14} /> },
+              ].map((tab) => {
+                const active = activeDataset === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveDataset(tab.id)}
+                    className={`relative w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border font-mono text-xs transition-colors ${
+                      active
+                        ? "border-[#00F5A0]/50 text-[#030712] font-bold"
+                        : "border-transparent text-[var(--text-1)] hover:border-[var(--border)] hover:bg-[var(--bg-2)]/50"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="datalab-sidebar-tab"
+                        transition={
+                          reducedMotion
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 420, damping: 32 }
+                        }
+                        className="absolute inset-0 rounded-xl bg-signature-gradient"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-2">
+                      {tab.icon}
+                      <span>{tab.label}</span>
+                    </span>
+                    <span
+                      className={`relative z-10 text-[10px] tabular-nums ${
+                        active ? "text-[#030712]/80" : "text-[var(--text-2)]"
+                      }`}
                     >
-                      Vehicle Category
+                      {tab.meta}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </GlowCard>
+
+          {/* Power BI Filter Panel */}
+          <GlowCard>
+            <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 flex items-center justify-between font-mono text-xs">
+              <div className="flex items-center gap-2">
+                <span className="text-[var(--text-0)] font-bold">FILTERS</span>
+                <span className="px-1.5 py-0.5 rounded bg-[#00F5A0]/15 border border-[#00F5A0]/35 text-[9px] text-[#00F5A0] font-bold">
+                  ACTIVE
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 text-[11px] text-[var(--blue)] hover:text-[var(--green)] transition-colors"
+              >
+                <RotateCcw size={11} />
+                Reset
+              </button>
+            </div>
+
+            <div className="p-4 space-y-5 font-mono text-xs">
+              {activeDataset === "ola-uber" && (
+                <>
+                  <div>
+                    <label htmlFor="dl-vehicle" className="block text-[11px] text-[var(--text-2)] mb-1.5">
+                      VEHICLE_CATEGORY
                     </label>
                     <select
-                      id="ola-vehicle-select"
+                      id="dl-vehicle"
                       value={vehicleFilter}
                       onChange={(e) => setVehicleFilter(e.target.value)}
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-1)] px-3 py-2 font-mono text-xs text-[var(--text-0)]"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-0)] px-3 py-2 text-xs text-[var(--text-0)] focus:outline-none focus:border-[var(--blue)]"
                     >
-                      <option value="all">All Vehicles (Blended)</option>
-                      <option value="auto">Auto Rickshaw (Highest Churn)</option>
-                      <option value="mini">Mini Hatchback</option>
-                      <option value="sedan">Prime Sedan</option>
-                      <option value="bike">Bike Taxi</option>
+                      <option value="all">All Vehicles (Baseline Mix)</option>
+                      <option value="auto">Auto / Three-Wheeler (High Risk)</option>
+                      <option value="mini">Go Mini / Hatchbacks</option>
+                      <option value="sedan">Prime Sedan / Executive</option>
+                      <option value="bike">Bike Moto</option>
                     </select>
                   </div>
 
                   <div>
-                    <span className="block font-mono text-[11px] text-[var(--text-2)] mb-1.5">
-                      Temporal Rush Window
+                    <span className="block text-[11px] text-[var(--text-2)] mb-1.5">
+                      TEMPORAL_RUSH_WINDOW
                     </span>
-                    <div className="grid grid-cols-4 gap-1 p-1 rounded-lg border border-[var(--border)] bg-[var(--bg-1)]">
-                      {(["morning", "afternoon", "evening", "night"] as const).map((w) => (
+                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]">
+                      {(["morning", "afternoon", "evening", "night"] as const).map((tw) => (
                         <button
-                          key={w}
+                          key={tw}
                           type="button"
-                          onClick={() => setTimeWindow(w)}
-                          className={`py-1.5 rounded font-mono text-[10px] transition-colors ${
-                            timeWindow === w
-                              ? "bg-[var(--green)]/20 text-[var(--green)] font-bold"
-                              : "text-[var(--text-2)] hover:text-[var(--text-0)]"
+                          onClick={() => setTimeWindow(tw)}
+                          className={`py-1.5 rounded-lg text-[11px] capitalize transition-colors ${
+                            timeWindow === tw
+                              ? "bg-signature-gradient text-[#030712] font-bold"
+                              : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                           }`}
                         >
-                          {w === "morning" ? "8-11a" : w === "afternoon" ? "12-4p" : w === "evening" ? "5-9p" : "Night"}
+                          {tw}
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-2 font-mono text-[11px]">
-                      <label htmlFor="ola-surge-slider" className="text-[var(--text-2)]">
-                        Dynamic Price Multiplier
+                    <div className="flex items-center justify-between mb-2">
+                      <label htmlFor="dl-surge" className="text-[11px] text-[var(--text-2)]">
+                        DYNAMIC_PRICE_MULTIPLIER
                       </label>
-                      <span className="px-2 py-0.5 rounded-full bg-signature-gradient text-[#050A10] font-bold tabular-nums text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-[#00F5A0]/15 border border-[#00F5A0]/40 text-[#00F5A0] font-bold tabular-nums">
                         {surgeMultiplier.toFixed(1)}x
                       </span>
                     </div>
                     <input
-                      id="ola-surge-slider"
+                      id="dl-surge"
                       type="range"
-                      min={1.0}
-                      max={2.0}
-                      step={0.1}
+                      min="1.0"
+                      max="2.5"
+                      step="0.1"
                       value={surgeMultiplier}
-                      onChange={(e) => setSurgeMultiplier(Number(e.target.value))}
-                      className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                      onChange={(e) => setSurgeMultiplier(parseFloat(e.target.value))}
+                      className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #10F5A0 0%, #22D3EE ${
-                          (surgeMultiplier - 1) * 100
-                        }%, #101B29 ${(surgeMultiplier - 1) * 100}%)`,
+                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
+                          ((surgeMultiplier - 1.0) / 1.5) * 100
+                        }%, #0F1C2E ${((surgeMultiplier - 1.0) / 1.5) * 100}%)`,
                       }}
                     />
-                    <div className="flex justify-between font-mono text-[10px] text-[var(--text-2)] mt-1">
-                      <span>1.0x Base</span>
-                      <span>1.5x Surge</span>
-                      <span>2.0x Peak</span>
-                    </div>
                   </div>
-                </div>
+                </>
               )}
 
               {activeDataset === "delhi-aqi" && (
-                <div className="space-y-4">
+                <>
                   <div>
-                    <div className="flex items-center justify-between mb-2 font-mono text-[11px]">
-                      <label htmlFor="aqi-month-slider" className="text-[var(--text-2)]">
-                        Month Selector
+                    <div className="flex items-center justify-between mb-2">
+                      <label htmlFor="dl-month" className="text-[11px] text-[var(--text-2)]">
+                        TARGET_MONTH
                       </label>
-                      <span className="px-2 py-0.5 rounded-full bg-signature-gradient text-[#050A10] font-bold tabular-nums text-[10px]">
-                        {aqiData.currentMonth.name} ({aqiData.currentMonth.temp}°C)
+                      <span className="px-2 py-0.5 rounded bg-[#00F5A0]/15 border border-[#00F5A0]/40 text-[#00F5A0] font-bold tabular-nums">
+                        {DELHI_MONTHS[selectedMonth].name} ({DELHI_MONTHS[selectedMonth].temp}°C)
                       </span>
                     </div>
                     <input
-                      id="aqi-month-slider"
+                      id="dl-month"
                       type="range"
-                      min={0}
-                      max={11}
+                      min="0"
+                      max="11"
+                      step="1"
                       value={selectedMonth}
-                      onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                      className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                      onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
+                      className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #10F5A0 0%, #3B82F6 ${
+                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
                           (selectedMonth / 11) * 100
-                        }%, #101B29 ${(selectedMonth / 11) * 100}%)`,
+                        }%, #0F1C2E ${(selectedMonth / 11) * 100}%)`,
                       }}
                     />
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-2 font-mono text-[11px]">
-                      <label htmlFor="aqi-rh-slider" className="text-[var(--text-2)]">
-                        Relative Humidity
+                    <div className="flex items-center justify-between mb-2">
+                      <label htmlFor="dl-humidity" className="text-[11px] text-[var(--text-2)]">
+                        RELATIVE_HUMIDITY
                       </label>
-                      <span className="px-2 py-0.5 rounded-full bg-signature-gradient text-[#050A10] font-bold tabular-nums text-[10px]">
-                        {humidityLevel}% RH
+                      <span className="px-2 py-0.5 rounded bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] font-bold tabular-nums">
+                        {humidityLevel}%
                       </span>
                     </div>
                     <input
-                      id="aqi-rh-slider"
+                      id="dl-humidity"
                       type="range"
-                      min={30}
-                      max={95}
+                      min="20"
+                      max="95"
+                      step="5"
                       value={humidityLevel}
-                      onChange={(e) => setHumidityLevel(Number(e.target.value))}
-                      className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                      onChange={(e) => setHumidityLevel(parseInt(e.target.value, 10))}
+                      className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #10F5A0 0%, #22D3EE ${
-                          ((humidityLevel - 30) / 65) * 100
-                        }%, #101B29 ${((humidityLevel - 30) / 65) * 100}%)`,
+                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
+                          ((humidityLevel - 20) / 75) * 100
+                        }%, #0F1C2E ${((humidityLevel - 20) / 75) * 100}%)`,
                       }}
                     />
                   </div>
-                </div>
+                </>
               )}
 
               {activeDataset === "footwear-sales" && (
-                <div className="space-y-4">
+                <>
                   <div>
-                    <span className="block font-mono text-[11px] text-[var(--text-2)] mb-1.5">
-                      Category Taxonomy
-                    </span>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {["running", "lifestyle", "training", "basketball"].map((cat) => (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => setSelectedCategory(cat)}
-                          className={`p-2 rounded-lg border font-mono text-xs capitalize transition-colors ${
-                            selectedCategory === cat
-                              ? "border-[var(--green)] bg-[var(--green)]/15 text-[var(--green)] font-bold"
-                              : "border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)]"
-                          }`}
-                        >
-                          {cat}
-                        </button>
-                      ))}
-                    </div>
+                    <label htmlFor="dl-fw-cat" className="block text-[11px] text-[var(--text-2)] mb-1.5">
+                      FOOTWEAR_CATEGORY
+                    </label>
+                    <select
+                      id="dl-fw-cat"
+                      value={selectedCategory}
+                      onChange={(e) => setSelectedCategory(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-0)] px-3 py-2 text-xs text-[var(--text-0)] focus:outline-none focus:border-[var(--blue)]"
+                    >
+                      <option value="running">Running ($3.45M historical)</option>
+                      <option value="lifestyle">Lifestyle ($2.86M historical)</option>
+                      <option value="training">Training ($1.70M historical)</option>
+                      <option value="basketball">Basketball (Premium niche)</option>
+                    </select>
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-2 font-mono text-[11px]">
-                      <label htmlFor="footwear-disc-slider" className="text-[var(--text-2)]">
-                        Discount Depth
+                    <div className="flex items-center justify-between mb-2">
+                      <label htmlFor="dl-discount" className="text-[11px] text-[var(--text-2)]">
+                        PROMO_DISCOUNT_PCT
                       </label>
-                      <span className="px-2 py-0.5 rounded-full bg-signature-gradient text-[#050A10] font-bold tabular-nums text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-[#00F5A0]/15 border border-[#00F5A0]/40 text-[#00F5A0] font-bold tabular-nums">
                         {discountPercent}% OFF
                       </span>
                     </div>
                     <input
-                      id="footwear-disc-slider"
+                      id="dl-discount"
                       type="range"
-                      min={0}
-                      max={40}
-                      step={5}
+                      min="0"
+                      max="40"
+                      step="5"
                       value={discountPercent}
-                      onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                      className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                      onChange={(e) => setDiscountPercent(parseInt(e.target.value, 10))}
+                      className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #10F5A0 0%, #3B82F6 ${
+                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
                           (discountPercent / 40) * 100
-                        }%, #101B29 ${(discountPercent / 40) * 100}%)`,
+                        }%, #0F1C2E ${(discountPercent / 40) * 100}%)`,
                       }}
                     />
                   </div>
-                </div>
+                </>
               )}
 
               {activeDataset === "t20-cricket" && (
-                <div className="space-y-4">
+                <>
                   <div>
-                    <span className="block font-mono text-[11px] text-[var(--text-2)] mb-1.5">
-                      Inning Phase
+                    <span className="block text-[11px] text-[var(--text-2)] mb-1.5">
+                      MATCH_PHASE
                     </span>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {(["powerplay", "middle", "death"] as const).map((p) => (
+                    <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]">
+                      {(["powerplay", "middle", "death"] as const).map((ph) => (
                         <button
-                          key={p}
+                          key={ph}
                           type="button"
-                          onClick={() => setCricketPhase(p)}
-                          className={`p-2 rounded-lg border font-mono text-[11px] capitalize transition-colors ${
-                            cricketPhase === p
-                              ? "border-[var(--green)] bg-[var(--green)]/15 text-[var(--green)] font-bold"
-                              : "border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)]"
+                          onClick={() => setCricketPhase(ph)}
+                          className={`py-1.5 rounded-lg text-[11px] capitalize transition-colors ${
+                            cricketPhase === ph
+                              ? "bg-signature-gradient text-[#030712] font-bold"
+                              : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                           }`}
                         >
-                          {p}
+                          {ph}
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <span className="block font-mono text-[11px] text-[var(--text-2)] mb-1.5">
-                      Pitch Surface Archetype
+                    <span className="block text-[11px] text-[var(--text-2)] mb-1.5">
+                      PITCH_ARCHETYPE
                     </span>
-                    <div className="grid grid-cols-1 gap-1.5">
+                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]">
                       {[
-                        { id: "slow-turn" as const, label: "Caribbean Slow Grip" },
-                        { id: "true-bounce" as const, label: "True Pace & High Bounce" },
-                      ].map((pitch) => (
+                        { id: "slow-turn" as const, label: "Slow / Spin" },
+                        { id: "true-bounce" as const, label: "True / Flat" },
+                      ].map((pt) => (
                         <button
-                          key={pitch.id}
+                          key={pt.id}
                           type="button"
-                          onClick={() => setPitchCondition(pitch.id)}
-                          className={`p-2 rounded-lg border font-mono text-xs text-left transition-colors ${
-                            pitchCondition === pitch.id
-                              ? "border-[var(--blue)] bg-[var(--blue)]/15 text-[var(--cyan)] font-bold"
-                              : "border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)]"
+                          onClick={() => setPitchCondition(pt.id)}
+                          className={`py-1.5 rounded-lg text-[11px] transition-colors ${
+                            pitchCondition === pt.id
+                              ? "bg-signature-gradient text-[#030712] font-bold"
+                              : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                           }`}
                         >
-                          {pitch.label}
+                          {pt.label}
                         </button>
                       ))}
                     </div>
                   </div>
-                </div>
+                </>
               )}
+            </div>
+          </GlowCard>
+        </div>
 
-              {/* View As Toggle: Chart | Table | SQL */}
-              <div className="pt-3 border-t border-[var(--border)] space-y-2">
-                <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)]">
-                  View As
-                </span>
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg border border-[var(--border)] bg-[var(--bg-1)]">
-                  {[
-                    { id: "chart" as const, label: "Chart", icon: <BarChart3 size={12} /> },
-                    { id: "table" as const, label: "Table", icon: <TableIcon size={12} /> },
-                    { id: "sql" as const, label: "SQL", icon: <Code2 size={12} /> },
-                  ].map((mode) => (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      onClick={() => setViewMode(mode.id)}
-                      className={`inline-flex items-center justify-center gap-1 py-1.5 rounded font-mono text-[11px] transition-colors ${
-                        viewMode === mode.id
-                          ? "bg-signature-gradient text-[#050A10] font-bold"
-                          : "text-[var(--text-2)] hover:text-[var(--text-0)]"
-                      }`}
-                    >
-                      {mode.icon}
-                      {mode.label}
-                    </button>
-                  ))}
-                </div>
+        {/* RIGHT WORKSPACE: Top Toolbar, KPIs, Visualizations, Correlations, Insight */}
+        <div className="lg:col-span-8 space-y-5">
+          {/* Top BI Toolbar */}
+          <GlowCard>
+            <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono text-xs">
+                {[
+                  { id: "chart" as const, label: "Charts", icon: <BarChart3 size={12} /> },
+                  { id: "table" as const, label: "Table", icon: <TableIcon size={12} /> },
+                  { id: "sql" as const, label: "SQL", icon: <Code2 size={12} /> },
+                ].map((vm) => (
+                  <button
+                    key={vm.id}
+                    type="button"
+                    onClick={() => setViewMode(vm.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg transition-colors ${
+                      viewMode === vm.id
+                        ? "bg-signature-gradient text-[#030712] font-bold"
+                        : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                    }`}
+                  >
+                    {vm.icon}
+                    <span>{vm.label}</span>
+                  </button>
+                ))}
               </div>
-            </aside>
 
-            {/* Right Output Panel: KPI Scorecards + Chart/Table/SQL + Recommendation */}
-            <div className="lg:col-span-8 space-y-5" aria-live="polite">
-              {/* KPI Scorecards with Delta Arrows */}
-              {activeDataset === "ola-uber" && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Calculated Cancellation Rate</span>
-                    <div className="text-xl font-bold text-[var(--green)]">{olaUberData.finalRate}%</div>
-                    <span className={`text-[10px] ${olaUberData.deltaRate > 0 ? "text-[var(--warn)]" : "text-[var(--cyan)]"}`}>
-                      {olaUberData.deltaRate >= 0 ? `▲ +${olaUberData.deltaRate}%` : `▼ ${olaUberData.deltaRate}%`} vs baseline
-                    </span>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Driver-Initiated Drop</span>
-                    <div className="text-xl font-bold text-[var(--blue)]">{olaUberData.driverRejection}%</div>
-                    <span className="text-[10px] text-[var(--text-2)]">62% of cancels</span>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Customer Abandonment</span>
-                    <div className="text-xl font-bold text-[var(--cyan)]">{olaUberData.customerCancel}%</div>
-                    <span className="text-[10px] text-[var(--text-2)]">wait-time drop</span>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">ETA Drop-Off Sensitivity</span>
-                    <div className="text-xs font-bold text-[var(--green)] pt-1">{olaUberData.etaSensitivity}</div>
-                  </div>
-                </div>
-              )}
-
-              {activeDataset === "delhi-aqi" && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono tabular-nums">
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Simulated AQI Index</span>
-                    <div className="text-2xl font-bold text-[var(--green)]">{aqiData.finalAqi} AQI</div>
-                    <span className="text-[10px] text-[var(--warn)]">
-                      {aqiData.deltaAqi >= 0 ? `▲ +${aqiData.deltaAqi}` : `▼ ${aqiData.deltaAqi}`} vs Nov peak · {aqiData.status}
-                    </span>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Fine Respirable PM2.5</span>
-                    <div className="text-2xl font-bold text-[var(--cyan)]">{aqiData.finalPm25} μg/m³</div>
-                    <span className="text-[10px] text-[var(--text-2)]">WHO Safe: 15 μg/m³</span>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Thermal Inversion Factor</span>
-                    <div className="text-2xl font-bold text-[var(--blue)]">r = -0.78</div>
-                    <span className="text-[10px] text-[var(--text-2)]">Temp vs PM2.5</span>
-                  </div>
-                </div>
-              )}
-
-              {activeDataset === "footwear-sales" && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Projected Monthly Units</span>
-                    <div className="text-xl font-bold text-[var(--green)]">
-                      {footwearData.projectedUnits.toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Net Realized AOV</span>
-                    <div className="text-xl font-bold text-[var(--cyan)]">
-                      ₹{Math.round(footwearData.netDiscountedPrice).toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Gross Margin</span>
-                    <div className="text-xl font-bold text-[var(--blue)]">{footwearData.effectiveMargin}%</div>
-                    <span className="text-[10px] text-[var(--text-2)]">
-                      {footwearData.deltaMargin >= 0 ? `▲ +${footwearData.deltaMargin}%` : `▼ ${footwearData.deltaMargin}%`} vs 15% opt.
-                    </span>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Net Profit Pool</span>
-                    <div className="text-xl font-bold text-[var(--green)]">₹{footwearData.grossProfitLakhs}L</div>
-                  </div>
-                </div>
-              )}
-
-              {activeDataset === "t20-cricket" && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Phase Run-Rate</span>
-                    <div className="text-xl font-bold text-[var(--green)]">{cricketData.runRate} RPO</div>
-                    <span className="text-[10px] text-[var(--text-2)]">
-                      {cricketData.deltaRpo >= 0 ? `▲ +${cricketData.deltaRpo}` : `▼ ${cricketData.deltaRpo}`} vs death base
-                    </span>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Boundary %</span>
-                    <div className="text-xl font-bold text-[var(--cyan)]">{cricketData.boundaryPct}%</div>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Dot Ball Pressure</span>
-                    <div className="text-xl font-bold text-[var(--warn)]">{cricketData.dotBallPct}%</div>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1">
-                    <span className="text-[10px] text-[var(--text-2)] block">Phase Wickets</span>
-                    <div className="text-xs font-bold text-[var(--blue)] pt-1">{cricketData.wicketRisk}</div>
-                  </div>
-                </div>
-              )}
-
-              {/* Active View Content: Chart | Table | SQL */}
-              {viewMode === "chart" && (
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 p-4 space-y-4">
-                  {activeDataset === "ola-uber" && (
-                    <>
-                      <div className="flex items-center justify-between font-mono text-xs text-[var(--text-1)]">
-                        <span>Root-Cause Distribution (Relative Contribution)</span>
-                        <span className="text-[var(--text-2)]">Illustrative · N = 120,000</span>
-                      </div>
-                      <Bar
-                        data={olaUberData.bars}
-                        primaryLabel="Contribution"
-                        unitSuffix="%"
-                        horizontal
-                        height={240}
-                      />
-                    </>
-                  )}
-
-                  {activeDataset === "delhi-aqi" && (
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <span className="font-mono text-xs text-[var(--text-1)] block">
-                          12-Month AQI &amp; PM2.5 Profile
-                        </span>
-                        <Line
-                          data={aqiData.monthlySeries}
-                          primaryLabel="AQI"
-                          secondaryLabel="PM2.5"
-                          primaryColor="#10F5A0"
-                          secondaryColor="#3B82F6"
-                          showBrush
-                          height={230}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <span className="font-mono text-xs text-[var(--text-1)] block">
-                          Temp (°C) vs AQI Scatter + Fit
-                        </span>
-                        <Scatter
-                          data={aqiData.scatterSeries}
-                          xLabel="Temp (°C)"
-                          yLabel="AQI"
-                          pointColor="#10F5A0"
-                          trendColor="#3B82F6"
-                          height={230}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {activeDataset === "footwear-sales" && (
-                    <>
-                      <span className="font-mono text-xs text-[var(--text-1)] block">
-                        Net Profit Pool (₹L) vs Gross Margin (%) Across Discounts
-                      </span>
-                      <Line
-                        data={footwearData.elasticityCurve}
-                        primaryLabel="Profit (₹L)"
-                        secondaryLabel="Margin (%)"
-                        primaryColor="#10F5A0"
-                        secondaryColor="#3B82F6"
-                        height={240}
-                      />
-                    </>
-                  )}
-
-                  {activeDataset === "t20-cricket" && (
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <span className="font-mono text-xs text-[var(--text-1)] block">
-                          Phase Run-Rate Comparison (RPO)
-                        </span>
-                        <Bar
-                          data={cricketData.phaseBars}
-                          primaryLabel="Run Rate"
-                          unitSuffix="RPO"
-                          height={230}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <span className="font-mono text-xs text-[var(--text-1)] block">
-                          Phase Tactical Radar
-                        </span>
-                        <Radar
-                          data={cricketData.radarData}
-                          primaryLabel={cricketPhase}
-                          secondaryLabel="Baseline"
-                          primaryColor="#10F5A0"
-                          secondaryColor="#3B82F6"
-                          height={230}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {viewMode === "table" && (
-                <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/85">
-                  <table className="w-full text-left font-mono text-xs tabular-nums">
-                    <thead className="bg-[var(--bg-2)]/70 border-b border-[var(--border)] text-[var(--text-1)]">
-                      <tr>
-                        <th className="px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleSort("index")}
-                            className="inline-flex items-center gap-1 hover:text-[var(--green)]"
-                          >
-                            idx <ArrowUpDown size={11} />
-                          </button>
-                        </th>
-                        <th className="px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleSort("segment")}
-                            className="inline-flex items-center gap-1 hover:text-[var(--green)]"
-                          >
-                            segment <ArrowUpDown size={11} />
-                          </button>
-                        </th>
-                        <th className="px-3 py-2.5">cohort</th>
-                        <th className="px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleSort("primaryValue")}
-                            className="inline-flex items-center gap-1 hover:text-[var(--green)]"
-                          >
-                            primary <ArrowUpDown size={11} />
-                          </button>
-                        </th>
-                        <th className="px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleSort("secondaryValue")}
-                            className="inline-flex items-center gap-1 hover:text-[var(--green)]"
-                          >
-                            secondary <ArrowUpDown size={11} />
-                          </button>
-                        </th>
-                        <th className="px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleSort("status")}
-                            className="inline-flex items-center gap-1 hover:text-[var(--green)]"
-                          >
-                            status <ArrowUpDown size={11} />
-                          </button>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border)]/60">
-                      {sortedRows.map((row) => (
-                        <tr key={row.index} className="even:bg-[var(--bg-1)]/60 hover:bg-[var(--bg-2)]/50">
-                          <td className="px-3 py-2 text-[var(--text-2)]">{row.index}</td>
-                          <td className="px-3 py-2 text-[var(--text-0)] font-semibold">{row.segment}</td>
-                          <td className="px-3 py-2 text-[var(--text-1)]">{row.cohort}</td>
-                          <td className="px-3 py-2 text-[var(--green)] font-bold">
-                            {row.primaryValue} {row.primaryUnit}
-                          </td>
-                          <td className="px-3 py-2 text-[var(--cyan)]">
-                            {row.secondaryValue.toLocaleString()} {row.secondaryUnit}
-                          </td>
-                          <td className="px-3 py-2 text-[var(--text-1)]">{row.status}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {viewMode === "sql" && (
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)] overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs">
-                    <span className="text-[var(--cyan)]">query_{activeDataset.replace("-", "_")}.sql</span>
-                    <button
-                      type="button"
-                      onClick={handleCopySql}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--bg-0)] text-[var(--text-1)] hover:text-[var(--green)]"
-                    >
-                      {copiedSql ? <Check size={12} className="text-[var(--green)]" /> : <Copy size={12} />}
-                      {copiedSql ? "Copied" : "Copy SQL"}
-                    </button>
-                  </div>
-                  <pre className="p-4 overflow-x-auto font-mono text-xs leading-6 text-[var(--green)]">
-                    <code>{activeSql}</code>
-                  </pre>
-                </div>
-              )}
-
-              {/* Highlighted Insight Callout */}
-              <div className="flex items-start gap-3 p-4 rounded-xl border border-[var(--green)]/30 bg-[var(--green)]/8 text-xs sm:text-sm text-[var(--text-1)]">
-                <Lightbulb size={17} className="text-[var(--green)] shrink-0 mt-0.5" />
-                <div>
-                  {activeDataset === "ola-uber" && (
-                    <>
-                      <strong className="text-[var(--green)]">Data-Driven Recommendation:</strong> Implementing localized driver bonus guaranteed zones in 5:30-8:00 PM reduces auto driver cancellation probability by an estimated 14.8%.
-                    </>
-                  )}
-                  {activeDataset === "delhi-aqi" && (
-                    <>
-                      <strong className="text-[var(--green)]">Data-Driven Recommendation:</strong> Activate 48-hour preventive GRAP measures when ambient temperature drops below 15°C and surface winds fall under 5 km/h (selected: {DELHI_MONTHS[selectedMonth].name}).
-                    </>
-                  )}
-                  {activeDataset === "footwear-sales" && (
-                    <>
-                      <strong className="text-[var(--green)]">Data-Driven Recommendation:</strong> Moderate 10–15% discounts preserve gross margin while sustaining healthy unit turnover.
-                    </>
-                  )}
-                  {activeDataset === "t20-cricket" && (
-                    <>
-                      <strong className="text-[var(--green)]">Statistical Finding:</strong> {cricketData.keyInsight}
-                    </>
-                  )}
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+                  <Download size={12} className="text-[var(--green)]" />
+                  Export CSV
+                </Button>
+                <Button variant="secondary" size="sm" onClick={handleCopyChartPng}>
+                  <Camera size={12} className="text-[var(--blue)]" />
+                  Copy chart as PNG
+                </Button>
               </div>
             </div>
+          </GlowCard>
+
+          {/* Animated KPI Row */}
+          {activeDataset === "ola-uber" && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Calculated Cancellation Rate</span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-2xl font-bold text-[var(--green)] tabular-nums">
+                      {olaUberModel.finalRate}%
+                    </span>
+                    {renderDeltaPill(olaUberModel.deltaRate, true, "%")}
+                  </div>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Driver-Initiated Drop</span>
+                  <span className="text-2xl font-bold text-[var(--blue)] tabular-nums block">
+                    {olaUberModel.driverRejection}%
+                  </span>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Customer Abandonment</span>
+                  <span className="text-2xl font-bold text-[var(--text-0)] tabular-nums block">
+                    {olaUberModel.customerCancel}%
+                  </span>
+                  <span className="text-[10px] text-[var(--text-2)] block">
+                    ETA: {olaUberModel.etaSensitivity}
+                  </span>
+                </div>
+              </GlowCard>
+            </div>
+          )}
+
+          {activeDataset === "delhi-aqi" && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Simulated AQI</span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-2xl font-bold text-[var(--green)] tabular-nums">
+                      {delhiAqiModel.finalAqi}
+                    </span>
+                    {renderDeltaPill(delhiAqiModel.deltaAqi, true)}
+                  </div>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">PM2.5 Concentration</span>
+                  <span className="text-2xl font-bold text-[var(--blue)] tabular-nums block">
+                    {delhiAqiModel.finalPm25} <span className="text-xs">μg/m³</span>
+                  </span>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Air Quality Category</span>
+                  <span className="text-lg font-bold text-[var(--text-0)] block">
+                    {delhiAqiModel.status}
+                  </span>
+                </div>
+              </GlowCard>
+            </div>
+          )}
+
+          {activeDataset === "footwear-sales" && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Projected Monthly Units</span>
+                  <span className="text-2xl font-bold text-[var(--blue)] tabular-nums block">
+                    {footwearModel.projectedUnits.toLocaleString()}
+                  </span>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Effective Margin</span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-2xl font-bold text-[var(--green)] tabular-nums">
+                      {footwearModel.effectiveMargin}%
+                    </span>
+                    {renderDeltaPill(footwearModel.deltaMargin, false, "%")}
+                  </div>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Gross Profit Est.</span>
+                  <span className="text-2xl font-bold text-[var(--text-0)] tabular-nums block">
+                    ₹{footwearModel.grossProfitLakhs}L
+                  </span>
+                </div>
+              </GlowCard>
+            </div>
+          )}
+
+          {activeDataset === "t20-cricket" && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Projected Scoring Rate</span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-2xl font-bold text-[var(--green)] tabular-nums">
+                      {cricketModel.runRate} RPO
+                    </span>
+                    {renderDeltaPill(cricketModel.deltaRpo, false, " RPO")}
+                  </div>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Boundary Frequency</span>
+                  <span className="text-2xl font-bold text-[var(--blue)] tabular-nums block">
+                    {cricketModel.boundaryPct}%
+                  </span>
+                </div>
+              </GlowCard>
+              <GlowCard>
+                <div className="p-4 space-y-1.5 font-mono">
+                  <span className="text-[10px] text-[var(--text-2)] block">Dot Ball Dominance</span>
+                  <span className="text-2xl font-bold text-[var(--text-0)] tabular-nums block">
+                    {cricketModel.dotBallPct}%
+                  </span>
+                </div>
+              </GlowCard>
+            </div>
+          )}
+
+          {/* Main Workspace Canvas: Chart / Table / SQL */}
+          {viewMode === "chart" && (
+            <div ref={chartCaptureRef} className="space-y-5">
+              {/* Primary Chart */}
+              <GlowCard>
+                <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 flex items-center justify-between font-mono text-xs">
+                  <span className="text-[var(--text-0)] font-bold">
+                    {activeDataset === "ola-uber" && "Simulated Root-Cause Distribution (%)"}
+                    {activeDataset === "delhi-aqi" && "Monthly AQI & PM2.5 Seasonality + Temp Inversion"}
+                    {activeDataset === "footwear-sales" && "Promo Elasticity & Gross Profit Curve (₹L)"}
+                    {activeDataset === "t20-cricket" && "Match Phase Run-Rate (RPO) & Tactical Profile"}
+                  </span>
+                  <span className="text-[10px] text-[var(--text-2)]">illustrative model</span>
+                </div>
+                <div className="p-4 sm:p-5">
+                  {activeDataset === "ola-uber" && (
+                    <Bar
+                      data={olaUberModel.bars}
+                      primaryLabel="Cancellation Share %"
+                      unitSuffix="%"
+                      horizontal
+                      height={220}
+                    />
+                  )}
+                  {activeDataset === "delhi-aqi" && (
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                      <Line
+                        data={delhiAqiModel.monthlySeries}
+                        primaryLabel="Simulated AQI"
+                        secondaryLabel="PM2.5 (μg/m³)"
+                        primaryColor="#38BDF8"
+                        secondaryColor="#00F5A0"
+                        showBrush
+                        height={215}
+                      />
+                      <Scatter
+                        data={delhiAqiModel.scatterSeries}
+                        xLabel="Temp (°C)"
+                        yLabel="AQI Index"
+                        pointColor="#38BDF8"
+                        trendColor="#00F5A0"
+                        height={215}
+                      />
+                    </div>
+                  )}
+                  {activeDataset === "footwear-sales" && (
+                    <Line
+                      data={footwearModel.elasticityCurve}
+                      primaryLabel="Est. Profit (₹L)"
+                      secondaryLabel="Effective Margin %"
+                      primaryColor="#00F5A0"
+                      secondaryColor="#38BDF8"
+                      height={225}
+                    />
+                  )}
+                  {activeDataset === "t20-cricket" && (
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-center">
+                      <Bar
+                        data={cricketModel.phaseBars}
+                        primaryLabel="Run Rate (RPO)"
+                        unitSuffix="RPO"
+                        height={215}
+                      />
+                      <Radar
+                        data={cricketModel.radarData}
+                        primaryLabel="Current Phase"
+                        secondaryLabel="Tournament Avg"
+                        primaryColor="#00F5A0"
+                        secondaryColor="#38BDF8"
+                        height={215}
+                      />
+                    </div>
+                  )}
+                </div>
+              </GlowCard>
+
+              {/* Secondary Widgets: KDE Distribution & Correlation Matrix */}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                {activeDataset === "ola-uber" ? (
+                  <GlowCard>
+                    <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs flex items-center justify-between">
+                      <span className="text-[var(--text-0)] font-bold">Hourly KDE Risk Profile</span>
+                      <span className="text-[10px] text-[var(--green)]">density curve</span>
+                    </div>
+                    <div className="p-4">
+                      <Line
+                        data={olaUberModel.kdeCurve}
+                        primaryLabel="Density Rate %"
+                        primaryColor="#00F5A0"
+                        unitSuffix="%"
+                        height={195}
+                      />
+                    </div>
+                  </GlowCard>
+                ) : (
+                  <GlowCard>
+                    <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs flex items-center justify-between">
+                      <span className="text-[var(--text-0)] font-bold">Segment Distribution</span>
+                      <span className="text-[10px] text-[var(--blue)]">normalized</span>
+                    </div>
+                    <div className="p-4">
+                      <Bar
+                        data={activeTableRows.slice(0, 6).map((r) => ({
+                          label: r.segment.split(" ")[0],
+                          value: r.primaryValue,
+                          color: "#38BDF8",
+                        }))}
+                        primaryLabel="Primary Metric"
+                        height={195}
+                      />
+                    </div>
+                  </GlowCard>
+                )}
+
+                <GlowCard>
+                  <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs flex items-center justify-between">
+                    <span className="text-[var(--text-0)] font-bold">Correlation Heatmap (Illustrative)</span>
+                    <span className="text-[10px] text-[var(--green)]">green–blue scale</span>
+                  </div>
+                  <div className="p-4">
+                    <Heatmap matrix={activeMatrix} />
+                  </div>
+                </GlowCard>
+              </div>
+            </div>
+          )}
+
+          {viewMode === "table" && (
+            <GlowCard>
+              <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs flex items-center justify-between">
+                <span className="text-[var(--text-0)] font-bold">df.head() · Simulated Summary Table</span>
+                <span className="text-[10px] text-[var(--text-2)]">{activeTableRows.length} rows</span>
+              </div>
+              <div className="p-4 overflow-x-auto">
+                <table className="w-full text-left border-collapse font-mono text-xs tabular-nums">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] text-[var(--text-2)] text-[11px]">
+                      {[
+                        { key: "index" as const, label: "#" },
+                        { key: "segment" as const, label: "Segment" },
+                        { key: "primaryValue" as const, label: "Primary Metric" },
+                        { key: "secondaryValue" as const, label: "Secondary" },
+                        { key: "status" as const, label: "Status" },
+                      ].map((col) => (
+                        <th key={col.key} className="py-2.5 px-3 font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => toggleSort(col.key)}
+                            className="inline-flex items-center gap-1 hover:text-[var(--green)]"
+                          >
+                            {col.label}
+                            <ArrowUpDown size={11} />
+                          </button>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activeTableRows.map((row, rIdx) => (
+                      <tr
+                        key={row.segment}
+                        className={`border-b border-[var(--border)]/60 transition-colors hover:bg-[var(--bg-2)]/70 ${
+                          rIdx % 2 === 1 ? "bg-[var(--bg-0)]/55" : ""
+                        }`}
+                      >
+                        <td className="py-2.5 px-3 text-[var(--text-2)]">{row.index}</td>
+                        <td className="py-2.5 px-3 font-semibold text-[var(--text-0)]">
+                          {row.segment}
+                          <span className="block text-[10px] text-[var(--text-2)] font-normal">
+                            {row.cohort}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 font-bold text-[var(--green)]">
+                          {row.primaryValue} {row.primaryUnit}
+                        </td>
+                        <td className="py-2.5 px-3 text-[var(--blue)]">
+                          {row.secondaryValue.toLocaleString()} {row.secondaryUnit}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="px-2 py-0.5 rounded bg-[#00F5A0]/10 border border-[#00F5A0]/30 text-[#00F5A0] text-[10px]">
+                            {row.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </GlowCard>
+          )}
+
+          {viewMode === "sql" && (
+            <GlowCard>
+              <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 flex items-center justify-between font-mono text-xs">
+                <span className="text-[var(--text-0)] font-bold">query.sql</span>
+                <button
+                  type="button"
+                  onClick={handleCopySql}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--green)] text-[11px] text-[var(--green)]"
+                >
+                  {copiedSql ? <Check size={11} /> : <Copy size={11} />}
+                  {copiedSql ? "Copied" : "Copy SQL"}
+                </button>
+              </div>
+              <pre className="p-5 overflow-x-auto font-mono text-xs leading-relaxed text-[var(--green)] bg-[var(--bg-0)]/90">
+                <code>{activeSql}</code>
+              </pre>
+            </GlowCard>
+          )}
+
+          {/* Data-Driven Recommendation Callout */}
+          <div className="p-4 rounded-xl border border-[#00F5A0]/30 bg-[#00F5A0]/8 flex items-start gap-3">
+            <Lightbulb size={17} className="text-[#00F5A0] shrink-0 mt-0.5" />
+            <div className="font-mono text-xs leading-relaxed text-[var(--text-1)]">
+              <strong className="text-[#00F5A0] uppercase tracking-wider mr-2">
+                Data-Driven Recommendation:
+              </strong>
+              {activeDataset === "ola-uber" && (
+                <span>
+                  Enforce minimum driver payouts for {vehicleFilter === "all" ? "short Auto" : vehicleFilter} trips during {timeWindow} peaks and cap surge variance at 1.6x to prevent algorithmic cancellation cascades.
+                </span>
+              )}
+              {activeDataset === "delhi-aqi" && (
+                <span>
+                  Pre-allocate regional dust-suppression fleets ahead of October when falling mixing-height thermal inversions drive the r = -0.78 temperature-vs-PM2.5 spike.
+                </span>
+              )}
+              {activeDataset === "footwear-sales" && (
+                <span>
+                  Keep seasonal promos on {selectedCategory} SKUs within the 10–15% optimal discount band to sustain volume lift without crossing into margin erosion.
+                </span>
+              )}
+              {activeDataset === "t20-cricket" && (
+                <span>
+                  {cricketModel.keyInsight}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Live Pandas Query Log Strip */}
+          <div className="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[11px] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 overflow-x-auto">
+              <Terminal size={12} className="text-[var(--blue)] shrink-0" />
+              <span className="text-[var(--text-2)] shrink-0">query_log:</span>
+              <code className="text-[var(--green)] whitespace-nowrap">{activeQueryLog}</code>
+            </div>
+            <span className="text-[10px] text-[var(--text-2)] shrink-0">live filter binding</span>
           </div>
         </div>
-      </GlowCard>
+      </div>
     </section>
   );
 }

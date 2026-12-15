@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/Button";
 import { CountUp } from "@/components/ui/CountUp";
 import { GithubIcon, LinkedinIcon } from "@/components/Icons";
 import { personalInfo } from "@/data/resumeData";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
 interface ProjectsProps {
@@ -44,9 +46,9 @@ function getToolCategory(tool: string): BadgeCategory {
 function ProjectInlineVisual({ projectId }: { projectId: string }) {
   if (projectId === "ola-uber-cancellation") {
     const items = [
-      { label: "Driver", val: 17.9, color: "#10F5A0" },
-      { label: "Customer", val: 10.2, color: "#3B82F6" },
-      { label: "No Driver", val: 9.8, color: "#F5B83D" },
+      { label: "Driver", val: 17.9, color: "#00F5A0" },
+      { label: "Customer", val: 10.2, color: "#38BDF8" },
+      { label: "No Driver", val: 9.8, color: "#2563EB" },
     ];
     return (
       <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/90 p-3 space-y-2">
@@ -79,25 +81,25 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
       <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/90 p-3 space-y-1.5">
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
           <span>Temp vs PM2.5 Inverse Trend (r = -0.78)</span>
-          <span className="text-[var(--warn)]">illustrative</span>
+          <span className="text-[#38BDF8]">illustrative</span>
         </div>
         <svg viewBox="0 0 220 56" className="w-full h-14" aria-hidden="true">
           <path
             d="M10 46 L55 36 L100 22 L145 14 L190 18 L210 42"
             fill="none"
-            stroke="#3B82F6"
+            stroke="#38BDF8"
             strokeWidth="2"
           />
           <path
             d="M10 10 L55 20 L100 38 L145 46 L190 40 L210 12"
             fill="none"
-            stroke="#10F5A0"
+            stroke="#00F5A0"
             strokeWidth="2"
           />
         </svg>
         <div className="flex justify-between font-mono text-[9px] text-[var(--text-2)]">
-          <span className="text-[#10F5A0]">— PM2.5 / AQI</span>
-          <span className="text-[#3B82F6]">— Surface Temp</span>
+          <span className="text-[#00F5A0]">— PM2.5 / AQI</span>
+          <span className="text-[#38BDF8]">— Surface Temp</span>
         </div>
       </div>
     );
@@ -122,10 +124,10 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
               <div
                 style={{ height: `${(s.pct / 36) * 100}%` }}
                 className={`w-full rounded-t ${
-                  s.highlight ? "bg-[#10F5A0]" : "bg-[#3B82F6]/50"
+                  s.highlight ? "bg-[#00F5A0]" : "bg-[#38BDF8]/55"
                 }`}
               />
-              <span className={s.highlight ? "text-[#10F5A0] font-bold" : "text-[var(--text-2)]"}>
+              <span className={s.highlight ? "text-[#00F5A0] font-bold" : "text-[var(--text-2)]"}>
                 {s.label} {s.pct}%
               </span>
             </div>
@@ -152,9 +154,9 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
           <div key={p.label} className="flex flex-col items-center justify-end h-full gap-1">
             <div
               style={{ height: `${(p.rpo / 10) * 100}%` }}
-              className={`w-full rounded-t ${p.max ? "bg-[#10F5A0]" : "bg-[#22D3EE]/55"}`}
+              className={`w-full rounded-t ${p.max ? "bg-[#00F5A0]" : "bg-[#38BDF8]/55"}`}
             />
-            <span className={p.max ? "text-[#10F5A0] font-bold" : "text-[var(--text-2)]"}>
+            <span className={p.max ? "text-[#00F5A0] font-bold" : "text-[var(--text-2)]"}>
               {p.label} {p.rpo}
             </span>
           </div>
@@ -224,79 +226,78 @@ export function Projects({
       id="projects"
       className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] block mb-1.5">
-            {"// 02 PROJECTS"}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">
-            Data Analytics &amp; Engineering Projects
-          </h2>
-          <p className="text-sm text-[var(--text-1)] mt-1.5 max-w-2xl">
-            Jupyter-style notebook cells encapsulating verified exploratory workflows, inline visuals, and downloadable artifacts.
-          </p>
-        </div>
-
-        <div className="relative w-full md:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-2)]" />
-          <input
-            type="text"
-            aria-label="Search projects"
-            placeholder="Query projects or tools..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--green)]"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear project search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-2)] hover:text-[var(--text-0)]"
-            >
-              <X size={13} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Query Toggle Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-7 border-b border-[var(--border)]">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
-          {CATEGORIES.map((cat) => {
-            const active = activeCategory === cat;
-            return (
+      <SectionHeader
+        index="02"
+        label="PROJECTS"
+        title="Data Analytics & Engineering Projects"
+        subtitle="Mini-dashboard notebook cells encapsulating verified exploratory workflows, inline visuals, and downloadable artifacts."
+        rightSlot={
+          <div className="relative w-full md:w-72">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-2)]" />
+            <input
+              type="text"
+              aria-label="Search projects"
+              placeholder="Query projects or tools..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--blue)]"
+            />
+            {searchQuery && (
               <button
-                key={cat}
                 type="button"
-                onClick={() => setActiveCategory(cat)}
-                className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                  active ? "text-[#050A10] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
-                }`}
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear project search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-2)] hover:text-[var(--text-0)]"
               >
-                {active && (
-                  <motion.span
-                    layoutId="project-query-tab"
-                    transition={
-                      reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }
-                    }
-                    className="absolute inset-0 rounded-lg bg-signature-gradient"
-                  />
-                )}
-                <span className="relative z-10">{cat}</span>
+                <X size={13} />
               </button>
-            );
-          })}
+            )}
+          </div>
+        }
+      />
+
+      {/* SQL Query Toggle Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-7 border-b border-[var(--border)]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-xs text-[var(--blue)] hidden sm:inline">
+            WHERE category =
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
+            {CATEGORIES.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
+                    active ? "text-[#030712] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="project-query-tab"
+                      transition={
+                        reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }
+                      }
+                      className="absolute inset-0 rounded-lg bg-signature-gradient"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {selectedToolFilter && (
           <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="text-[var(--text-2)]">Filtered tool:</span>
+            <span className="text-[var(--text-2)]">AND tool =</span>
             <Badge category="data">{selectedToolFilter}</Badge>
             <button
               type="button"
               onClick={onClearToolFilter}
-              className="text-[#FB7185] hover:underline text-[11px]"
+              className="text-[var(--blue)] hover:text-[var(--green)] hover:underline text-[11px]"
             >
               Clear
             </button>
@@ -331,7 +332,7 @@ export function Projects({
                     }
               }
             >
-              <GlowCard>
+              <GlowCard className={project.featured ? "shadow-[0_0_32px_-8px_rgba(0,245,160,0.28)]" : undefined}>
                 <div className="flex flex-col sm:flex-row">
                   {/* Jupyter Left Gutter */}
                   <div className="sm:w-20 shrink-0 px-4 py-3 sm:py-5 border-b sm:border-b-0 sm:border-r border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-xs text-[var(--green)] font-bold flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-2">
@@ -346,8 +347,8 @@ export function Projects({
                     <div className="lg:col-span-7 space-y-4">
                       <div className="flex flex-wrap items-center gap-2">
                         {project.featured && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-signature-gradient text-[#050A10] font-mono text-[10px] font-bold tracking-wider">
-                            FLAGSHIP CASE STUDY
+                          <span className="px-2.5 py-0.5 rounded-full bg-signature-gradient text-[#030712] font-mono text-[10px] font-bold tracking-wider">
+                            FLAGSHIP
                           </span>
                         )}
                         <Badge category="data">{project.highlightMetric.value}</Badge>
@@ -369,24 +370,24 @@ export function Projects({
 
                       {/* PROBLEM / METHOD / KEY FINDING */}
                       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/75 p-3.5 space-y-2.5 text-xs">
-                        <div className="flex items-start gap-2">
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F5B83D]/15 text-[#F5B83D] border border-[#F5B83D]/30 shrink-0 font-bold">
+                        <div className="flex items-start gap-2 pl-2.5 border-l-2 border-[#2563EB]">
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#2563EB]/20 text-[#38BDF8] border border-[#2563EB]/40 shrink-0 font-bold">
                             PROBLEM
                           </span>
                           <span className="text-[var(--text-1)] leading-snug">
                             {renderGreenMetrics(project.problemSummary)}
                           </span>
                         </div>
-                        <div className="flex items-start gap-2">
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#3B82F6]/15 text-[#3B82F6] border border-[#3B82F6]/30 shrink-0 font-bold">
+                        <div className="flex items-start gap-2 pl-2.5 border-l-2 border-[#38BDF8]">
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30 shrink-0 font-bold">
                             METHOD
                           </span>
                           <span className="text-[var(--text-1)] leading-snug">
                             {renderGreenMetrics(project.methodSummary)}
                           </span>
                         </div>
-                        <div className="flex items-start gap-2">
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#10F5A0]/15 text-[#10F5A0] border border-[#10F5A0]/30 shrink-0 font-bold">
+                        <div className="flex items-start gap-2 pl-2.5 border-l-2 border-[#00F5A0]">
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#00F5A0]/15 text-[#00F5A0] border border-[#00F5A0]/30 shrink-0 font-bold">
                             KEY FINDING
                           </span>
                           <span className="text-[var(--text-0)] leading-snug">
@@ -404,10 +405,10 @@ export function Projects({
                             download={dl.filename}
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px] text-[var(--text-1)] hover:border-[var(--green)]/50 hover:text-[var(--green)] transition-colors"
                           >
-                            {dl.type === "notebook" && <FileCode2 size={11} className="text-[#F5B83D]" />}
-                            {dl.type === "powerbi" && <FileSpreadsheet size={11} className="text-[#22D3EE]" />}
-                            {dl.type === "dataset" && <Database size={11} className="text-[#10F5A0]" />}
-                            {dl.type === "presentation" && <Presentation size={11} className="text-[#3B82F6]" />}
+                            {dl.type === "notebook" && <FileCode2 size={11} className="text-[#10B981]" />}
+                            {dl.type === "powerbi" && <FileSpreadsheet size={11} className="text-[#38BDF8]" />}
+                            {dl.type === "dataset" && <Database size={11} className="text-[#00F5A0]" />}
+                            {dl.type === "presentation" && <Presentation size={11} className="text-[#2563EB]" />}
                             <span>{dl.filename}</span>
                           </a>
                         ))}
@@ -437,17 +438,19 @@ export function Projects({
                         </Button>
 
                         {project.github && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            href={project.github}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`GitHub repository for ${project.title}`}
-                          >
-                            <GithubIcon size={13} />
-                            GitHub
-                          </Button>
+                          <Tooltip content="Open repository on GitHub">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              href={project.github}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`GitHub repository for ${project.title}`}
+                            >
+                              <GithubIcon size={13} />
+                              GitHub
+                            </Button>
+                          </Tooltip>
                         )}
 
                         {project.demo === "#playground" && (

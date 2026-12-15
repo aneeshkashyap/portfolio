@@ -19,12 +19,12 @@ interface ChipProps {
 }
 
 const TONE_MAP: Record<ChipTone, string> = {
-  cyan: "text-[#22D3EE] border-[#22D3EE]/35 bg-[#22D3EE]/10",
-  emerald: "text-[#34D399] border-[#34D399]/35 bg-[#34D399]/10",
-  amber: "text-[#FBBF24] border-[#FBBF24]/35 bg-[#FBBF24]/10",
-  violet: "text-[#A78BFA] border-[#A78BFA]/35 bg-[#A78BFA]/10",
-  rose: "text-[#FB7185] border-[#FB7185]/35 bg-[#FB7185]/10",
-  neutral: "text-[var(--text-secondary)] border-[var(--border-subtle)] bg-[var(--bg-inset)]",
+  cyan: "text-[#38BDF8] border-[#38BDF8]/30 bg-[#38BDF8]/10",
+  emerald: "text-[#00F5A0] border-[#00F5A0]/30 bg-[#00F5A0]/10",
+  amber: "text-[#10B981] border-[#10B981]/30 bg-[#10B981]/10",
+  violet: "text-[#38BDF8] border-[#2563EB]/40 bg-[#2563EB]/15",
+  rose: "text-[#38BDF8] border-[#38BDF8]/30 bg-[#38BDF8]/10",
+  neutral: "text-[var(--text-1)] border-[var(--border)] bg-[var(--bg-1)]",
 };
 
 export function Chip({
@@ -41,9 +41,9 @@ export function Chip({
   const baseClass = cn(
     "relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[11px] tabular-nums transition-colors",
     active
-      ? "text-[#0A0E14] border-[#22D3EE] font-semibold"
+      ? "text-[#030712] border-[#00F5A0] font-semibold"
       : TONE_MAP[tone],
-    onClick && "hover:border-[#22D3EE]/60 active:scale-[0.98]",
+    onClick && "hover:border-[#38BDF8]/60 active:scale-[0.98]",
     className
   );
 
@@ -53,7 +53,7 @@ export function Chip({
         <motion.span
           layoutId={layoutId}
           transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
-          className="absolute inset-0 rounded-lg bg-[#22D3EE]"
+          className="absolute inset-0 rounded-lg bg-signature-gradient"
         />
       )}
       <span className="relative z-10 inline-flex items-center gap-1">

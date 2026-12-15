@@ -2,6 +2,7 @@ import type { BarDatum } from "@/components/charts/Bar";
 import type { LineDatum } from "@/components/charts/Line";
 import type { ScatterDatum } from "@/components/charts/Scatter";
 import type { RadarDatum } from "@/components/charts/Radar";
+import type { HeatmapMatrix } from "@/components/charts/Heatmap";
 
 export type DatasetKey = "ola-uber" | "delhi-aqi" | "footwear-sales" | "t20-cricket";
 
@@ -64,11 +65,32 @@ export function computeOlaUberModel(
   const appGlitch = 3.2;
 
   const bars: BarDatum[] = [
-    { label: "Driver Abort (Unprofitable Route)", value: driverRejection, color: "#10F5A0" },
-    { label: "Customer (High Wait Time)", value: customerCancel, color: "#22D3EE" },
-    { label: "Traffic Gridlock Rejection", value: gridlockReject, color: "#3B82F6" },
-    { label: "Payment / App Glitch", value: appGlitch, color: "#F5B83D" },
+    { label: "Driver Abort (Unprofitable Route)", value: driverRejection, color: "#00F5A0" },
+    { label: "Customer (High Wait Time)", value: customerCancel, color: "#38BDF8" },
+    { label: "Traffic Gridlock Rejection", value: gridlockReject, color: "#10B981" },
+    { label: "Payment / App Glitch", value: appGlitch, color: "#2563EB" },
   ];
+
+  const kdeCurve: LineDatum[] = [
+    { label: "08:00", value: Math.round(finalRate * 0.62) },
+    { label: "11:00", value: Math.round(finalRate * 0.48) },
+    { label: "14:00", value: Math.round(finalRate * 0.42) },
+    { label: "17:00", value: Math.round(finalRate * 0.92) },
+    { label: "19:00", value: Math.round(finalRate * 1.15) },
+    { label: "22:00", value: Math.round(finalRate * 0.72) },
+  ];
+
+  const correlationMatrix: HeatmapMatrix = {
+    labels: ["Cancel%", "ETA", "Surge", "Distance"],
+    values: [
+      [1.0, 0.74, 0.58, -0.32],
+      [0.74, 1.0, 0.44, 0.19],
+      [0.58, 0.44, 1.0, -0.14],
+      [-0.32, 0.19, -0.14, 1.0],
+    ],
+  };
+
+  const queryLog = `df[(df.vehicle == "${vehicleFilter}") & (df.window == "${timeWindow}") & (df.surge >= ${surgeMultiplier.toFixed(1)})].groupby("reason").cancel.mean()`;
 
   const tableRows: DataLabTableRow[] = bars.map((b, index) => ({
     index,
@@ -106,6 +128,9 @@ ORDER BY contribution_pct DESC;`;
     driverRejection,
     customerCancel,
     bars,
+    kdeCurve,
+    correlationMatrix,
+    queryLog,
     tableRows,
     sql,
   };
@@ -162,6 +187,18 @@ WHERE month_name = '${currentMonth.name}'
   AND relative_humidity >= ${humidityLevel}
 GROUP BY month_name;`;
 
+  const correlationMatrix: HeatmapMatrix = {
+    labels: ["PM2.5", "AQI", "Humidity", "Temp"],
+    values: [
+      [1.0, 0.94, 0.61, -0.78],
+      [0.94, 1.0, 0.58, -0.76],
+      [0.61, 0.58, 1.0, -0.34],
+      [-0.78, -0.76, -0.34, 1.0],
+    ],
+  };
+
+  const queryLog = `df[(df.month == "${currentMonth.name}") & (df.humidity >= ${humidityLevel})][["aqi", "pm25", "temp"]].corr()`;
+
   return {
     currentMonth,
     finalAqi,
@@ -170,6 +207,8 @@ GROUP BY month_name;`;
     status,
     monthlySeries,
     scatterSeries,
+    correlationMatrix,
+    queryLog,
     tableRows,
     sql,
   };
@@ -229,6 +268,18 @@ WHERE category = '${selectedCategory}'
   AND discount_pct = ${discountPercent}
 GROUP BY category;`;
 
+  const correlationMatrix: HeatmapMatrix = {
+    labels: ["Units", "Discount", "Margin", "GMV"],
+    values: [
+      [1.0, 0.81, -0.72, 0.68],
+      [0.81, 1.0, -0.89, 0.42],
+      [-0.72, -0.89, 1.0, 0.35],
+      [0.68, 0.42, 0.35, 1.0],
+    ],
+  };
+
+  const queryLog = `df[(df.category == "${selectedCategory}") & (df.discount_pct == ${discountPercent})].agg({"units": "sum", "margin_pct": "mean"})`;
+
   return {
     projectedUnits,
     netDiscountedPrice,
@@ -237,6 +288,8 @@ GROUP BY category;`;
     deltaMargin,
     grossProfitLakhs,
     elasticityCurve,
+    correlationMatrix,
+    queryLog,
     tableRows,
     sql,
   };
@@ -274,9 +327,9 @@ export function computeCricketModel(
   const deltaRpo = Math.round((active.runRate - 8.9) * 10) / 10;
 
   const phaseBars: BarDatum[] = [
-    { label: "Powerplay (1-6)", value: phaseStats.powerplay.runRate, color: cricketPhase === "powerplay" ? "#10F5A0" : "#3B82F6" },
-    { label: "Middle (7-15)", value: phaseStats.middle.runRate, color: cricketPhase === "middle" ? "#10F5A0" : "#22D3EE" },
-    { label: "Death (16-20)", value: phaseStats.death.runRate, color: cricketPhase === "death" ? "#10F5A0" : "#3B82F6" },
+    { label: "Powerplay (1-6)", value: phaseStats.powerplay.runRate, color: cricketPhase === "powerplay" ? "#00F5A0" : "#38BDF8" },
+    { label: "Middle (7-15)", value: phaseStats.middle.runRate, color: cricketPhase === "middle" ? "#00F5A0" : "#10B981" },
+    { label: "Death (16-20)", value: phaseStats.death.runRate, color: cricketPhase === "death" ? "#00F5A0" : "#2563EB" },
   ];
 
   const radarData: RadarDatum[] = [
@@ -307,5 +360,17 @@ WHERE match_phase = '${cricketPhase}'
   AND pitch_archetype = '${pitchCondition}'
 GROUP BY match_phase;`;
 
-  return { ...active, deltaRpo, phaseBars, radarData, tableRows, sql };
+  const correlationMatrix: HeatmapMatrix = {
+    labels: ["RPO", "Boundary%", "Dot%", "Win%"],
+    values: [
+      [1.0, 0.86, -0.79, 0.76],
+      [0.86, 1.0, -0.72, 0.64],
+      [-0.79, -0.72, 1.0, -0.58],
+      [0.76, 0.64, -0.58, 1.0],
+    ],
+  };
+
+  const queryLog = `df[(df.phase == "${cricketPhase}") & (df.pitch == "${pitchCondition}")][["rpo", "boundary_pct", "dot_pct"]].mean()`;
+
+  return { ...active, deltaRpo, phaseBars, radarData, correlationMatrix, queryLog, tableRows, sql };
 }

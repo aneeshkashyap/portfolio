@@ -218,12 +218,12 @@ export function ProjectNotebookModal({
                         value: d.value,
                         color:
                           idx === 0
-                            ? "#10F5A0"
+                            ? "#00F5A0"
                             : idx === 1
-                            ? "#3B82F6"
+                            ? "#38BDF8"
                             : idx === 2
-                            ? "#22D3EE"
-                            : "#F5B83D",
+                            ? "#10B981"
+                            : "#2563EB",
                       }))}
                       primaryLabel={vis.title}
                       height={200}

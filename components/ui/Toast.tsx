@@ -67,9 +67,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.18 }}
               className={cn(
                 "pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-xl border bg-[var(--bg-1)]/95 backdrop-blur-xl shadow-2xl font-mono text-xs",
-                toast.tone === "success" && "border-[var(--green)]/45 text-[var(--green)]",
-                toast.tone === "info" && "border-[var(--blue)]/45 text-[var(--cyan)]",
-                toast.tone === "warning" && "border-[var(--warn)]/45 text-[var(--warn)]"
+                toast.tone === "success" && "border-[#00F5A0]/45 text-[#00F5A0]",
+                toast.tone === "info" && "border-[#38BDF8]/45 text-[#38BDF8]",
+                toast.tone === "warning" && "border-[#2563EB]/55 text-[#38BDF8]"
               )}
             >
               <span className="text-[10px] text-[var(--text-2)] tabular-nums shrink-0">

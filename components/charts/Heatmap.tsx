@@ -14,7 +14,7 @@ interface HeatmapProps {
 
 const colorScale = scaleLinear<string>()
   .domain([-1, 0, 1])
-  .range(["#FB7185", "#1C2433", "#34D399"]);
+  .range(["#2563EB", "#0F1C2E", "#00F5A0"]);
 
 export function Heatmap({ matrix }: HeatmapProps) {
   const [hoveredCell, setHoveredCell] = useState<string>("");

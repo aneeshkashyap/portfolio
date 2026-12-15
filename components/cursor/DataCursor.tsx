@@ -2,11 +2,11 @@
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
-import { Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SPRING } from "@/lib/motion";
 import { useMounted, useReducedMotionSafe } from "@/lib/hooks";
 
-type CursorMode = "default" | "click" | "chart" | "view" | "text" | "drag" | "inspect";
+type CursorMode = "default" | "run" | "open" | "chart" | "drag" | "text";
 
 interface RippleBurst {
   id: number;
@@ -14,7 +14,7 @@ interface RippleBurst {
   y: number;
 }
 
-const FINE_POINTER_QUERY = "(pointer: fine)";
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 
 function subscribeFinePointer(cb: () => void): () => void {
   if (typeof window === "undefined") return () => {};
@@ -84,23 +84,16 @@ export function DataCursor() {
         return;
       }
 
-      const inspectEl = target.closest('[data-cursor="inspect"]');
-      if (inspectEl) {
-        setMode("inspect");
+      const projectOrInspect = target.closest('[data-cursor="project"], [data-cursor="inspect"], a');
+      if (projectOrInspect) {
+        setMode("open");
         setChartValue("");
         return;
       }
 
-      const interactiveEl = target.closest('a, button, select, [role="button"]');
-      if (interactiveEl) {
-        setMode("click");
-        setChartValue("");
-        return;
-      }
-
-      const projectEl = target.closest('[data-cursor="project"]');
-      if (projectEl) {
-        setMode("view");
+      const runBtn = target.closest('button, select, [role="button"]');
+      if (runBtn) {
+        setMode("run");
         setChartValue("");
         return;
       }
@@ -138,70 +131,64 @@ export function DataCursor() {
     };
   }, [enabled, rawX, rawY]);
 
-  if (!enabled || !visible) return null;
+  // Never obscure text inputs with a custom cursor
+  if (!enabled || !visible || mode === "text") return null;
 
   const badgeLabel =
-    mode === "click"
-      ? "CLICK"
-      : mode === "view"
-      ? "VIEW"
-      : mode === "inspect"
-      ? "INSPECT"
+    mode === "run"
+      ? "[ run ]"
+      : mode === "open"
+      ? "[ open ]"
       : mode === "drag"
-      ? "DRAG"
+      ? "[ drag ]"
       : mode === "chart"
-      ? chartValue || "POINT"
+      ? chartValue || "[ snap ]"
       : null;
 
-  const ringSize =
-    mode === "view" || mode === "chart"
-      ? 42
-      : mode === "click" || mode === "inspect" || mode === "drag"
-      ? 36
-      : 28;
+  const ringSize = mode === "chart" || mode === "open" ? 40 : mode === "run" || mode === "drag" ? 34 : 26;
 
   return (
     <div
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-[9999] select-none overflow-hidden"
     >
-      {/* Full-length faint crosshair guides over page background/grid */}
+      {/* Full-length faint crosshair guides over grid */}
       {mode === "default" && (
         <>
           <motion.div
             style={{ y: dotY }}
-            className="fixed left-0 right-0 top-0 h-[1px] bg-[#10F5A0]/15"
+            className="fixed left-0 right-0 top-0 h-[1px] bg-[#00F5A0]/12"
           />
           <motion.div
             style={{ x: dotX }}
-            className="fixed top-0 bottom-0 left-0 w-[1px] bg-[#10F5A0]/15"
+            className="fixed top-0 bottom-0 left-0 w-[1px] bg-[#00F5A0]/12"
           />
         </>
       )}
 
-      {/* Grafana-style vertical guide when hovering charts */}
+      {/* Chart hover vertical crosshair */}
       {mode === "chart" && (
         <motion.div
           style={{ x: dotX }}
-          className="fixed top-0 bottom-0 left-0 w-[1px] bg-[#22D3EE]/35"
+          className="fixed top-0 bottom-0 left-0 w-[1px] bg-[#38BDF8]/40"
         />
       )}
 
-      {/* 3-ring expanding ripple (green -> cyan -> blue) on click */}
+      {/* Data-point click ping ripple (green -> deep green -> blue) */}
       <AnimatePresence>
         {ripples.map((ripple) => (
           <React.Fragment key={ripple.id}>
             {[
-              { delay: 0, color: "#10F5A0", maxScale: 2.0 },
-              { delay: 0.06, color: "#22D3EE", maxScale: 2.6 },
-              { delay: 0.12, color: "#3B82F6", maxScale: 3.2 },
+              { delay: 0, color: "#00F5A0", maxScale: 1.9 },
+              { delay: 0.06, color: "#10B981", maxScale: 2.5 },
+              { delay: 0.12, color: "#38BDF8", maxScale: 3.1 },
             ].map((ring, idx) => (
               <motion.span
                 key={`${ripple.id}-${idx}`}
                 initial={{ opacity: 0.75, scale: 0.25 }}
                 animate={{ opacity: 0, scale: ring.maxScale }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.48, delay: ring.delay, ease: "easeOut" }}
+                transition={{ duration: 0.45, delay: ring.delay, ease: "easeOut" }}
                 style={{
                   left: ripple.x - 14,
                   top: ripple.y - 14,
@@ -214,7 +201,7 @@ export function DataCursor() {
         ))}
       </AnimatePresence>
 
-      {/* Trailing spring ring (28px blue default, translucent green fill on click) */}
+      {/* Blue trailing spring ring */}
       <motion.div
         style={{
           x: ringX,
@@ -225,34 +212,26 @@ export function DataCursor() {
           marginTop: -ringSize / 2,
         }}
         className={`fixed top-0 left-0 rounded-full border flex items-center justify-center transition-[width,height,margin,border-color,background-color] duration-150 ${
-          mode === "click"
-            ? "border-[#10F5A0] bg-[#10F5A0]/15"
-            : mode === "view"
-            ? "border-[#22D3EE] bg-[#22D3EE]/12 backdrop-blur-[1px]"
+          mode === "run"
+            ? "border-[#00F5A0] bg-[#00F5A0]/12"
+            : mode === "open"
+            ? "border-[#38BDF8] bg-[#38BDF8]/12"
             : mode === "chart"
-            ? "border-[#22D3EE] bg-[#3B82F6]/12"
-            : mode === "inspect"
-            ? "border-[#10F5A0] bg-[#10F5A0]/12"
+            ? "border-[#00F5A0] bg-[#38BDF8]/15"
             : mode === "drag"
-            ? "border-[#F5B83D] bg-[#F5B83D]/12"
-            : mode === "text"
-            ? "border-[#3B82F6]/50 opacity-30"
-            : "border-[#3B82F6]/80"
+            ? "border-[#38BDF8] bg-[#2563EB]/18"
+            : "border-[#38BDF8]/80"
         }`}
       >
-        {mode === "view" && <Search size={13} className="text-[#22D3EE]" />}
+        {(mode === "chart" || mode === "open") && <Plus size={12} className="text-[#00F5A0]" />}
       </motion.div>
 
-      {/* Center 6px green dot or blinking terminal caret over inputs */}
+      {/* Center 6px green dot */}
       <motion.div
         style={{ x: dotX, y: dotY }}
         className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2"
       >
-        {mode === "text" ? (
-          <div className="w-[2px] h-4 bg-[#10F5A0] rounded-full animate-pulse shadow-[0_0_8px_rgba(16,245,160,0.85)]" />
-        ) : (
-          <span className="block w-1.5 h-1.5 rounded-full bg-[#10F5A0] shadow-[0_0_8px_rgba(16,245,160,0.9)]" />
-        )}
+        <span className="block w-1.5 h-1.5 rounded-full bg-[#00F5A0] shadow-[0_0_8px_rgba(0,245,160,0.9)]" />
       </motion.div>
 
       {/* Context Label */}
@@ -261,7 +240,7 @@ export function DataCursor() {
           style={{ x: ringX, y: ringY }}
           className="fixed top-0 left-0 translate-x-6 translate-y-4"
         >
-          <span className="px-2 py-0.5 rounded bg-[#050A10]/92 border border-[#10F5A0]/45 font-mono text-[9px] font-bold tracking-wider text-[#10F5A0] whitespace-nowrap shadow-lg">
+          <span className="px-2 py-0.5 rounded bg-[#030712]/92 border border-[#38BDF8]/40 font-mono text-[9px] font-bold tracking-wider text-[#00F5A0] whitespace-nowrap shadow-lg">
             {badgeLabel}
           </span>
         </motion.div>

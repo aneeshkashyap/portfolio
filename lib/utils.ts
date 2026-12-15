@@ -58,7 +58,7 @@ export function exportSvgChartAsPng(container: HTMLElement | null, filename: str
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#0F1520";
+      ctx.fillStyle = "#030712";
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
       const pngUrl = canvas.toDataURL("image/png");
@@ -73,4 +73,76 @@ export function exportSvgChartAsPng(container: HTMLElement | null, filename: str
   };
   img.src = url;
   return true;
+}
+
+export async function copySvgChartAsPng(
+  container: HTMLElement | null,
+  fallbackFilename: string
+): Promise<"copied" | "downloaded" | "failed"> {
+  if (!container) return "failed";
+  const svg = container.querySelector("svg");
+  if (!svg) return "failed";
+
+  const serializer = new XMLSerializer();
+  const rect = svg.getBoundingClientRect();
+  const width = Math.max(600, Math.round(rect.width) * 2);
+  const height = Math.max(360, Math.round(rect.height) * 2);
+
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", String(width));
+  clone.setAttribute("height", String(height));
+
+  const svgData = serializer.serializeToString(clone);
+  const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(svgBlob);
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        resolve("failed");
+        return;
+      }
+      ctx.fillStyle = "#030712";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(async (blob) => {
+        URL.revokeObjectURL(url);
+        if (!blob) {
+          resolve("failed");
+          return;
+        }
+        try {
+          if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            resolve("copied");
+            return;
+          }
+        } catch {
+          // Fall back to file download when clipboard permission is denied
+        }
+        const dlUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = dlUrl;
+        link.download = fallbackFilename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(dlUrl);
+        resolve("downloaded");
+      }, "image/png");
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve("failed");
+    };
+    img.src = url;
+  });
 }

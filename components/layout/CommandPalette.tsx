@@ -15,6 +15,7 @@ import {
   Download,
   ExternalLink,
   History,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -22,6 +23,7 @@ import { useToast } from "@/components/ui/Toast";
 import projects, { Project } from "@/data/projects";
 import certificatesData, { CertificateData } from "@/data/certificates";
 import { personalInfo } from "@/data/resumeData";
+import { setReducedEffectsOverride, useReducedMotionSafe } from "@/lib/hooks";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -42,6 +44,7 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const { pushToast } = useToast();
+  const reducedEffects = useReducedMotionSafe();
   const [recentActions, setRecentActions] = useState<string[]>([]);
 
   const recordAndRun = (label: string, fn: () => void) => {
@@ -71,7 +74,7 @@ export function CommandPalette({
           <Command.Input
             id="cmdk-title"
             autoFocus
-            placeholder="Type a command, section, project, or certificate..."
+            placeholder="SELECT * FROM portfolio WHERE ..."
             className="flex-1 bg-transparent text-sm font-mono text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none"
           />
           <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded border border-[var(--border)] text-[var(--text-2)]">
@@ -89,7 +92,7 @@ export function CommandPalette({
 
         <Command.List className="max-h-[60vh] overflow-y-auto p-2 space-y-2">
           <Command.Empty className="py-10 text-center font-mono text-xs text-[var(--text-2)]">
-            No matching commands or records found.
+            No matching rows returned.
           </Command.Empty>
 
           {recentActions.length > 0 && (
@@ -117,10 +120,10 @@ export function CommandPalette({
           >
             {[
               { id: "overview", label: "overview.tsx — Hero" },
-              { id: "what-i-build", label: "modules.py — What I Build" },
+              { id: "what-i-build", label: "modules.ipynb — What I Build" },
               { id: "projects", label: "projects.sql — Projects" },
               { id: "playground", label: "data_lab.ipynb — Interactive Data Lab" },
-              { id: "skills", label: "skills.json — Technical Stack" },
+              { id: "skills", label: "skills.df — Technical Stack" },
               { id: "certificates", label: "certs.log — Certificates & Hackathons" },
               { id: "experience", label: "exp.git — Experience & Education" },
               { id: "contact", label: "contact.sh — Contact" },
@@ -151,7 +154,7 @@ export function CommandPalette({
                 onSelect={() =>
                   recordAndRun(`Project: ${project.title}`, () => onSelectProject(project))
                 }
-                className="flex items-center justify-between px-3 py-2 mt-1 rounded-lg font-mono text-xs text-[var(--text-0)] aria-selected:bg-[var(--blue)]/15 aria-selected:text-[var(--cyan)] cursor-pointer"
+                className="flex items-center justify-between px-3 py-2 mt-1 rounded-lg font-mono text-xs text-[var(--text-0)] aria-selected:bg-[var(--blue)]/15 aria-selected:text-[var(--blue)] cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <FolderGit2 size={13} className="text-[var(--blue)] shrink-0" />
@@ -178,7 +181,7 @@ export function CommandPalette({
                 className="flex items-center justify-between px-3 py-2 mt-1 rounded-lg font-mono text-xs text-[var(--text-0)] aria-selected:bg-[var(--green)]/12 aria-selected:text-[var(--green)] cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Award size={13} className="text-[var(--warn)] shrink-0" />
+                  <Award size={13} className="text-[var(--blue)] shrink-0" />
                   <span className="truncate">{cert.title}</span>
                 </span>
                 <span className="text-[10px] text-[var(--text-2)] shrink-0 ml-2">
@@ -192,6 +195,24 @@ export function CommandPalette({
             heading="Actions"
             className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-2)]"
           >
+            <Command.Item
+              value="toggle reduced effects motion calm static"
+              onSelect={() =>
+                recordAndRun("Toggle Reduced Effects", () => {
+                  const next = !reducedEffects;
+                  setReducedEffectsOverride(next);
+                  pushToast(
+                    next ? "reduced effects enabled (calm mode)" : "full animations restored",
+                    "info"
+                  );
+                })
+              }
+              className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-lg font-mono text-xs text-[var(--text-0)] aria-selected:bg-[var(--blue)]/15 aria-selected:text-[var(--blue)] cursor-pointer"
+            >
+              <SlidersHorizontal size={13} className="text-[var(--blue)]" />
+              <span>Toggle Reduced Effects ({reducedEffects ? "On" : "Off"})</span>
+            </Command.Item>
+
             <Command.Item
               value="toggle dark light theme"
               onSelect={() =>
@@ -252,7 +273,7 @@ export function CommandPalette({
               }
               className="flex items-center gap-2.5 px-3 py-2 mt-1 rounded-lg font-mono text-xs text-[var(--text-0)] aria-selected:bg-[var(--green)]/12 aria-selected:text-[var(--green)] cursor-pointer"
             >
-              <Download size={13} className="text-[var(--cyan)]" />
+              <Download size={13} className="text-[var(--blue)]" />
               <span>Download Resume PDF</span>
             </Command.Item>
 

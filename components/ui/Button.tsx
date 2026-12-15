@@ -96,12 +96,12 @@ export function Button({
 
   const variantClasses = {
     primary:
-      "relative overflow-hidden bg-signature-gradient text-[#050A10] font-mono font-bold border border-transparent shadow-[0_0_24px_-6px_rgba(16,245,160,0.45)]",
+      "relative overflow-hidden bg-signature-gradient text-[#030712] font-mono font-bold border border-transparent shadow-[0_0_24px_rgba(0,245,160,0.25)]",
     secondary: cn(
       "relative overflow-hidden font-mono text-[var(--text-0)] bg-[var(--bg-1)]/80 border transition-colors",
       active
         ? "border-[var(--green)] bg-[var(--green)]/12 text-[var(--green)] font-semibold"
-        : "border-[var(--border)] hover:border-[var(--cyan)] hover:bg-[linear-gradient(135deg,rgba(16,245,160,0.14),rgba(59,130,246,0.14))]"
+        : "border-[var(--border)] hover:border-[var(--blue)] hover:bg-[linear-gradient(135deg,rgba(0,245,160,0.14),rgba(37,99,235,0.16))]"
     ),
     ghost:
       "relative font-mono text-[var(--text-1)] hover:text-[var(--green)] bg-transparent border border-transparent px-1.5 py-1",
@@ -180,7 +180,7 @@ export function Button({
   );
 
   const sharedClassName = cn(
-    "inline-flex items-center justify-center select-none whitespace-nowrap transition-all duration-150 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[var(--green)] focus-visible:outline-offset-2",
+    "inline-flex items-center justify-center select-none whitespace-nowrap transition-all duration-150 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[var(--blue)] focus-visible:outline-offset-2",
     normalizedVariant !== "ghost" && SIZE_CLASSES[size],
     variantClasses,
     className

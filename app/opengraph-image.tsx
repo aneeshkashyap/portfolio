@@ -14,7 +14,7 @@ export default function OpenGraphImage() {
         style={{
           width: "100%",
           height: "100%",
-          background: "linear-gradient(135deg, #050A10 0%, #0A121C 60%, #101B29 100%)",
+          background: "linear-gradient(135deg, #030712 0%, #0A1220 60%, #0F1C2E 100%)",
           color: "#E6F1FF",
           display: "flex",
           flexDirection: "column",
@@ -36,21 +36,21 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               gap: "12px",
-              color: "#10F5A0",
+              color: "#00F5A0",
               fontSize: "24px",
               fontWeight: 700,
             }}
           >
             <span>AK_</span>
-            <span style={{ color: "#9FB3C8" }}>{"// DATA TERMINAL"}</span>
+            <span style={{ color: "#7C8DA6" }}>{"// DATA TERMINAL"}</span>
           </div>
           <div
             style={{
               display: "flex",
               padding: "8px 18px",
               borderRadius: "999px",
-              border: "1px solid #10F5A0",
-              color: "#10F5A0",
+              border: "1px solid #00F5A0",
+              color: "#00F5A0",
               fontSize: "20px",
               fontWeight: 600,
             }}
@@ -63,10 +63,10 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: "66px", fontWeight: 800, lineHeight: 1.08 }}>
             Aneesh Kashyap K S
           </div>
-          <div style={{ fontSize: "32px", color: "#22D3EE", fontWeight: 600 }}>
+          <div style={{ fontSize: "32px", color: "#38BDF8", fontWeight: 600 }}>
             Software Engineering Candidate &amp; Data Analyst
           </div>
-          <div style={{ fontSize: "24px", color: "#9FB3C8" }}>
+          <div style={{ fontSize: "24px", color: "#E6F1FF" }}>
             Python • SQL • Pandas • NumPy • Power BI • Scikit-learn • Next.js
           </div>
         </div>
@@ -78,11 +78,11 @@ export default function OpenGraphImage() {
             borderTop: "1px solid rgba(56, 189, 248, 0.2)",
             paddingTop: "24px",
             fontSize: "22px",
-            color: "#758CA3",
+            color: "#7C8DA6",
           }}
         >
           <span>103,024+ Bookings • 52,560 AQI Readings • 30,000 Orders</span>
-          <span style={{ color: "#3B82F6" }}>portfolio-ksaneeshkashyap.vercel.app</span>
+          <span style={{ color: "#00F5A0" }}>portfolio-ksaneeshkashyap.vercel.app</span>
         </div>
       </div>
     ),

@@ -14,18 +14,27 @@ interface BadgeProps {
 }
 
 const DOT_COLOR: Record<BadgeCategory, string> = {
-  data: "bg-[#10F5A0]",
-  web: "bg-[#3B82F6]",
-  ml: "bg-[#22D3EE]",
-  warn: "bg-[#F5B83D]",
-  neutral: "bg-[#9FB3C8]",
+  data: "bg-[#00F5A0]",
+  web: "bg-[#38BDF8]",
+  ml: "bg-[#10B981]",
+  warn: "bg-[#2563EB]",
+  neutral: "bg-[#7C8DA6]",
+};
+
+const PILL_TINT: Record<BadgeCategory, string> = {
+  data: "border-[#00F5A0]/25 bg-[#00F5A0]/10 text-[#00F5A0]",
+  web: "border-[#38BDF8]/25 bg-[#38BDF8]/10 text-[#38BDF8]",
+  ml: "border-[#10B981]/25 bg-[#10B981]/10 text-[#10B981]",
+  warn: "border-[#2563EB]/35 bg-[#2563EB]/15 text-[#38BDF8]",
+  neutral: "border-[var(--border)] bg-[var(--surface)] text-[var(--text-1)]",
 };
 
 export function Badge({ children, category = "data", tooltip, className }: BadgeProps) {
   const pill = (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-[11px] text-[var(--text-1)] tabular-nums transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--cyan)]/50",
+        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-[11px] tabular-nums transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110",
+        PILL_TINT[category],
         className
       )}
     >

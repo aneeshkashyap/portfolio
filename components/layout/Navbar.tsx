@@ -95,27 +95,31 @@ export function Navbar({
     <>
       <ScrollProgress progress={scrollProgress} />
 
-      <header className="fixed top-[2px] left-0 right-0 z-40 bg-[var(--bg-0)]/82 backdrop-blur-xl border-b border-[var(--border)] transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-3">
-          {/* Brand */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 group shrink-0"
-            aria-label="Aneesh Kashyap home"
-          >
-            <div className="w-8 h-8 rounded-lg bg-[var(--bg-1)] border border-[var(--green)]/45 flex items-center justify-center font-mono font-bold text-xs text-signature-gradient shadow-[0_0_16px_-6px_rgba(16,245,160,0.45)] group-hover:border-[var(--green)] transition-colors">
-              AK
-            </div>
-            <div className="flex flex-col leading-none">
+      <header className="fixed top-2.5 inset-x-2 sm:inset-x-6 z-40 max-w-7xl mx-auto rounded-2xl bg-[var(--bg-0)]/82 backdrop-blur-xl border border-[var(--border)] shadow-[0_8px_32px_rgba(3,7,18,0.65)] transition-colors">
+        <div className="px-3 sm:px-5 h-14 flex items-center justify-between gap-2.5">
+          {/* Brand + Live Status Pill */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 group shrink-0"
+              aria-label="Aneesh Kashyap home"
+            >
+              <div className="w-8 h-8 rounded-lg bg-[var(--bg-1)] border border-[var(--green)]/45 flex items-center justify-center font-mono font-bold text-xs text-signature-gradient shadow-[0_0_16px_-6px_rgba(0,245,160,0.45)] group-hover:border-[var(--green)] transition-colors">
+                AK
+              </div>
               <span className="font-mono font-bold text-xs sm:text-sm tracking-tight text-[var(--text-0)]">
-                ANEESH KASHYAP
+                ANEESH
               </span>
-              <span className="hidden xl:flex items-center gap-1.5 text-[10px] font-mono text-[var(--text-2)] mt-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)]" />
-                DATA TERMINAL v2.0
+            </Link>
+
+            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--green)]/30 bg-[var(--green)]/10 font-mono text-[10px] text-[var(--green)] whitespace-nowrap">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--green)] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--green)]" />
               </span>
-            </div>
-          </Link>
+              Open to internships
+            </span>
+          </div>
 
           {/* Terminal Tabs Navigation */}
           <nav
@@ -163,7 +167,7 @@ export function Navbar({
             >
               <Search size={13} className="text-[var(--green)]" />
               <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-[var(--bg-0)] border border-[var(--border)]">
-                Ctrl K
+                ⌘K
               </kbd>
             </button>
 
@@ -225,7 +229,7 @@ export function Navbar({
                 type="button"
                 onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
                 aria-label="Toggle color theme"
-                className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--warn)] hover:border-[var(--warn)]/40 transition-colors"
+                className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors"
               >
                 {resolvedTheme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
               </button>

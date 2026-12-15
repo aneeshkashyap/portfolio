@@ -8,12 +8,29 @@ function subscribeReducedMotion(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   const mql = window.matchMedia(REDUCED_MOTION_QUERY);
   mql.addEventListener("change", callback);
-  return () => mql.removeEventListener("change", callback);
+  window.addEventListener("reduced-effects-change", callback);
+  return () => {
+    mql.removeEventListener("change", callback);
+    window.removeEventListener("reduced-effects-change", callback);
+  };
 }
 
 function getReducedMotionSnapshot(): boolean {
   if (typeof window === "undefined") return false;
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  return (
+    window.matchMedia(REDUCED_MOTION_QUERY).matches ||
+    document.documentElement.dataset.reducedEffects === "true"
+  );
+}
+
+export function setReducedEffectsOverride(enabled: boolean) {
+  if (typeof document === "undefined") return;
+  if (enabled) {
+    document.documentElement.dataset.reducedEffects = "true";
+  } else {
+    delete document.documentElement.dataset.reducedEffects;
+  }
+  window.dispatchEvent(new Event("reduced-effects-change"));
 }
 
 export function useReducedMotionSafe(): boolean {
@@ -56,7 +73,7 @@ export function useInViewOnce<T extends Element>(options?: IntersectionObserverI
   return { ref, inView };
 }
 
-export function useCountUp(target: number, active: boolean, durationMs = 900): number {
+export function useCountUp(target: number, active: boolean, durationMs = 1100): number {
   const reducedMotion = useReducedMotionSafe();
   const [value, setValue] = useState(0);
 

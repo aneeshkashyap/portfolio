@@ -10,7 +10,7 @@ interface DataNode {
   vx: number;
   vy: number;
   radius: number;
-  tone: "green" | "blue" | "cyan";
+  tone: "green" | "blue";
 }
 
 export function NetworkCanvas() {
@@ -34,17 +34,17 @@ export function NetworkCanvas() {
     let height = (canvas.height = window.innerHeight);
 
     const mouse = { x: -9999, y: -9999 };
-    const nodeCount = width < 768 ? 26 : 56; // Cap <= 60 nodes
-    const linkDist = width < 768 ? 110 : 135;
+    const nodeCount = width < 768 ? 30 : 76; // Capped at <= 80 nodes
+    const linkDist = width < 768 ? 110 : 140;
 
     const createNodes = (): DataNode[] =>
       Array.from({ length: nodeCount }, (_, idx) => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        radius: 1.2 + (idx % 3) * 0.5,
-        tone: idx % 3 === 0 ? "green" : idx % 3 === 1 ? "blue" : "cyan",
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        radius: 1.2 + (idx % 3) * 0.45,
+        tone: idx % 2 === 0 ? "green" : "blue",
       }));
 
     let nodes = createNodes();
@@ -56,11 +56,10 @@ export function NetworkCanvas() {
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (animate) {
-          // Gentle mouse attraction/drift within 140px
           const dx = mouse.x - n.x;
           const dy = mouse.y - n.y;
           const dist = Math.hypot(dx, dy);
-          if (dist > 8 && dist < 140) {
+          if (dist > 8 && dist < 150) {
             n.x += (dx / dist) * 0.14;
             n.y += (dy / dist) * 0.14;
           }
@@ -71,36 +70,30 @@ export function NetworkCanvas() {
           if (n.y < 0 || n.y > height) n.vy *= -1;
         }
 
-        const fill =
-          n.tone === "green"
-            ? isLight
-              ? "rgba(4, 120, 87, 0.35)"
-              : "rgba(16, 245, 160, 0.4)"
-            : n.tone === "blue"
-            ? isLight
-              ? "rgba(29, 78, 216, 0.32)"
-              : "rgba(59, 130, 246, 0.38)"
-            : isLight
-            ? "rgba(14, 116, 144, 0.32)"
-            : "rgba(34, 211, 238, 0.38)";
-
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        ctx.fillStyle = fill;
+        ctx.fillStyle =
+          n.tone === "green"
+            ? isLight
+              ? "rgba(4, 120, 87, 0.32)"
+              : "rgba(0, 245, 160, 0.4)"
+            : isLight
+            ? "rgba(2, 132, 199, 0.32)"
+            : "rgba(56, 189, 248, 0.38)";
         ctx.fill();
 
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j];
           const d = Math.hypot(n.x - m.x, n.y - m.y);
           if (d < linkDist) {
-            const alpha = (1 - d / linkDist) * (isLight ? 0.12 : 0.14);
+            const alpha = (1 - d / linkDist) * (isLight ? 0.11 : 0.14);
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
             ctx.strokeStyle =
               n.tone === "green"
-                ? `rgba(16, 245, 160, ${alpha})`
-                : `rgba(59, 130, 246, ${alpha})`;
+                ? `rgba(0, 245, 160, ${alpha})`
+                : `rgba(56, 189, 248, ${alpha})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -139,16 +132,15 @@ export function NetworkCanvas() {
       }
     };
 
+    drawFrame(false);
+    if (!reducedMotion) {
+      rafId = requestAnimationFrame(tick);
+    }
+
     window.addEventListener("resize", onResize);
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     document.addEventListener("mouseleave", onMouseLeave);
     document.addEventListener("visibilitychange", onVisibilityChange);
-
-    if (reducedMotion) {
-      drawFrame(false);
-    } else {
-      rafId = requestAnimationFrame(tick);
-    }
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -163,7 +155,7 @@ export function NetworkCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-0 opacity-75"
+      className="fixed inset-0 pointer-events-none z-0 opacity-85"
     />
   );
 }

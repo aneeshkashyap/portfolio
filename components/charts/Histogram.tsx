@@ -14,7 +14,7 @@ interface HistogramProps {
 export function Histogram({
   data,
   label = "Frequency",
-  color = "#A78BFA",
+  color = "#38BDF8",
   unitSuffix = "",
   height = 220,
 }: HistogramProps) {

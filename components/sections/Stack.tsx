@@ -14,9 +14,12 @@ import {
   CheckCircle2,
   Compass,
   ExternalLink,
-  Network,
+  LayoutGrid,
+  Table as TableIcon,
+  ArrowUpDown,
   ArrowRight,
   Workflow,
+  Grid3X3,
 } from "lucide-react";
 import {
   skillCategories,
@@ -27,52 +30,17 @@ import {
 import projects, { Project } from "@/data/projects";
 import { GlowCard } from "@/components/ui/GlowCard";
 import { Badge, BadgeCategory } from "@/components/ui/Badge";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
 interface StackProps {
   onOpenProject: (project: Project) => void;
 }
 
-interface GraphNode {
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-  group: "data" | "ml" | "web";
-}
+type StackView = "cards" | "dataframe";
+type DfSortKey = "name" | "category" | "level";
 
-const GRAPH_NODES: GraphNode[] = [
-  { id: "Python", label: "Python", x: 145, y: 120, group: "data" },
-  { id: "Pandas", label: "Pandas", x: 245, y: 78, group: "data" },
-  { id: "NumPy", label: "NumPy", x: 245, y: 162, group: "data" },
-  { id: "Exploratory Data Analysis (EDA)", label: "EDA", x: 65, y: 65, group: "data" },
-  { id: "Statistical Analysis", label: "Statistics", x: 65, y: 175, group: "ml" },
-  { id: "Feature Engineering", label: "Features", x: 350, y: 46, group: "ml" },
-  { id: "Power BI", label: "Power BI", x: 355, y: 120, group: "data" },
-  { id: "Matplotlib & Seaborn", label: "Seaborn", x: 350, y: 194, group: "data" },
-  { id: "React", label: "React", x: 145, y: 230, group: "web" },
-  { id: "Next.js", label: "Next.js", x: 245, y: 230, group: "web" },
-  { id: "Recharts", label: "Recharts", x: 350, y: 238, group: "ml" },
-];
-
-const GRAPH_EDGES: Array<[string, string]> = [
-  ["Python", "Pandas"],
-  ["Python", "NumPy"],
-  ["Python", "Exploratory Data Analysis (EDA)"],
-  ["Python", "Statistical Analysis"],
-  ["Python", "Feature Engineering"],
-  ["Pandas", "NumPy"],
-  ["Pandas", "Feature Engineering"],
-  ["Pandas", "Power BI"],
-  ["Pandas", "Matplotlib & Seaborn"],
-  ["NumPy", "Matplotlib & Seaborn"],
-  ["Exploratory Data Analysis (EDA)", "Statistical Analysis"],
-  ["Exploratory Data Analysis (EDA)", "Power BI"],
-  ["Python", "React"],
-  ["React", "Next.js"],
-  ["Next.js", "Recharts"],
-  ["Pandas", "Recharts"],
-];
+const MATRIX_SKILLS = Object.keys(SKILL_PROJECT_LINKS);
 
 const AI_WORKFLOW_STEPS = [
   { step: "01", title: "Prompt", detail: "Structured context & schema constraints" },
@@ -85,37 +53,41 @@ const AI_WORKFLOW_STEPS = [
 function getCategoryIcon(iconName: string) {
   switch (iconName) {
     case "Binary":
-      return <Binary size={15} className="text-[var(--cyan)]" />;
+      return <Binary size={14} className="text-[#38BDF8]" />;
     case "BarChart3":
-      return <BarChart3 size={15} className="text-[var(--green)]" />;
+      return <BarChart3 size={14} className="text-[#00F5A0]" />;
     case "BrainCircuit":
-      return <BrainCircuit size={15} className="text-[var(--blue)]" />;
+      return <BrainCircuit size={14} className="text-[#10B981]" />;
     case "Code2":
-      return <Code2 size={15} className="text-[var(--warn)]" />;
+      return <Code2 size={14} className="text-[#38BDF8]" />;
     case "Layout":
-      return <Layout size={15} className="text-[var(--blue)]" />;
+      return <Layout size={14} className="text-[#38BDF8]" />;
     case "Sparkles":
-      return <Sparkles size={15} className="text-[var(--cyan)]" />;
+      return <Sparkles size={14} className="text-[#00F5A0]" />;
     case "Bot":
-      return <Bot size={15} className="text-[var(--green)]" />;
+      return <Bot size={14} className="text-[#00F5A0]" />;
     default:
-      return <Cpu size={15} className="text-[var(--cyan)]" />;
+      return <Cpu size={14} className="text-[#38BDF8]" />;
   }
 }
 
 function getLevelBadge(level: SkillItem["level"]): BadgeCategory {
   if (level === "Core") return "data";
   if (level === "Project Tested") return "ml";
-  return "warn";
+  return "web";
 }
 
 export function Stack({ onOpenProject }: StackProps) {
   const reducedMotion = useReducedMotionSafe();
   const [selectedCatIdx, setSelectedCatIdx] = useState(0);
+  const [viewMode, setViewMode] = useState<StackView>("cards");
+  const [dfSortKey, setDfSortKey] = useState<DfSortKey>("category");
+  const [dfSortAsc, setDfSortAsc] = useState(true);
   const [activeSkillName, setActiveSkillName] = useState<string>(
     skillCategories[0]?.skills[0]?.name ?? ""
   );
-  const [hoveredGraphNode, setHoveredGraphNode] = useState<string | null>(null);
+  const [hoveredMatrixRow, setHoveredMatrixRow] = useState<string | null>(null);
+  const [hoveredMatrixCol, setHoveredMatrixCol] = useState<string | null>(null);
 
   const currentCategory = skillCategories[selectedCatIdx];
 
@@ -134,24 +106,27 @@ export function Stack({ onOpenProject }: StackProps) {
       .filter((p): p is Project => p !== undefined);
   }, [activeSkill]);
 
-  const connectedToHovered = useMemo(() => {
-    if (!hoveredGraphNode) return new Set<string>();
-    const set = new Set<string>([hoveredGraphNode]);
-    for (const [a, b] of GRAPH_EDGES) {
-      if (a === hoveredGraphNode) set.add(b);
-      if (b === hoveredGraphNode) set.add(a);
-    }
-    return set;
-  }, [hoveredGraphNode]);
+  const flatDataFrameRows = useMemo(() => {
+    const all = skillCategories.flatMap((cat) =>
+      cat.skills.map((s) => ({
+        name: s.name,
+        category: cat.category,
+        level: s.level,
+        evidence: s.evidence,
+      }))
+    );
+    all.sort((a, b) => {
+      const cmp = a[dfSortKey].localeCompare(b[dfSortKey]);
+      return dfSortAsc ? cmp : -cmp;
+    });
+    return all;
+  }, [dfSortKey, dfSortAsc]);
 
-  const handleSelectGraphNode = (nodeId: string) => {
-    for (let i = 0; i < skillCategories.length; i++) {
-      const found = skillCategories[i].skills.find((s) => s.name === nodeId);
-      if (found) {
-        setSelectedCatIdx(i);
-        setActiveSkillName(found.name);
-        return;
-      }
+  const toggleDfSort = (key: DfSortKey) => {
+    if (dfSortKey === key) setDfSortAsc((v) => !v);
+    else {
+      setDfSortKey(key);
+      setDfSortAsc(true);
     }
   };
 
@@ -160,125 +135,131 @@ export function Stack({ onOpenProject }: StackProps) {
       id="skills"
       className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
     >
-      {/* Header */}
-      <motion.div
-        initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: reducedMotion ? 0 : 0.45 }}
-        className="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4"
-      >
-        <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] block mb-1.5">
-            {"// 04 TECHNICAL STACK"}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">
-            Technical Stack &amp; Evidence
-          </h2>
-          <p className="text-sm text-[var(--text-1)] mt-1.5 max-w-2xl">
-            Competencies mapped directly to project evidence and verified repositories. No arbitrary percentage bars—every skill card documents how it was applied.
-          </p>
-        </div>
-
-        <Badge category="data">
-          <CheckCircle2 size={12} className="text-[var(--green)]" />
-          Evidence-Backed Competency
-        </Badge>
-      </motion.div>
-
-      {/* Main Split: Left Vertical Category Tabs + Right Skill Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Vertical Category Tabs */}
-        <div
-          role="tablist"
-          aria-label="Technical skill categories"
-          className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"
-        >
-          {skillCategories.map((cat, idx) => {
-            const active = idx === selectedCatIdx;
-            return (
-              <button
-                key={cat.category}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setSelectedCatIdx(idx);
-                  setActiveSkillName(cat.skills[0]?.name ?? "");
-                }}
-                className={`relative flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-colors ${
-                  active
-                    ? "border-[var(--green)]/60 bg-[var(--bg-1)] text-[var(--text-0)]"
-                    : "border-[var(--border)] bg-[var(--bg-1)]/55 text-[var(--text-1)] hover:border-[var(--cyan)]/45 hover:bg-[var(--bg-2)]/65"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="stack-vertical-tab"
-                    transition={
-                      reducedMotion
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 420, damping: 32 }
-                    }
-                    className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-signature-gradient"
-                  />
-                )}
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="p-1.5 rounded-lg bg-[var(--bg-0)] border border-[var(--border)] shrink-0">
-                    {getCategoryIcon(cat.iconName)}
-                  </span>
-                  <span className="font-mono text-xs font-semibold truncate">
-                    {cat.category}
-                  </span>
-                </div>
-                <span
-                  className={`font-mono text-[11px] tabular-nums px-2 py-0.5 rounded-md border shrink-0 ${
-                    active
-                      ? "border-[var(--green)]/40 bg-[var(--green)]/12 text-[var(--green)] font-bold"
-                      : "border-[var(--border)] bg-[var(--bg-0)] text-[var(--text-2)]"
+      <SectionHeader
+        index="04"
+        label="TECHNICAL STACK"
+        title="Technical Stack & Evidence"
+        subtitle="Switch between interactive Cards and Pandas DataFrame output, or inspect the skill-to-project evidence matrix below—zero arbitrary percentages."
+        rightSlot={
+          <div className="flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs">
+            {[
+              { id: "cards" as const, label: "Cards", icon: <LayoutGrid size={12} /> },
+              { id: "dataframe" as const, label: "DataFrame", icon: <TableIcon size={12} /> },
+            ].map((mode) => {
+              const active = viewMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setViewMode(mode.id)}
+                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    active ? "text-[#030712] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                   }`}
                 >
-                  {cat.skills.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {active && (
+                    <motion.span
+                      layoutId="stack-view-toggle"
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 32 }
+                      }
+                      className="absolute inset-0 rounded-lg bg-signature-gradient"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {mode.icon}
+                    {mode.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        }
+      />
 
-        {/* Right Panel: Skill Cards */}
-        <div className="lg:col-span-8 space-y-5">
+      {viewMode === "cards" ? (
+        <div className="space-y-6">
+          {/* Category Pill Tabs */}
+          <div
+            role="tablist"
+            aria-label="Technical skill categories"
+            className="flex flex-wrap gap-2"
+          >
+            {skillCategories.map((cat, idx) => {
+              const active = idx === selectedCatIdx;
+              return (
+                <button
+                  key={cat.category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setSelectedCatIdx(idx);
+                    setActiveSkillName(cat.skills[0]?.name ?? "");
+                  }}
+                  className={`relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border font-mono text-xs transition-colors ${
+                    active
+                      ? "border-[#00F5A0]/60 text-[#030712] font-bold"
+                      : "border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:border-[var(--blue)]/50"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="stack-cat-pill"
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 32 }
+                      }
+                      className="absolute inset-0 rounded-xl bg-signature-gradient"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {!active && getCategoryIcon(cat.iconName)}
+                    <span>{cat.category}</span>
+                    <span className={`text-[10px] tabular-nums ${active ? "text-[#030712]/75" : "text-[var(--text-2)]"}`}>
+                      ({cat.skills.length})
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Cards Panel */}
           <GlowCard>
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-0)]/80">
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 {getCategoryIcon(currentCategory.iconName)}
-                <span className="font-mono text-xs text-[var(--text-0)] font-semibold truncate">
+                <span className="text-[var(--text-0)] font-bold truncate">
                   {currentCategory.category}
                 </span>
               </div>
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded border border-[var(--green)]/35 bg-[var(--green)]/10 text-[var(--green)]">
+              <Badge category="data" className="text-[10px] py-0.5">
+                <CheckCircle2 size={10} />
                 Evidence-Backed Competency
-              </span>
+              </Badge>
             </div>
 
-            <div className="p-4 sm:p-5 space-y-4">
+            <div className="p-5 space-y-4">
               <p className="text-xs sm:text-sm text-[var(--text-1)]">
                 {currentCategory.description}
               </p>
 
-              {/* Skill Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {currentCategory.skills.map((skill) => {
                   const isSelected = activeSkill?.name === skill.name;
-                  const projectIds = SKILL_PROJECT_LINKS[skill.name] ?? [];
+                  const projIds = SKILL_PROJECT_LINKS[skill.name] ?? [];
                   return (
                     <button
                       key={skill.name}
                       type="button"
                       onClick={() => setActiveSkillName(skill.name)}
-                      className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between gap-2.5 ${
+                      className={`group/skill p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-2.5 ${
                         isSelected
-                          ? "border-[var(--green)]/65 bg-[var(--bg-2)]/90 shadow-[0_0_24px_-10px_rgba(16,245,160,0.45)]"
-                          : "border-[var(--border)] bg-[var(--bg-0)]/75 hover:border-[var(--cyan)]/45"
+                          ? "border-[#00F5A0]/65 bg-[var(--bg-2)]/90 shadow-[0_0_24px_-10px_rgba(0,245,160,0.4)]"
+                          : "border-[var(--border)] bg-[var(--bg-0)]/80 hover:border-[#38BDF8]/50"
                       }`}
                     >
                       <div className="space-y-1.5 w-full">
@@ -290,20 +271,15 @@ export function Stack({ onOpenProject }: StackProps) {
                             {skill.level}
                           </Badge>
                         </div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--cyan)] block">
-                          Evidence-Backed Competency
-                        </span>
                         <p className="text-xs text-[var(--text-1)] leading-relaxed">
                           {skill.evidence}
                         </p>
                       </div>
 
-                      {projectIds.length > 0 && (
+                      {projIds.length > 0 && (
                         <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between font-mono text-[10px] text-[var(--text-2)] w-full">
-                          <span>Verified across projects</span>
-                          <span className="text-[var(--green)] tabular-nums">
-                            {projectIds.length} linked
-                          </span>
+                          <span>Evidence Projects</span>
+                          <span className="text-[var(--green)] tabular-nums">{projIds.length} linked</span>
                         </div>
                       )}
                     </button>
@@ -311,12 +287,10 @@ export function Stack({ onOpenProject }: StackProps) {
                 })}
               </div>
 
-              {/* Linked Projects Bar for Active Skill */}
               {activeSkill && linkedProjects.length > 0 && (
                 <div className="p-3.5 rounded-xl border border-[var(--blue)]/30 bg-[var(--bg-0)]/85 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[11px] text-[var(--text-1)]">
-                    Projects applying{" "}
-                    <strong className="text-[var(--green)]">{activeSkill.name}</strong>:
+                    Projects applying <strong className="text-[var(--green)]">{activeSkill.name}</strong>:
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {linkedProjects.map((proj) => (
@@ -324,7 +298,7 @@ export function Stack({ onOpenProject }: StackProps) {
                         key={proj.id}
                         type="button"
                         onClick={() => onOpenProject(proj)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--green)]/35 bg-[var(--green)]/10 hover:bg-[var(--green)]/20 font-mono text-[11px] text-[var(--green)] transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#00F5A0]/35 bg-[#00F5A0]/10 hover:bg-[#00F5A0]/20 font-mono text-[11px] text-[#00F5A0] transition-colors"
                       >
                         <span>{proj.title}</span>
                         <ExternalLink size={10} />
@@ -335,106 +309,177 @@ export function Stack({ onOpenProject }: StackProps) {
               )}
             </div>
           </GlowCard>
-
-          {/* Decorative Skill-Relationship Graph */}
-          <GlowCard>
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-0)]/80 font-mono text-xs">
-              <div className="flex items-center gap-2 text-[var(--text-0)]">
-                <Network size={14} className="text-[var(--blue)]" />
-                <span>skill_relationship_graph.svg</span>
-              </div>
-              <span className="text-[10px] text-[var(--text-2)]">
-                Co-usage across portfolio projects (hover or click node)
-              </span>
-            </div>
-
-            <div className="p-4">
-              <svg
-                viewBox="0 0 430 270"
-                className="w-full h-auto max-h-[250px] overflow-visible"
-                role="img"
-                aria-label="Interactive graph showing how skills connect across projects"
-              >
-                {/* Edges */}
-                {GRAPH_EDGES.map(([fromId, toId]) => {
-                  const a = GRAPH_NODES.find((n) => n.id === fromId);
-                  const b = GRAPH_NODES.find((n) => n.id === toId);
-                  if (!a || !b) return null;
-                  const isHighlighted =
-                    hoveredGraphNode !== null &&
-                    (fromId === hoveredGraphNode || toId === hoveredGraphNode);
-                  const isDimmed = hoveredGraphNode !== null && !isHighlighted;
-                  return (
-                    <line
-                      key={`${fromId}-${toId}`}
-                      x1={a.x}
-                      y1={a.y}
-                      x2={b.x}
-                      y2={b.y}
-                      stroke={isHighlighted ? "#10F5A0" : "#3B82F6"}
-                      strokeWidth={isHighlighted ? 2 : 1}
-                      strokeOpacity={isDimmed ? 0.12 : isHighlighted ? 0.9 : 0.35}
-                      className="transition-all duration-150"
-                    />
-                  );
-                })}
-
-                {/* Nodes */}
-                {GRAPH_NODES.map((node) => {
-                  const active = hoveredGraphNode === node.id;
-                  const connected = connectedToHovered.has(node.id);
-                  const dimmed = hoveredGraphNode !== null && !connected;
-                  const nodeColor =
-                    node.group === "data"
-                      ? "#10F5A0"
-                      : node.group === "ml"
-                      ? "#22D3EE"
-                      : "#3B82F6";
-
-                  return (
-                    <g
-                      key={node.id}
-                      transform={`translate(${node.x}, ${node.y})`}
-                      onMouseEnter={() => setHoveredGraphNode(node.id)}
-                      onMouseLeave={() => setHoveredGraphNode(null)}
-                      onClick={() => handleSelectGraphNode(node.id)}
-                      className="cursor-pointer"
-                      style={{ opacity: dimmed ? 0.3 : 1, transition: "opacity 150ms" }}
-                    >
-                      <circle
-                        r={active ? 19 : 15}
-                        fill="var(--bg-0)"
-                        stroke={nodeColor}
-                        strokeWidth={active || connected ? 2 : 1.25}
-                      />
-                      <circle r={4} cx={0} cy={-4} fill={nodeColor} />
-                      <text
-                        y={9}
-                        textAnchor="middle"
-                        fill="var(--text-0)"
-                        className="font-mono text-[8.5px] font-semibold select-none"
-                      >
-                        {node.label}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-          </GlowCard>
         </div>
-      </div>
-
-      {/* Currently Exploring Roadmap / Kanban */}
-      <GlowCard className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-0)]/80">
-          <div className="flex items-center gap-2">
-            <Compass size={15} className="text-[var(--green)]" />
-            <h3 className="font-mono text-xs sm:text-sm font-bold text-[var(--text-0)]">
-              Currently Exploring · Learning Roadmap
-            </h3>
+      ) : (
+        /* Pandas DataFrame View */
+        <GlowCard>
+          <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span className="text-[var(--green)] font-bold">skills_df.head({flatDataFrameRows.length})</span>
+            <span className="text-[10px] text-[var(--text-2)]">
+              shape: ({flatDataFrameRows.length}, 4) · click column headers to sort
+            </span>
           </div>
-          <span className="font-mono text-[10px] text-[var(--text-2)]">
+
+          <div className="p-4 overflow-x-auto">
+            <table className="w-full text-left border-collapse font-mono text-xs tabular-nums">
+              <thead>
+                <tr className="border-b border-[var(--border)] text-[var(--blue)] text-[11px]">
+                  <th className="py-2.5 px-3 text-[var(--text-2)]">idx</th>
+                  {(
+                    [
+                      { key: "name", label: "skill" },
+                      { key: "category", label: "category" },
+                      { key: "level", label: "level" },
+                    ] as const
+                  ).map((col) => (
+                    <th key={col.key} className="py-2.5 px-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleDfSort(col.key)}
+                        className="inline-flex items-center gap-1 font-bold hover:text-[var(--green)]"
+                      >
+                        {col.label}
+                        <ArrowUpDown size={11} />
+                      </button>
+                    </th>
+                  ))}
+                  <th className="py-2.5 px-3 font-bold">evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {flatDataFrameRows.map((row, rIdx) => (
+                  <tr
+                    key={`${row.category}-${row.name}`}
+                    className={`border-b border-[var(--border)]/60 hover:bg-[var(--bg-2)]/70 transition-colors ${
+                      rIdx % 2 === 1 ? "bg-[var(--bg-0)]/55" : ""
+                    }`}
+                  >
+                    <td className="py-2.5 px-3 text-[var(--text-2)]">{rIdx}</td>
+                    <td className="py-2.5 px-3 font-bold text-[var(--text-0)] whitespace-nowrap">
+                      {row.name}
+                    </td>
+                    <td className="py-2.5 px-3 text-[var(--blue)] whitespace-nowrap">
+                      {row.category}
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <Badge category={getLevelBadge(row.level)} className="text-[10px] py-0.5 px-2">
+                        {row.level}
+                      </Badge>
+                    </td>
+                    <td className="py-2.5 px-3 font-sans text-[var(--text-1)] min-w-[240px]">
+                      {row.evidence}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-[var(--border)] bg-[var(--bg-0)]/90 text-[11px] text-[var(--green)]">
+                  <td className="py-2.5 px-3 font-bold">df.describe()</td>
+                  <td className="py-2.5 px-3">count: {flatDataFrameRows.length}</td>
+                  <td className="py-2.5 px-3">unique: {skillCategories.length} categories</td>
+                  <td className="py-2.5 px-3">top: Core</td>
+                  <td className="py-2.5 px-3 text-[var(--text-1)]">100% project &amp; coursework verified</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </GlowCard>
+      )}
+
+      {/* Skill-to-Project Heatmap Matrix */}
+      <GlowCard className="mt-8">
+        <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          <div className="flex items-center gap-2 text-[var(--text-0)] font-bold">
+            <Grid3X3 size={14} className="text-[var(--green)]" />
+            <span>Skill-to-Project Evidence Matrix</span>
+          </div>
+          <span className="text-[10px] text-[var(--text-2)]">
+            Green cells = verified production usage in repository (click header to inspect project)
+          </span>
+        </div>
+
+        <div className="p-4 sm:p-5 overflow-x-auto">
+          <div className="min-w-[620px]">
+            <div className="grid grid-cols-[190px_repeat(4,minmax(95px,1fr))] gap-1.5 font-mono text-[11px]">
+              <div className="text-[10px] text-[var(--text-2)] py-2">SKILL \ PROJECT</div>
+              {projects.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onMouseEnter={() => setHoveredMatrixCol(p.id)}
+                  onMouseLeave={() => setHoveredMatrixCol(null)}
+                  onClick={() => onOpenProject(p)}
+                  className={`py-2 px-2 rounded-lg border text-center transition-colors truncate ${
+                    hoveredMatrixCol === p.id
+                      ? "border-[#00F5A0]/60 bg-[#00F5A0]/12 text-[#00F5A0]"
+                      : "border-[var(--border)] bg-[var(--bg-0)]/80 text-[var(--text-0)] hover:text-[#38BDF8]"
+                  }`}
+                  title={`Open case study: ${p.title}`}
+                >
+                  {p.title.split(" ").slice(0, 2).join(" ")}
+                </button>
+              ))}
+
+              {MATRIX_SKILLS.map((skillName) => {
+                const linked = SKILL_PROJECT_LINKS[skillName] ?? [];
+                const isRowHovered = hoveredMatrixRow === skillName;
+                return (
+                  <React.Fragment key={skillName}>
+                    <div
+                      onMouseEnter={() => setHoveredMatrixRow(skillName)}
+                      onMouseLeave={() => setHoveredMatrixRow(null)}
+                      className={`py-2 px-2.5 rounded-lg flex items-center text-[11px] truncate transition-colors ${
+                        isRowHovered
+                          ? "bg-[var(--bg-2)] text-[#00F5A0] font-bold"
+                          : "text-[var(--text-1)]"
+                      }`}
+                    >
+                      {skillName}
+                    </div>
+                    {projects.map((p) => {
+                      const used = linked.includes(p.id);
+                      const highlighted = isRowHovered || hoveredMatrixCol === p.id;
+                      return (
+                        <div
+                          key={`${skillName}-${p.id}`}
+                          onMouseEnter={() => {
+                            setHoveredMatrixRow(skillName);
+                            setHoveredMatrixCol(p.id);
+                          }}
+                          onMouseLeave={() => {
+                            setHoveredMatrixRow(null);
+                            setHoveredMatrixCol(null);
+                          }}
+                          className={`h-8 rounded-lg border flex items-center justify-center transition-all ${
+                            used
+                              ? highlighted
+                                ? "border-[#00F5A0] bg-[#00F5A0]/28 text-[#00F5A0] font-bold shadow-[0_0_12px_rgba(0,245,160,0.3)]"
+                                : "border-[#00F5A0]/35 bg-[#00F5A0]/14 text-[#00F5A0]"
+                              : highlighted
+                              ? "border-[#38BDF8]/30 bg-[var(--bg-2)]/60 text-[var(--text-2)]"
+                              : "border-[var(--border)]/50 bg-[var(--bg-0)]/55 text-[var(--text-2)]/40"
+                          }`}
+                        >
+                          {used ? "✓" : "·"}
+                        </div>
+                      );
+                    })}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </GlowCard>
+
+      {/* Currently Exploring Roadmap */}
+      <GlowCard className="mt-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
+          <div className="flex items-center gap-2 text-[var(--text-0)] font-bold">
+            <Compass size={15} className="text-[var(--green)]" />
+            <span>Currently Exploring · Learning Roadmap</span>
+          </div>
+          <span className="text-[10px] text-[var(--text-2)]">
             Active Practice &amp; Technical Direction (No Claims of Mastery)
           </span>
         </div>
@@ -477,8 +522,8 @@ export function Stack({ onOpenProject }: StackProps) {
 
       {/* Modern AI-Assisted Workflow Banner */}
       <GlowCard className="mt-6">
-        <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-0)]/80 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-          <div className="flex items-center gap-2 text-[var(--cyan)]">
+        <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          <div className="flex items-center gap-2 text-[var(--blue)]">
             <Workflow size={14} />
             <span className="font-bold text-[var(--text-0)]">Modern AI-Assisted Workflow</span>
           </div>

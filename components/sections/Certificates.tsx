@@ -13,11 +13,13 @@ import {
   Copy,
   Check,
   GitCommitHorizontal,
+  Shield,
 } from "lucide-react";
 import certificatesData, { CertificateData } from "@/data/certificates";
 import { GlowCard } from "@/components/ui/GlowCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useToast } from "@/components/ui/Toast";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
@@ -34,6 +36,62 @@ const CATEGORIES = [
   "Machine Learning",
   "Hackathons & Competitions",
 ] as const;
+
+const PEKKA_PROXY_STAGES = [
+  { id: "01", label: "Role Policy" },
+  { id: "02", label: "Injection Detect" },
+  { id: "03", label: "PII / Secret Mask" },
+  { id: "04", label: "Flow Quarantine" },
+  { id: "05", label: "0–100 Risk Score" },
+];
+
+function PekkaProxyPipeline({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <div className="p-3.5 rounded-xl border border-[#00F5A0]/30 bg-[var(--bg-0)]/90 space-y-2.5">
+      <div className="flex items-center justify-between font-mono text-[10px]">
+        <span className="inline-flex items-center gap-1.5 text-[var(--green)] font-bold">
+          <Shield size={12} />
+          PEKKA Guard · 5-Stage Security Proxy Pipeline
+        </span>
+        <span className="text-[var(--text-2)]">live packet inspection</span>
+      </div>
+
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 font-mono text-[10px]">
+        {PEKKA_PROXY_STAGES.map((stage, idx) => (
+          <React.Fragment key={stage.id}>
+            <div className="flex-1 min-w-[95px] px-2 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)]/90 text-center">
+              <span className="text-[9px] text-[var(--blue)] block">{stage.id}</span>
+              <span className="text-[var(--text-0)] font-semibold block truncate">
+                {stage.label}
+              </span>
+            </div>
+            {idx < PEKKA_PROXY_STAGES.length - 1 && (
+              <div
+                aria-hidden="true"
+                className="relative hidden sm:flex items-center w-6 h-3 shrink-0"
+              >
+                <div className="w-full h-[1px] bg-gradient-to-r from-[#00F5A0] to-[#38BDF8]" />
+                {!reducedMotion && (
+                  <motion.span
+                    initial={{ x: 0, opacity: 0.4 }}
+                    animate={{ x: 20, opacity: [0.4, 1, 0.4] }}
+                    transition={{
+                      duration: 1.4,
+                      repeat: Infinity,
+                      delay: idx * 0.25,
+                      ease: "linear",
+                    }}
+                    className="absolute left-0 w-1.5 h-1.5 rounded-full bg-[#00F5A0] shadow-[0_0_6px_#00F5A0]"
+                  />
+                )}
+              </div>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function Certificates({ onOpenCertificate }: CertificatesProps) {
   const reducedMotion = useReducedMotionSafe();
@@ -68,61 +126,49 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
       id="certificates"
       className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
     >
-      {/* Header & Filter Pills */}
-      <motion.div
-        initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: reducedMotion ? 0 : 0.45 }}
-        className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8"
-      >
-        <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] block mb-1.5">
-            {"// 05 CERTIFICATIONS & HACKATHONS"}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">
-            Certifications &amp; Hackathons
-          </h2>
-          <p className="text-sm text-[var(--text-1)] mt-1.5 max-w-2xl">
-            Verified official credentials, competitive hackathon builds, and industry data analytics simulations with inspectable documents.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
-          {CATEGORIES.map((cat) => {
-            const active = activeTab === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setActiveTab(cat)}
-                className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                  active ? "text-[#050A10] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="cert-filter-pill"
-                    transition={
-                      reducedMotion
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 420, damping: 32 }
-                    }
-                    className="absolute inset-0 rounded-lg bg-signature-gradient"
-                  />
-                )}
-                <span className="relative z-10">{cat}</span>
-              </button>
-            );
-          })}
-        </div>
-      </motion.div>
+      <SectionHeader
+        index="05"
+        label="CERTIFICATIONS & HACKATHONS"
+        title="Certifications & Hackathons"
+        subtitle="Verified official credentials, competitive hackathon builds, and industry data analytics simulations with inspectable documents."
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
+            {CATEGORIES.map((cat) => {
+              const active = activeTab === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveTab(cat)}
+                  className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
+                    active ? "text-[#030712] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="cert-filter-pill"
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 32 }
+                      }
+                      className="absolute inset-0 rounded-lg bg-signature-gradient"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </button>
+              );
+            })}
+          </div>
+        }
+      />
 
       {/* Git-Rail Timeline Connecting Certificate Cards */}
-      <div className="relative pl-6 sm:pl-9 space-y-6 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-6 before:bottom-6 before:w-[2px] before:bg-gradient-to-b before:from-[#10F5A0]/70 before:via-[#3B82F6]/65 before:to-[#3B82F6]/20">
+      <div className="relative pl-6 sm:pl-9 space-y-6 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-6 before:bottom-6 before:w-[2px] before:bg-gradient-to-b before:from-[#00F5A0]/70 before:via-[#38BDF8]/65 before:to-[#2563EB]/25">
         {filteredCertificates.map((cert) => {
           const isHackathon =
             cert.category === "Hackathon" || cert.category === "Machine Learning";
+          const isPekka = cert.id === "clash-of-commits-2026";
 
           return (
             <div key={cert.id} className="relative">
@@ -131,19 +177,20 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                 aria-hidden="true"
                 className="absolute -left-6 sm:-left-9 top-7 w-[22px] sm:w-[30px] flex items-center justify-center"
               >
-                <span className="w-3.5 h-3.5 rounded-full bg-[var(--bg-0)] border-2 border-[#10F5A0] flex items-center justify-center shadow-[0_0_12px_rgba(16,245,160,0.45)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#10F5A0]" />
+                <span className="w-3.5 h-3.5 rounded-full bg-[var(--bg-0)] border-2 border-[#00F5A0] flex items-center justify-center shadow-[0_0_12px_rgba(0,245,160,0.45)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00F5A0]" />
                 </span>
               </span>
 
               <GlowCard>
                 {/* Header strip */}
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-[var(--border)] bg-[var(--bg-0)]/80 font-mono text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-[var(--text-2)] truncate">{cert.id}.cert</span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--green)]/35 bg-[var(--green)]/10 text-[var(--green)] text-[10px] font-semibold">
+                    {/* Holographic verified badge */}
+                    <span className="relative overflow-hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#00F5A0]/40 bg-gradient-to-r from-[#00F5A0]/15 via-[#38BDF8]/20 to-[#00F5A0]/15 text-[var(--green)] text-[10px] font-semibold">
                       <Check size={10} />
-                      Verified Official Credential
+                      <span>Verified Official Credential</span>
                     </span>
                   </div>
 
@@ -151,7 +198,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                     <button
                       type="button"
                       onClick={() => handleCopyCredential(cert.credentialId!)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-1)] text-[11px] text-[var(--text-1)] hover:border-[var(--green)]/50 hover:text-[var(--green)] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-0)] text-[11px] text-[var(--text-1)] hover:border-[var(--green)]/50 hover:text-[var(--green)] transition-colors"
                       title="Copy Credential ID"
                     >
                       {copiedId === cert.credentialId ? (
@@ -183,14 +230,13 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                         height={560}
                         className="w-full h-auto object-contain block transition-transform duration-300 group-hover/img:scale-[1.02]"
                       />
-                      {/* Animated scan-line overlay on hover */}
                       {!reducedMotion && (
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 h-[2px] -top-2 bg-gradient-to-r from-transparent via-[#10F5A0] to-transparent shadow-[0_0_12px_#10F5A0] opacity-0 group-hover/img:opacity-90 group-hover/img:translate-y-[260px] transition-all duration-1000 ease-in-out"
+                          className="pointer-events-none absolute inset-x-0 h-[2px] -top-2 bg-gradient-to-r from-transparent via-[#00F5A0] to-transparent shadow-[0_0_12px_#00F5A0] opacity-0 group-hover/img:opacity-90 group-hover/img:translate-y-[260px] transition-all duration-1000 ease-in-out"
                         />
                       )}
-                      <div className="absolute inset-0 bg-[#050A10]/70 opacity-0 group-hover/img:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5">
+                      <div className="absolute inset-0 bg-[#030712]/72 opacity-0 group-hover/img:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5">
                         <Eye size={22} className="text-[var(--green)]" />
                         <span className="font-mono text-xs font-bold text-[#E6F1FF]">
                           Inspect Certificate / Zoom
@@ -207,7 +253,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                     </div>
                   </div>
 
-                  {/* Right: Metadata, 4-Col Mono Stats, Teammates & Actions */}
+                  {/* Right: Metadata, 5-Stage Proxy Pipeline (PEKKA), Stats, Teammates & Actions */}
                   <div className="lg:col-span-7 space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge category="data">{cert.rankBadge}</Badge>
@@ -221,7 +267,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                       <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-0)] tracking-tight">
                         {cert.title}
                       </h3>
-                      <p className="font-mono text-xs text-[var(--cyan)] mt-1">
+                      <p className="font-mono text-xs text-[var(--blue)] mt-1">
                         {cert.organizedBy} • {cert.departmentOrganizer}
                       </p>
                     </div>
@@ -229,6 +275,8 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                     <p className="text-sm text-[var(--text-1)] leading-relaxed">
                       {cert.summary}
                     </p>
+
+                    {isPekka && <PekkaProxyPipeline reducedMotion={reducedMotion} />}
 
                     {/* 4-Column Mono Stats Grid */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
@@ -247,7 +295,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                       ))}
                     </div>
 
-                    {/* Highlight / Build Log Quote */}
+                    {/* Highlight Quote */}
                     <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1.5">
                       <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[var(--green)]">
                         {isHackathon && <GitCommitHorizontal size={13} />}
@@ -301,7 +349,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                         size="sm"
                         onClick={() => onOpenCertificate(cert, "story")}
                       >
-                        <Sparkles size={13} className="text-[var(--cyan)]" />
+                        <Sparkles size={13} className="text-[var(--blue)]" />
                         {cert.storyButtonLabel}
                       </Button>
 

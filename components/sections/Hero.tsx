@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Terminal, Database, FileText, CheckCircle2, Code2, RotateCcw } from "lucide-react";
+import { Terminal, Play, FileText, CheckCircle2, Code2, RotateCcw } from "lucide-react";
 import { personalInfo } from "@/data/resumeData";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -18,19 +18,19 @@ interface HeroProps {
 }
 
 const ROTATING_ROLES = [
-  "Software Engineering Candidate",
-  "Data Analyst",
-  "CS Student",
+  "Software Engineering Candidate & Data Analyst",
+  "Python · SQL · Exploratory Data Analysis",
+  "BI Dashboards & Interactive Data Apps",
 ];
 
 const TERMINAL_STEPS = [
-  { text: "$ python -m pipelines.run_lifecycle --env production", color: "text-[var(--cyan)]" },
-  { text: "✓ Initialized OOP software pipeline & architecture", color: "text-[var(--green)]" },
-  { text: "✓ Ingested 103,024 records & engineered analytical features", color: "text-[var(--green)]" },
-  { text: "✓ Supervised ML pipelines: Churn prediction & sales forecasting", color: "text-[var(--green)]" },
-  { text: "✓ Benchmarked precision, recall & F1 classification baselines", color: "text-[var(--blue)]" },
-  { text: "✓ Integrated responsive React + Recharts dashboard front end", color: "text-[var(--green)]" },
-  { text: "✓ Validated end-to-end deployment & usability metrics", color: "text-[var(--green)]" },
+  { text: "$ python -m pipelines.run_lifecycle --env production", color: "text-[#38BDF8]" },
+  { text: "✓ Initialized OOP software pipeline & architecture", color: "text-[#00F5A0]" },
+  { text: "✓ Ingested 103,024 records & engineered analytical features", color: "text-[#00F5A0]" },
+  { text: "✓ Supervised ML pipelines: Churn prediction & sales forecasting", color: "text-[#10B981]" },
+  { text: "✓ Benchmarked precision, recall & F1 classification baselines", color: "text-[#38BDF8]" },
+  { text: "✓ Integrated responsive React + Recharts dashboard front end", color: "text-[#00F5A0]" },
+  { text: "✓ Validated end-to-end deployment & usability metrics", color: "text-[#00F5A0]" },
 ];
 
 const KEY_TERMS = new Set(["Python", "SQL", "Pandas", "Exploratory Data Analysis (EDA)", "Power BI"]);
@@ -42,7 +42,7 @@ function renderHighlightedBio(bio: string): React.ReactNode[] {
     KEY_TERMS.has(part) ? (
       <span
         key={idx}
-        className="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-2)]/80 font-mono text-[11px] sm:text-xs text-[var(--green)] hover:border-[var(--green)]/60 transition-colors"
+        className="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-2)]/85 font-mono text-[11px] sm:text-xs text-[var(--green)] hover:border-[var(--green)]/60 transition-colors"
       >
         {part}
       </span>
@@ -65,7 +65,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
     const timers = TERMINAL_STEPS.slice(1).map((_, idx) =>
       window.setTimeout(() => {
         setVisibleLines(idx + 2);
-      }, (idx + 1) * 290)
+      }, (idx + 1) * 280)
     );
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [terminalInView, runId, reducedMotion]);
@@ -98,12 +98,12 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
         <motion.div
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reducedMotion ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: reducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-7 space-y-5"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] font-semibold">
-              {"// AVAILABLE FOR INTERNSHIPS"}
+              {"// 00 — OVERVIEW"}
             </span>
             <Badge category="data">SVCE · CLASS OF 2028</Badge>
           </div>
@@ -114,7 +114,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
               <span className="text-signature-gradient">Aneesh Kashyap</span>
             </h1>
 
-            <div className="min-h-[2rem] flex items-center gap-2 font-mono text-base sm:text-xl text-[var(--cyan)] font-semibold">
+            <div className="min-h-[2rem] flex items-center gap-2 font-mono text-base sm:text-xl text-[var(--blue)] font-semibold">
               <span className="text-[var(--green)] select-none">&gt;_</span>
               <Typewriter phrases={ROTATING_ROLES} />
             </div>
@@ -135,50 +135,59 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
               value={8.1}
               decimals={1}
               suffix=" CGPA"
-              sublabel="Sem 5 · SVCE"
+              delta="Sem 5 / 8"
+              sublabel="B.E. CSE · SVCE"
               sparkline={[7.6, 7.8, 7.9, 8.0, 8.1]}
-              accentColor="#10F5A0"
+              accentColor="#00F5A0"
             />
             <KpiCard
               label="Projects"
               value={4}
               suffix="+ Projects"
-              sublabel="EDA & Dashboards"
+              delta="Verified EDA"
+              sublabel="Dashboards & Apps"
               sparkline={[1, 2, 3, 4]}
-              accentColor="#22D3EE"
+              accentColor="#38BDF8"
             />
             <KpiCard
               label="Internships"
               value={2}
               suffix=" Roles"
-              sublabel="Future Interns & 3Skill"
+              delta="ML & Analytics"
+              sublabel="Future Interns · 3Skill"
               sparkline={[1, 1, 2, 2]}
-              accentColor="#3B82F6"
+              accentColor="#10B981"
             />
             <KpiCard
               label="Leadership"
               staticValue="ACM Chair"
-              sublabel="SVCE Chapter 2026–27"
+              delta="2026–27"
+              sublabel="SVCE Student Chapter"
               sparkline={[25, 45, 70, 95]}
-              accentColor="#10F5A0"
+              accentColor="#00F5A0"
             />
           </div>
 
           {/* CTA Strip */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button variant="primary" size="lg" href="#projects" showArrow>
-              <Database size={15} />
+              <Play size={14} className="fill-current" />
               View Projects
             </Button>
 
-            <Button variant="secondary" size="lg" href="#playground">
+            <Button
+              variant="secondary"
+              size="lg"
+              href="#playground"
+              className="border-[#38BDF8]/40 hover:border-[#00F5A0]"
+            >
               Explore Data Lab
             </Button>
 
             <button
               type="button"
               onClick={onOpenAtsScore}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[var(--green)]/35 bg-[var(--green)]/10 hover:bg-[var(--green)]/20 text-[var(--green)] font-mono text-xs sm:text-sm font-semibold transition-colors tabular-nums"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#00F5A0]/35 bg-[#00F5A0]/10 hover:bg-[#00F5A0]/20 text-[var(--green)] font-mono text-xs sm:text-sm font-semibold transition-colors tabular-nums"
             >
               <svg width="20" height="20" viewBox="0 0 22 22" className="-rotate-90 shrink-0" aria-hidden="true">
                 <circle
@@ -201,7 +210,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                   strokeDasharray={ringCirc}
                   initial={{ strokeDashoffset: reducedMotion ? ringCirc * 0.06 : ringCirc }}
                   animate={{ strokeDashoffset: ringCirc * 0.06 }}
-                  transition={{ duration: reducedMotion ? 0 : 1.0, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: reducedMotion ? 0 : 1.0, ease: [0.22, 1, 0.36, 1] }}
                 />
               </svg>
               <span>ATS 94%</span>
@@ -226,53 +235,44 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
             <div
               onMouseMove={handleFrameMove}
               onMouseLeave={() => setParallax({ x: 0, y: 0 })}
-              className="relative p-6 flex items-center justify-center min-h-[210px]"
+              className="relative p-6 flex items-center justify-center min-h-[218px]"
             >
               {/* Corner brackets */}
-              <span aria-hidden="true" className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[var(--green)]/60" />
-              <span aria-hidden="true" className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[var(--blue)]/60" />
-              <span aria-hidden="true" className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[var(--blue)]/60" />
-              <span aria-hidden="true" className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[var(--green)]/60" />
+              <span aria-hidden="true" className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#00F5A0]/65" />
+              <span aria-hidden="true" className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#38BDF8]/65" />
+              <span aria-hidden="true" className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[#38BDF8]/65" />
+              <span aria-hidden="true" className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#00F5A0]/65" />
 
-              {/* Single pass scanning line on mount */}
-              {!reducedMotion && (
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ top: "12%", opacity: 0.7 }}
-                  animate={{ top: "88%", opacity: 0 }}
-                  transition={{ duration: 1.4, ease: "easeInOut" }}
-                  className="pointer-events-none absolute left-6 right-6 h-[2px] bg-signature-gradient z-20"
-                />
-              )}
-
-              {/* Floating Parallax Mono Tags */}
+              {/* Floating Mono Chips */}
               <div
                 style={
                   reducedMotion
                     ? undefined
-                    : { transform: `translate3d(${parallax.x * -0.6}px, ${parallax.y * -0.6}px, 0)` }
+                    : { transform: `translate3d(${parallax.x * -0.5}px, ${parallax.y * -0.5}px, 0)` }
                 }
-                className="absolute top-5 left-6 transition-transform duration-200"
+                className="absolute top-4 left-5 transition-transform duration-200"
               >
-                <Badge category="data" tooltip="Core analytics & OOP language">Python</Badge>
+                <Badge category="data" tooltip="Flagship dataset shape">
+                  df.shape → (103024, 21)
+                </Badge>
               </div>
               <div
                 style={
                   reducedMotion
                     ? undefined
-                    : { transform: `translate3d(${parallax.x * 0.7}px, ${parallax.y * -0.5}px, 0)` }
+                    : { transform: `translate3d(${parallax.x * 0.6}px, ${parallax.y * -0.4}px, 0)` }
                 }
-                className="absolute top-5 right-6 transition-transform duration-200"
+                className="hidden sm:block absolute top-4 right-5 transition-transform duration-200"
               >
-                <Badge category="data" tooltip="Relational querying & aggregation">SQL</Badge>
+                <Badge category="web" tooltip="Relational querying & aggregation">SQL · Pandas</Badge>
               </div>
               <div
                 style={
                   reducedMotion
                     ? undefined
-                    : { transform: `translate3d(${parallax.x * -0.5}px, ${parallax.y * 0.7}px, 0)` }
+                    : { transform: `translate3d(${parallax.x * -0.4}px, ${parallax.y * 0.6}px, 0)` }
                 }
-                className="absolute bottom-5 left-6 transition-transform duration-200"
+                className="hidden sm:block absolute bottom-4 left-5 transition-transform duration-200"
               >
                 <Badge category="ml" tooltip="Interactive BI reporting">Power BI</Badge>
               </div>
@@ -280,16 +280,22 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                 style={
                   reducedMotion
                     ? undefined
-                    : { transform: `translate3d(${parallax.x * 0.6}px, ${parallax.y * 0.6}px, 0)` }
+                    : { transform: `translate3d(${parallax.x * 0.5}px, ${parallax.y * 0.5}px, 0)` }
                 }
-                className="absolute bottom-5 right-6 transition-transform duration-200"
+                className="absolute bottom-4 right-5 transition-transform duration-200"
               >
-                <Badge category="web" tooltip="Frontend engineering">React</Badge>
+                <Badge category="web" tooltip="Frontend & TypeScript">React · TS</Badge>
               </div>
 
-              {/* Circular Portrait */}
-              <div className="p-[2px] rounded-full bg-signature-gradient shadow-[0_0_28px_-6px_rgba(16,245,160,0.45)]">
-                <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden bg-[var(--bg-0)]">
+              {/* Circular Portrait with Rotating Gradient Ring */}
+              <div className="relative p-[3px] rounded-full shadow-[0_0_28px_rgba(0,245,160,0.3)]">
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-0 rounded-full bg-signature-gradient ${
+                    reducedMotion ? "" : "animate-[spin_10s_linear_infinite]"
+                  }`}
+                />
+                <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden bg-[var(--bg-0)] border-2 border-[var(--bg-0)]">
                   <Image
                     src="/profile/aneesh-kashyap.png"
                     alt="Aneesh Kashyap K S"
@@ -303,7 +309,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
             </div>
           </GlowCard>
 
-          {/* Animated macOS/VS Code Terminal */}
+          {/* Animated Terminal */}
           <div ref={terminalElRef}>
             <GlowCard>
               <div
@@ -311,31 +317,35 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                 className="cursor-pointer"
                 title="Click to replay terminal pipeline"
               >
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-0)]/85">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FB7185]/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F5B83D]/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#10F5A0]/80" />
-                    <span className="ml-1 font-mono text-[11px] text-[var(--text-1)] flex items-center gap-1.5">
-                      <Terminal size={11} className="text-[var(--green)]" />
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]/85" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]/85" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#00F5A0]/85" />
+                    <span className="ml-1 font-mono text-[11px] text-[var(--text-1)] flex items-center gap-1.5 truncate">
+                      <Terminal size={11} className="text-[var(--green)] shrink-0" />
                       swe-pipeline ~ bash
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      replayTerminal();
-                    }}
-                    aria-label="Replay terminal sequence"
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border)] font-mono text-[10px] text-[var(--text-2)] hover:text-[var(--green)]"
-                  >
-                    <RotateCcw size={10} />
-                    Replay
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="px-2 py-0.5 rounded border border-[#00F5A0]/35 bg-[#00F5A0]/10 font-mono text-[10px] text-[var(--green)] font-semibold">
+                      Verified Run
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        replayTerminal();
+                      }}
+                      aria-label="Replay terminal sequence"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border)] font-mono text-[10px] text-[var(--text-2)] hover:text-[var(--green)]"
+                    >
+                      <RotateCcw size={10} />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="p-4 font-mono text-[11px] sm:text-xs space-y-1.5 min-h-[195px]">
+                <div className="p-4 font-mono text-[11px] sm:text-xs space-y-1.5 min-h-[198px]">
                   <div className="text-[var(--text-2)] text-[10px]">
                     # Full-Lifecycle Software &amp; ML Pipeline Execution
                   </div>
@@ -356,6 +366,12 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                     <span className="inline-flex items-center gap-1.5 text-[var(--text-1)]">
                       <Code2 size={12} className="text-[var(--blue)]" />
                       Python · C++ · React · Scikit-learn
+                      {!reducedMotion && (
+                        <span
+                          aria-hidden="true"
+                          className="inline-block w-1.5 h-3 bg-[var(--green)] animate-pulse ml-1"
+                        />
+                      )}
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-[var(--green)]">
                       <CheckCircle2 size={11} />

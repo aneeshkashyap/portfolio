@@ -42,7 +42,8 @@ export function Footer() {
             </span>
           </div>
           <p className="text-[11px] text-[var(--text-2)]">
-            SVCE Chennai · B.E. CSE (2024–2028) · {personalInfo.location}
+            SVCE Chennai · B.E. CSE (2024–2028) · {personalInfo.location} ·{" "}
+            <span className="text-[var(--green)]">build: passing ✓ · deployed on Vercel</span>
           </p>
         </div>
 
@@ -96,8 +97,8 @@ export function Footer() {
                 />
                 <defs>
                   <linearGradient id="footerTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#10F5A0" />
-                    <stop offset="100%" stopColor="#3B82F6" />
+                    <stop offset="0%" stopColor="#00F5A0" />
+                    <stop offset="100%" stopColor="#38BDF8" />
                   </linearGradient>
                 </defs>
               </svg>
