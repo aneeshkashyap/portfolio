@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
 import { SPRING } from "@/lib/motion";
 import { useMounted, useReducedMotionSafe } from "@/lib/hooks";
@@ -36,7 +36,6 @@ export function Cursor() {
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState<CursorMode>("default");
   const [chartValue, setChartValue] = useState<string>("");
-  const [coords, setCoords] = useState({ x: 0, y: 0 });
   const [ripples, setRipples] = useState<PingRipple[]>([]);
 
   const rawX = useMotionValue(-100);
@@ -45,9 +44,6 @@ export function Cursor() {
   const dotY = useSpring(rawY, SPRING.cursorDot);
   const ringX = useSpring(rawX, SPRING.cursorRing);
   const ringY = useSpring(rawY, SPRING.cursorRing);
-
-  const latestCoordsRef = useRef({ x: 0, y: 0 });
-  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!enabled) {
@@ -108,16 +104,8 @@ export function Cursor() {
     const handleMove = (e: MouseEvent) => {
       rawX.set(e.clientX);
       rawY.set(e.clientY);
-      latestCoordsRef.current = { x: Math.round(e.clientX), y: Math.round(e.clientY) };
       setVisible(true);
       detectContext(e.target as HTMLElement | null);
-
-      if (rafRef.current === null) {
-        rafRef.current = requestAnimationFrame(() => {
-          setCoords({ ...latestCoordsRef.current });
-          rafRef.current = null;
-        });
-      }
     };
 
     const handleLeave = () => setVisible(false);
@@ -139,7 +127,6 @@ export function Cursor() {
       window.removeEventListener("mousemove", handleMove);
       document.removeEventListener("mouseleave", handleLeave);
       window.removeEventListener("mousedown", handleDown);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, [enabled, rawX, rawY]);
 
@@ -212,19 +199,16 @@ export function Cursor() {
         )}
       </motion.div>
 
-      <motion.div
-        style={{ x: ringX, y: ringY }}
-        className="fixed top-0 left-0 translate-x-5 translate-y-4 flex flex-col gap-0.5"
-      >
-        {badgeLabel && (
+      {badgeLabel && (
+        <motion.div
+          style={{ x: ringX, y: ringY }}
+          className="fixed top-0 left-0 translate-x-5 translate-y-4"
+        >
           <span className="px-1.5 py-0.5 rounded bg-[#0A0E14]/90 border border-[#22D3EE]/50 font-mono text-[9px] font-bold tracking-wider text-[#22D3EE] whitespace-nowrap">
             {badgeLabel}
           </span>
-        )}
-        <span className="font-mono text-[9px] text-[var(--text-muted)]/85 tabular-nums whitespace-nowrap bg-[#0A0E14]/65 px-1 rounded">
-          x: {coords.x}  y: {coords.y}
-        </span>
-      </motion.div>
+        </motion.div>
+      )}
     </div>
   );
 }
