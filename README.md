@@ -18,7 +18,8 @@ Live Site: [portfolio-ksaneeshkashyap.vercel.app](https://portfolio-ksaneeshkash
 
 ## Dependencies & Justification
 
-- `next` / `react` / `tailwindcss` — App Router static rendering, typography (`next/font` Inter & JetBrains Mono), image optimization (`next/image`), and CSS token styling.
+- `next` / `react` / `tailwindcss` — App Router static rendering, typography (`next/font` Inter & JetBrains Mono + `@fontsource/space-grotesk`), image optimization (`next/image`), and CSS token styling.
+- `lenis` — Smooth scrolling cleanly disabled when `prefers-reduced-motion` is enabled.
 - `framer-motion` — Motion tokens, spring cursor tracking, scroll reveals, and `layoutId` shared element tabs.
 - `recharts` — Composable responsive SVG charts (bar, area/line with brush, scatter + regression trend, radar) for Projects and Data Lab.
 - `cmdk` — Accessible fuzzy-search `Ctrl/Cmd + K` command palette with keyboard navigation.
