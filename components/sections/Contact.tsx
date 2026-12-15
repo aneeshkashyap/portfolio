@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import {
   Mail,
   Phone,
@@ -14,10 +15,11 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/Icons";
 import { personalInfo } from "@/data/resumeData";
-import { Panel } from "@/components/ui/Panel";
-import { Chip } from "@/components/ui/Chip";
+import { GlowCard } from "@/components/ui/GlowCard";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { useReducedMotionSafe } from "@/lib/hooks";
 
 interface ContactProps {
   onOpenResume: () => void;
@@ -27,6 +29,7 @@ interface ContactProps {
 const MAX_MESSAGE_CHARS = 500;
 
 export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
+  const reducedMotion = useReducedMotionSafe();
   const { pushToast } = useToast();
   const [copiedField, setCopiedField] = useState<"email" | "phone" | null>(null);
   const [formName, setFormName] = useState("");
@@ -63,183 +66,207 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
       id="contact"
       className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
     >
-      <Panel
-        title="send_message.sh"
-        status="Response SLA: typically within 24 hours"
-        statusTone="emerald"
-        bodyClassName="p-6 sm:p-10"
+      <motion.div
+        initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: reducedMotion ? 0 : 0.45 }}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Direct Channels */}
-          <div className="lg:col-span-6 space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-[#22D3EE]">
-                {"// 07_CONTACT"}
-              </span>
-              <Chip tone="emerald">
-                <Clock size={11} />
-                Response SLA: typically within 24 hours
-              </Chip>
+        <GlowCard>
+          {/* Terminal Window Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-xs">
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#F5B83D]/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6]/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#10F5A0]/80" />
+              </div>
+              <span className="text-[var(--text-2)]">send_message.sh</span>
             </div>
 
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
-                Have a project or opportunity?
-              </h2>
-              <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
-                I&apos;m open to data analytics, analytics engineering, AI/ML, and software engineering opportunities. Reach out directly via email or connect through LinkedIn.
-              </p>
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md border border-[var(--green)]/35 bg-[var(--green)]/10 text-[var(--green)] text-[11px]">
+              <span
+                className={`w-2 h-2 rounded-full bg-[var(--green)] ${
+                  reducedMotion ? "" : "animate-pulse"
+                }`}
+              />
+              <span>Available for Opportunities</span>
             </div>
+          </div>
 
-            <div className="space-y-2.5 font-mono text-xs">
-              <div className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Mail size={16} className="text-[#22D3EE] shrink-0" />
-                  <div className="min-w-0">
-                    <span className="text-[10px] text-[var(--text-muted)] block">Direct Email</span>
-                    <a
-                      href={`mailto:${personalInfo.email}`}
-                      className="text-[var(--text-primary)] hover:text-[#22D3EE] font-semibold truncate block"
-                    >
-                      {personalInfo.email}
-                    </a>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(personalInfo.email, "email")}
-                  aria-label="Copy email address"
-                  className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#22D3EE]/50"
-                >
-                  {copiedField === "email" ? (
-                    <Check size={14} className="text-[#34D399]" />
-                  ) : (
-                    <Copy size={14} className="text-[var(--text-muted)]" />
-                  )}
-                </button>
+          <div className="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left: Direct Channels */}
+            <div className="lg:col-span-6 space-y-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)]">
+                  {"// 07 CONTACT"}
+                </span>
+                <Badge category="data">
+                  <Clock size={11} className="text-[var(--green)]" />
+                  Response SLA: Typically within 24 hours.
+                </Badge>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Phone size={16} className="text-[#34D399] shrink-0" />
+              <div>
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">
+                  Have a project or opportunity?
+                </h2>
+                <p className="text-sm text-[var(--text-1)] mt-2 leading-relaxed">
+                  Open to data analytics, analytics engineering, AI/ML, and software engineering opportunities. Reach out directly via email or connect through LinkedIn.
+                </p>
+              </div>
+
+              <div className="space-y-2.5 font-mono text-xs">
+                <div className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/85">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Mail size={16} className="text-[var(--green)] shrink-0" />
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-[var(--text-2)] block">Direct Email</span>
+                      <a
+                        href={`mailto:${personalInfo.email}`}
+                        className="text-[var(--text-0)] hover:text-[var(--green)] font-semibold truncate block"
+                      >
+                        {personalInfo.email}
+                      </a>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(personalInfo.email, "email")}
+                    aria-label="Copy email address"
+                    className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--green)]/50 transition-colors"
+                  >
+                    {copiedField === "email" ? (
+                      <Check size={14} className="text-[var(--green)]" />
+                    ) : (
+                      <Copy size={14} className="text-[var(--text-2)]" />
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/85">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Phone size={16} className="text-[var(--blue)] shrink-0" />
+                    <div>
+                      <span className="text-[10px] text-[var(--text-2)] block">Phone / Mobile</span>
+                      <a
+                        href={`tel:${personalInfo.phone}`}
+                        className="text-[var(--text-0)] hover:text-[var(--cyan)] font-semibold tabular-nums"
+                      >
+                        {personalInfo.phone}
+                      </a>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(personalInfo.phone, "phone")}
+                    aria-label="Copy phone number"
+                    className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--blue)]/50 transition-colors"
+                  >
+                    {copiedField === "phone" ? (
+                      <Check size={14} className="text-[var(--green)]" />
+                    ) : (
+                      <Copy size={14} className="text-[var(--text-2)]" />
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/85">
+                  <MapPin size={16} className="text-[var(--cyan)] shrink-0" />
                   <div>
-                    <span className="text-[10px] text-[var(--text-muted)] block">Phone / Mobile</span>
-                    <a
-                      href={`tel:${personalInfo.phone}`}
-                      className="text-[var(--text-primary)] hover:text-[#34D399] font-semibold tabular-nums"
-                    >
-                      {personalInfo.phone}
-                    </a>
+                    <span className="text-[10px] text-[var(--text-2)] block">Location</span>
+                    <span className="text-[var(--text-0)]">{personalInfo.location}</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(personalInfo.phone, "phone")}
-                  aria-label="Copy phone number"
-                  className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#34D399]/50"
-                >
-                  {copiedField === "phone" ? (
-                    <Check size={14} className="text-[#34D399]" />
-                  ) : (
-                    <Copy size={14} className="text-[var(--text-muted)]" />
-                  )}
-                </button>
               </div>
 
-              <div className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]">
-                <MapPin size={16} className="text-[#A78BFA] shrink-0" />
-                <div>
-                  <span className="text-[10px] text-[var(--text-muted)] block">Location</span>
-                  <span className="text-[var(--text-primary)]">{personalInfo.location}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Button variant="ghost" size="sm" href={personalInfo.github} target="_blank" rel="noreferrer">
-                <GithubIcon size={13} />
-                GitHub
-              </Button>
-              <Button variant="ghost" size="sm" href={personalInfo.linkedin} target="_blank" rel="noreferrer">
-                <LinkedinIcon size={13} />
-                LinkedIn
-              </Button>
-              <Button variant="ghost" size="sm" onClick={onOpenAtsScore}>
-                <ShieldCheck size={13} className="text-[#34D399]" />
-                ATS Score: 94%
-              </Button>
-              <Button variant="primary" size="sm" onClick={onOpenResume}>
-                <FileText size={13} />
-                Resume (CV)
-              </Button>
-            </div>
-          </div>
-
-          {/* Right: Terminal Quick Dispatch */}
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-5 sm:p-6 space-y-4">
-              <div className="font-mono text-xs text-[#22D3EE] border-b border-[var(--border-subtle)] pb-2.5">
-                $ send_message --to aneesh
-              </div>
-
-              <form onSubmit={handleSend} noValidate className="space-y-4 font-mono">
-                <div>
-                  <label htmlFor="contact-name" className="block text-[11px] text-[var(--text-muted)] mb-1.5">
-                    --sender (Name or Organization)
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    required
-                    placeholder="e.g. Alex (Engineering Manager)"
-                    value={formName}
-                    onChange={(e) => {
-                      setFormName(e.target.value);
-                      if (errorMsg) setErrorMsg(null);
-                    }}
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#22D3EE] transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="contact-message" className="text-[11px] text-[var(--text-muted)]">
-                      --body (Message or Project Query)
-                    </label>
-                    <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
-                      {formMessage.length} / {MAX_MESSAGE_CHARS}
-                    </span>
-                  </div>
-                  <textarea
-                    id="contact-message"
-                    required
-                    rows={4}
-                    maxLength={MAX_MESSAGE_CHARS}
-                    placeholder="Hi Aneesh, we loved your Ola/Uber EDA and would like to discuss..."
-                    value={formMessage}
-                    onChange={(e) => {
-                      setFormMessage(e.target.value);
-                      if (errorMsg) setErrorMsg(null);
-                    }}
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#22D3EE] transition-colors resize-none"
-                  />
-                </div>
-
-                {errorMsg && (
-                  <p role="alert" className="text-xs text-[#FB7185] font-mono">
-                    ! {errorMsg}
-                  </p>
-                )}
-
-                <Button type="submit" variant="primary" size="lg" showArrow className="w-full">
-                  <Send size={14} />
-                  Launch Mail Client
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <Button variant="secondary" size="sm" href={personalInfo.github} target="_blank" rel="noreferrer">
+                  <GithubIcon size={13} />
+                  GitHub
                 </Button>
-              </form>
+                <Button variant="secondary" size="sm" href={personalInfo.linkedin} target="_blank" rel="noreferrer">
+                  <LinkedinIcon size={13} />
+                  LinkedIn
+                </Button>
+                <Button variant="ghost" size="sm" onClick={onOpenAtsScore}>
+                  <ShieldCheck size={13} className="text-[var(--green)]" />
+                  ATS Score: 94%
+                </Button>
+                <Button variant="primary" size="sm" onClick={onOpenResume}>
+                  <FileText size={13} />
+                  Resume (CV)
+                </Button>
+              </div>
+            </div>
+
+            {/* Right: Terminal Quick Dispatch */}
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-0)]/95 p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between font-mono text-xs border-b border-[var(--border)] pb-2.5">
+                  <span className="text-[var(--green)]">$ send_message --to aneesh</span>
+                  <span className="text-[10px] text-[var(--text-2)]">mailto dispatch</span>
+                </div>
+
+                <form onSubmit={handleSend} noValidate className="space-y-4 font-mono">
+                  <div>
+                    <label htmlFor="contact-name" className="block text-xs text-[var(--cyan)] mb-1.5">
+                      name: <span className="text-[var(--text-2)] font-normal">(Your Name or Organization)</span>
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      placeholder="Alex (Engineering Manager)"
+                      value={formName}
+                      onChange={(e) => {
+                        setFormName(e.target.value);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--green)] focus:shadow-[0_0_20px_-6px_rgba(16,245,160,0.45)] transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label htmlFor="contact-message" className="text-xs text-[var(--cyan)]">
+                        message: <span className="text-[var(--text-2)] font-normal">(Inquiry or Opportunity)</span>
+                      </label>
+                      <span className="text-[10px] text-[var(--text-2)] tabular-nums">
+                        {formMessage.length} / {MAX_MESSAGE_CHARS}
+                      </span>
+                    </div>
+                    <textarea
+                      id="contact-message"
+                      required
+                      rows={4}
+                      maxLength={MAX_MESSAGE_CHARS}
+                      placeholder="Hi Aneesh, we reviewed your Ola/Uber EDA & portfolio and would like to discuss..."
+                      value={formMessage}
+                      onChange={(e) => {
+                        setFormMessage(e.target.value);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--green)] focus:shadow-[0_0_20px_-6px_rgba(16,245,160,0.45)] transition-all resize-none"
+                    />
+                  </div>
+
+                  {errorMsg && (
+                    <p role="alert" className="text-xs text-[var(--warn)] font-mono">
+                      ! {errorMsg}
+                    </p>
+                  )}
+
+                  <Button type="submit" variant="primary" size="lg" showArrow className="w-full">
+                    <Send size={14} />
+                    Launch Mail Client
+                  </Button>
+                </form>
+              </div>
             </div>
           </div>
-        </div>
-      </Panel>
+        </GlowCard>
+      </motion.div>
     </section>
   );
 }

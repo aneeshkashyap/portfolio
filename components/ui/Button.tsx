@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
-export type ButtonVariant = "primary" | "ghost" | "terminal" | "chip";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "command" | "terminal" | "chip";
 export type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -20,7 +20,6 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   href?: string;
   target?: string;
   rel?: string;
-  asAnchor?: boolean;
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -51,71 +50,103 @@ export function Button({
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [hovered, setHovered] = useState(false);
+  const [flashed, setFlashed] = useState(false);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLSpanElement>) => {
+  const normalizedVariant =
+    variant === "terminal" ? "command" : variant === "chip" ? "secondary" : variant;
+
+  // Magnetic pull within ~60px proximity on desktop fine-pointer devices
+  useEffect(() => {
     if (!magnetic || reducedMotion || disabled || loading) return;
-    if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) return;
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-    const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-    setOffset({
-      x: Math.max(-8, Math.min(8, relX * 6)),
-      y: Math.max(-8, Math.min(8, relY * 5)),
-    });
-  };
+    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
 
-  const handleMouseLeave = () => {
-    setHovered(false);
-    setOffset({ x: 0, y: 0 });
+    const handleGlobalMove = (e: MouseEvent) => {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const distX = Math.max(0, Math.abs(dx) - rect.width / 2);
+      const distY = Math.max(0, Math.abs(dy) - rect.height / 2);
+      const edgeDist = Math.hypot(distX, distY);
+
+      if (edgeDist <= 60) {
+        const pull = 1 - edgeDist / 60;
+        const maxPull = 7;
+        const norm = Math.hypot(dx, dy) || 1;
+        setOffset({
+          x: (dx / norm) * maxPull * pull,
+          y: (dy / norm) * maxPull * pull,
+        });
+      } else {
+        setOffset((prev) => (prev.x === 0 && prev.y === 0 ? prev : { x: 0, y: 0 }));
+      }
+    };
+
+    window.addEventListener("mousemove", handleGlobalMove, { passive: true });
+    return () => window.removeEventListener("mousemove", handleGlobalMove);
+  }, [magnetic, reducedMotion, disabled, loading]);
+
+  const triggerPressFlash = () => {
+    if (reducedMotion) return;
+    setFlashed(true);
+    window.setTimeout(() => setFlashed(false), 180);
   };
 
   const variantClasses = {
     primary:
-      "relative overflow-hidden bg-[#22D3EE] text-[#0A0E14] font-mono font-bold border border-[#22D3EE] hover:bg-[#38bdf8] shadow-[0_0_24px_-6px_rgba(34,211,238,0.55)]",
-    ghost:
-      "relative overflow-hidden bg-[var(--bg-surface)] text-[var(--text-primary)] font-mono border border-[var(--border-subtle)] hover:border-[#22D3EE]/50 hover:bg-gradient-to-r hover:from-[#22D3EE]/10 hover:to-[#34D399]/10",
-    terminal:
-      "relative overflow-hidden bg-[var(--bg-inset)] text-[#34D399] font-mono border border-[#1C2433] hover:border-[#34D399]/60 shadow-inner",
-    chip: cn(
-      "relative font-mono border transition-colors",
+      "relative overflow-hidden bg-signature-gradient text-[#050A10] font-mono font-bold border border-transparent shadow-[0_0_24px_-6px_rgba(16,245,160,0.45)]",
+    secondary: cn(
+      "relative overflow-hidden font-mono text-[var(--text-0)] bg-[var(--bg-1)]/80 border transition-colors",
       active
-        ? "bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]/50 font-semibold"
-        : "bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+        ? "border-[var(--green)] bg-[var(--green)]/12 text-[var(--green)] font-semibold"
+        : "border-[var(--border)] hover:border-[var(--cyan)] hover:bg-[linear-gradient(135deg,rgba(16,245,160,0.14),rgba(59,130,246,0.14))]"
     ),
-  }[variant];
+    ghost:
+      "relative font-mono text-[var(--text-1)] hover:text-[var(--green)] bg-transparent border border-transparent px-1.5 py-1",
+    command:
+      "relative overflow-hidden bg-[var(--bg-0)] text-[var(--green)] font-mono border border-[var(--border)] hover:border-[var(--green)]/60 shadow-inner",
+  }[normalizedVariant];
 
   const innerContent = (
     <>
-      {variant === "primary" && !reducedMotion && (
+      {normalizedVariant === "primary" && !reducedMotion && (
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-20deg] transition-transform duration-500",
+            "pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent skew-x-[-20deg] transition-transform duration-500",
             hovered ? "translate-x-[360%]" : "translate-x-0"
           )}
         />
       )}
 
+      {flashed && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[#10F5A0]/30 rounded-[inherit]"
+        />
+      )}
+
       {loading && <Loader2 size={14} className="animate-spin shrink-0" />}
 
-      {variant === "terminal" && !loading && (
-        <span className="text-[#22D3EE] select-none font-bold">$</span>
+      {normalizedVariant === "command" && !loading && (
+        <span className="text-[var(--blue)] select-none font-bold">$</span>
       )}
 
       <span className="relative z-10 inline-flex items-center gap-1.5">{children}</span>
 
-      {variant === "terminal" && !loading && (
+      {normalizedVariant === "command" && !loading && (
         <span
           aria-hidden="true"
           className={cn(
-            "inline-block w-1.5 h-3.5 bg-[#34D399] ml-0.5 transition-opacity",
-            hovered ? "animate-pulse opacity-100" : "opacity-40"
+            "inline-block w-1.5 h-3.5 bg-[var(--green)] ml-0.5 transition-opacity",
+            hovered ? "animate-pulse opacity-100" : "opacity-35"
           )}
         />
       )}
 
-      {variant === "primary" && showArrow && !loading && (
+      {normalizedVariant === "primary" && showArrow && !loading && (
         <ArrowRight
           size={14}
           className={cn(
@@ -125,11 +156,21 @@ export function Button({
         />
       )}
 
-      {variant === "ghost" && kbdHint && (
+      {normalizedVariant === "ghost" && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute left-1.5 right-1.5 bottom-0 h-[2px] rounded-full bg-[var(--green)] origin-left transition-transform duration-200",
+            hovered ? "scale-x-100" : "scale-x-0"
+          )}
+        />
+      )}
+
+      {kbdHint && (
         <kbd
           className={cn(
-            "ml-1 px-1.5 py-0.5 text-[10px] rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-muted)] transition-opacity",
-            hovered ? "opacity-100" : "opacity-65"
+            "ml-1 px-1.5 py-0.5 text-[10px] rounded border border-[var(--border)] bg-[var(--bg-0)] text-[var(--text-2)] transition-opacity",
+            hovered ? "opacity-100" : "opacity-75"
           )}
         >
           {kbdHint}
@@ -139,8 +180,8 @@ export function Button({
   );
 
   const sharedClassName = cn(
-    "inline-flex items-center justify-center select-none whitespace-nowrap transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2",
-    SIZE_CLASSES[size],
+    "inline-flex items-center justify-center select-none whitespace-nowrap transition-all duration-150 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[var(--green)] focus-visible:outline-offset-2",
+    normalizedVariant !== "ghost" && SIZE_CLASSES[size],
     variantClasses,
     className
   );
@@ -148,11 +189,10 @@ export function Button({
   return (
     <motion.span
       ref={containerRef}
-      onMouseMove={handleMouseMove}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={handleMouseLeave}
+      onMouseLeave={() => setHovered(false)}
       animate={reducedMotion ? undefined : { x: offset.x, y: offset.y }}
-      transition={{ type: "spring", stiffness: 350, damping: 24 }}
+      transition={{ type: "spring", stiffness: 360, damping: 24 }}
       className="inline-flex"
     >
       {href ? (
@@ -160,6 +200,7 @@ export function Button({
           href={href}
           target={target}
           rel={rel}
+          onMouseDown={triggerPressFlash}
           className={sharedClassName}
           aria-label={rest["aria-label"]}
           title={rest.title}
@@ -170,6 +211,7 @@ export function Button({
         <button
           type={type}
           disabled={disabled || loading}
+          onMouseDown={triggerPressFlash}
           onClick={onClick}
           className={sharedClassName}
           {...rest}

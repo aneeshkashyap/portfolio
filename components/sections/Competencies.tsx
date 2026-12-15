@@ -1,35 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { Binary, BarChart3, LayoutDashboard, BrainCircuit, ChevronDown, ArrowUpRight } from "lucide-react";
-import { Panel } from "@/components/ui/Panel";
-import { Chip } from "@/components/ui/Chip";
+import { Binary, BarChart3, LayoutDashboard, BrainCircuit } from "lucide-react";
+import { GlowCard } from "@/components/ui/GlowCard";
+import { Badge, BadgeCategory } from "@/components/ui/Badge";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
 interface CompetenciesProps {
   onSelectToolFilter: (tool: string) => void;
 }
 
-interface ModuleCard {
-  filename: string;
-  title: string;
+interface BentoCardData {
   category: string;
-  tone: "cyan" | "emerald" | "violet" | "amber";
+  title: string;
   icon: React.ReactNode;
   summary: string;
   bullets: string[];
-  techPills: string[];
-  visualType: "histogram" | "combo" | "tree" | "matrix";
+  pills: Array<{ name: string; cat: BadgeCategory }>;
+  visual: "histogram" | "heatmap" | "tree" | "matrix";
+  spanClass: string;
 }
 
-const MODULES: ModuleCard[] = [
+const CAPABILITIES: BentoCardData[] = [
   {
-    filename: "module_01_data_analytics.py",
-    title: "Data Analytics & EDA",
     category: "DATA ANALYTICS",
-    tone: "cyan",
-    icon: <Binary className="text-[#22D3EE]" size={17} />,
+    title: "Data Analytics & EDA",
+    icon: <Binary size={18} className="text-[#10F5A0]" />,
     summary:
       "Transforming raw, unstructured operational datasets into clean, validated tabular formats with actionable findings.",
     bullets: [
@@ -37,15 +34,20 @@ const MODULES: ModuleCard[] = [
       "Distribution analysis, outlier detection & correlation discovery",
       "Feature engineering: temporal derivations & turnaround metrics",
     ],
-    techPills: ["Python", "Pandas", "NumPy", "SQL", "EDA"],
-    visualType: "histogram",
+    pills: [
+      { name: "Python", cat: "data" },
+      { name: "Pandas", cat: "data" },
+      { name: "NumPy", cat: "data" },
+      { name: "SQL", cat: "data" },
+      { name: "EDA", cat: "ml" },
+    ],
+    visual: "histogram",
+    spanClass: "lg:col-span-7",
   },
   {
-    filename: "module_02_bi_dashboards.pbix",
-    title: "Business Intelligence & Dashboards",
     category: "DATA VISUALIZATION",
-    tone: "emerald",
-    icon: <BarChart3 className="text-[#34D399]" size={17} />,
+    title: "Business Intelligence & Dashboards",
+    icon: <BarChart3 size={18} className="text-[#22D3EE]" />,
     summary:
       "Architecting interactive multi-page dashboards and KPI scorecards that allow stakeholders to slice operational metrics.",
     bullets: [
@@ -53,15 +55,19 @@ const MODULES: ModuleCard[] = [
       "Statistical distribution plots, KDE distributions & correlation heatmaps",
       "Executive presentations summarizing data findings for operations teams",
     ],
-    techPills: ["Power BI", "Matplotlib", "Seaborn", "DAX"],
-    visualType: "combo",
+    pills: [
+      { name: "Power BI", cat: "data" },
+      { name: "Matplotlib", cat: "data" },
+      { name: "Seaborn", cat: "data" },
+      { name: "DAX", cat: "ml" },
+    ],
+    visual: "heatmap",
+    spanClass: "lg:col-span-5",
   },
   {
-    filename: "module_03_data_apps.tsx",
-    title: "Data Applications & Tools",
     category: "DATA APPLICATIONS",
-    tone: "violet",
-    icon: <LayoutDashboard className="text-[#A78BFA]" size={17} />,
+    title: "Data Applications & Tools",
+    icon: <LayoutDashboard size={18} className="text-[#3B82F6]" />,
     summary:
       "Developing interactive web-based data visualizers and exploratory tools using modern full-stack web technologies.",
     bullets: [
@@ -69,15 +75,19 @@ const MODULES: ModuleCard[] = [
       "High-performance static rendering and responsive dashboard design",
       "Relational data schema definition and clean component architecture",
     ],
-    techPills: ["React", "Next.js", "TypeScript", "Tailwind CSS"],
-    visualType: "tree",
+    pills: [
+      { name: "React", cat: "web" },
+      { name: "Next.js", cat: "web" },
+      { name: "TypeScript", cat: "web" },
+      { name: "Tailwind CSS", cat: "web" },
+    ],
+    visual: "tree",
+    spanClass: "lg:col-span-5",
   },
   {
-    filename: "module_04_applied_ml.ipynb",
-    title: "Applied Machine Learning",
     category: "MACHINE LEARNING",
-    tone: "amber",
-    icon: <BrainCircuit className="text-[#FBBF24]" size={17} />,
+    title: "Applied Machine Learning",
+    icon: <BrainCircuit size={18} className="text-[#10F5A0]" />,
     summary:
       "Constructing supervised classification baselines, preprocessing transformations, and diagnostic evaluation pipelines.",
     bullets: [
@@ -85,185 +95,203 @@ const MODULES: ModuleCard[] = [
       "Customer churn risk classification and baseline trend forecasting",
       "Evaluation with precision, recall, F1 score & confusion matrices",
     ],
-    techPills: ["Scikit-learn", "XGBoost", "Classification"],
-    visualType: "matrix",
+    pills: [
+      { name: "Scikit-learn", cat: "ml" },
+      { name: "Classification", cat: "ml" },
+      { name: "Evaluation Metrics", cat: "ml" },
+    ],
+    visual: "matrix",
+    spanClass: "lg:col-span-7",
   },
 ];
 
-function MiniVisual({ type }: { type: ModuleCard["visualType"] }) {
-  if (type === "histogram") {
-    const heights = [28, 52, 82, 96, 70, 44, 24];
+function MiniVisual({ kind }: { kind: BentoCardData["visual"] }) {
+  if (kind === "histogram") {
+    const bars = [
+      { h: 32, outlier: false },
+      { h: 58, outlier: false },
+      { h: 88, outlier: false },
+      { h: 96, outlier: false },
+      { h: 68, outlier: false },
+      { h: 42, outlier: false },
+      { h: 24, outlier: false },
+      { h: 74, outlier: true },
+    ];
     return (
-      <div className="h-14 flex items-end gap-1 px-2 py-1.5 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)]" aria-hidden="true">
-        {heights.map((h, i) => (
+      <div
+        aria-hidden="true"
+        className="h-14 flex items-end gap-1.5 px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85"
+      >
+        {bars.map((b, i) => (
           <div
             key={i}
-            style={{ height: `${h}%` }}
-            className="flex-1 rounded-t bg-[#22D3EE]/70"
+            style={{ height: `${b.h}%` }}
+            className={`flex-1 rounded-t ${
+              b.outlier ? "bg-[#F5B83D]" : "bg-[#10F5A0]/70"
+            }`}
           />
         ))}
       </div>
     );
   }
 
-  if (type === "combo") {
+  if (kind === "heatmap") {
+    const cells = [
+      0.9, 0.4, -0.6, 0.2,
+      0.4, 0.9, -0.3, 0.7,
+      -0.6, -0.3, 0.9, -0.5,
+      0.2, 0.7, -0.5, 0.9,
+    ];
     return (
-      <svg viewBox="0 0 140 48" className="w-full h-14 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] p-1.5" aria-hidden="true">
-        {[18, 28, 22, 34, 30, 40].map((h, i) => (
-          <rect
+      <div
+        aria-hidden="true"
+        className="h-14 grid grid-cols-4 gap-1 p-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85"
+      >
+        {cells.map((v, i) => (
+          <div
             key={i}
-            x={8 + i * 21}
-            y={44 - h}
-            width="12"
-            height={h}
-            rx="2"
-            fill="#34D399"
-            fillOpacity="0.4"
+            className="rounded-sm"
+            style={{
+              backgroundColor:
+                v > 0.5
+                  ? "rgba(16, 245, 160, 0.55)"
+                  : v > 0
+                  ? "rgba(59, 130, 246, 0.4)"
+                  : "rgba(245, 184, 61, 0.45)",
+            }}
           />
         ))}
-        <path
-          d="M14 28 L35 18 L56 24 L77 12 L98 16 L119 6"
-          fill="none"
-          stroke="#22D3EE"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
+      </div>
     );
   }
 
-  if (type === "tree") {
+  if (kind === "tree") {
     return (
-      <div className="h-14 px-3 py-1.5 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] font-mono text-[10px] text-[#A78BFA] flex flex-col justify-center leading-tight" aria-hidden="true">
-        <span>&lt;Workstation /&gt;</span>
-        <span className="pl-3 text-[var(--text-muted)]">├─ &lt;DataLab /&gt;</span>
-        <span className="pl-3 text-[var(--text-muted)]">└─ &lt;ChartGrid /&gt;</span>
+      <div
+        aria-hidden="true"
+        className="h-14 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-[10px] text-[#3B82F6] flex flex-col justify-center leading-tight"
+      >
+        <span>&lt;WorkstationApp /&gt;</span>
+        <span className="pl-3 text-[var(--text-1)]">├─ &lt;DataLab /&gt;</span>
+        <span className="pl-3 text-[var(--text-2)]">└─ &lt;RechartsGrid /&gt;</span>
       </div>
     );
   }
 
   return (
-    <div className="h-14 grid grid-cols-2 gap-1 p-1.5 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] font-mono text-[9px] tabular-nums" aria-hidden="true">
-      <div className="rounded bg-[#34D399]/20 text-[#34D399] flex items-center justify-center font-bold">TP</div>
-      <div className="rounded bg-[#FB7185]/15 text-[#FB7185] flex items-center justify-center">FP</div>
-      <div className="rounded bg-[#FBBF24]/15 text-[#FBBF24] flex items-center justify-center">FN</div>
-      <div className="rounded bg-[#22D3EE]/20 text-[#22D3EE] flex items-center justify-center font-bold">TN</div>
+    <div
+      aria-hidden="true"
+      className="h-14 grid grid-cols-2 gap-1 p-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-[10px] tabular-nums"
+    >
+      <div className="rounded bg-[#10F5A0]/20 text-[#10F5A0] flex items-center justify-center font-bold">
+        TP
+      </div>
+      <div className="rounded bg-[#F5B83D]/20 text-[#F5B83D] flex items-center justify-center">
+        FP
+      </div>
+      <div className="rounded bg-[#3B82F6]/20 text-[#3B82F6] flex items-center justify-center">
+        FN
+      </div>
+      <div className="rounded bg-[#22D3EE]/20 text-[#22D3EE] flex items-center justify-center font-bold">
+        TN
+      </div>
     </div>
   );
 }
 
 export function Competencies({ onSelectToolFilter }: CompetenciesProps) {
   const reducedMotion = useReducedMotionSafe();
-  const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
 
   return (
     <section
       id="what-i-build"
-      className="relative z-10 w-full max-w-7xl mx-auto py-14 px-4 sm:px-6 lg:px-10"
+      className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
     >
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span className="font-mono text-xs text-[#22D3EE] block mb-1.5">
-            {"// 01_CORE_COMPETENCIES"}
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            What I Build
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
-            Practical analytical modules grounded in verified project experience. Click any tool chip to highlight matching projects below.
-          </p>
-        </div>
-        <span className="font-mono text-[11px] text-[var(--text-muted)]">
-          Hover or expand any module to inspect deliverables
+      <div className="mb-8">
+        <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] block mb-1.5">
+          {"// 01 CORE COMPETENCIES"}
         </span>
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">
+          What I Build
+        </h2>
+        <p className="text-sm text-[var(--text-1)] mt-1.5 max-w-2xl">
+          Practical analytical capabilities and technical deliverables grounded in verified project experience.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {MODULES.map((mod, idx) => {
-          const isExpanded = expandedIdx === idx;
-          return (
-            <motion.div
-              key={mod.filename}
-              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : idx * 0.06 }}
-              onMouseEnter={() => setExpandedIdx(idx)}
-              onMouseLeave={() => setExpandedIdx((cur) => (cur === idx ? null : cur))}
-              className="group"
-            >
-              <Panel
-                title={mod.filename}
-                status={mod.category}
-                statusTone={mod.tone}
-                showTrafficLights={false}
-                className="h-full flex flex-col justify-between hover:border-[#22D3EE]/50"
-                bodyClassName="p-4 flex flex-col justify-between h-full gap-3"
-              >
+      {/* Asymmetric Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {CAPABILITIES.map((card, idx) => (
+          <motion.div
+            key={card.category}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.45,
+              delay: reducedMotion ? 0 : idx * 0.06,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className={card.spanClass}
+          >
+            <GlowCard className="h-full">
+              <div className="p-5 sm:p-6 h-full flex flex-col justify-between gap-4">
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="p-2 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
-                      {mod.icon}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--green)] font-semibold">
+                      {card.category}
+                    </span>
+                    <div className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85">
+                      {card.icon}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedIdx(isExpanded ? null : idx)}
-                      aria-expanded={isExpanded}
-                      aria-label={`Toggle details for ${mod.title}`}
-                      className="p-1.5 rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[#22D3EE] transition-colors"
-                    >
-                      <ChevronDown
-                        size={14}
-                        className={`transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
-                      />
-                    </button>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-[var(--text-primary)] group-hover:text-[#22D3EE] transition-colors">
-                      {mod.title}
-                    </h3>
-                    <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-                      {mod.summary}
+                    <h3 className="text-lg font-bold text-[var(--text-0)]">{card.title}</h3>
+                    <p className="text-xs sm:text-sm text-[var(--text-1)] mt-1 leading-relaxed">
+                      {card.summary}
                     </p>
                   </div>
 
-                  <MiniVisual type={mod.visualType} />
+                  <MiniVisual kind={card.visual} />
 
-                  {/* Expandable Bullets */}
-                  <ul
-                    className={`space-y-1.5 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-secondary)] transition-all ${
-                      isExpanded ? "block" : "hidden sm:block"
-                    }`}
-                  >
-                    {mod.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-1.5 leading-snug">
-                        <span className="w-1 h-1 rounded-full bg-[#22D3EE] mt-1.5 shrink-0" />
-                        <span>{b}</span>
-                      </li>
+                  <ul className="space-y-1.5 pt-1 text-xs text-[var(--text-1)]">
+                    {card.bullets.map((bullet, bIdx) => (
+                      <motion.li
+                        key={bullet}
+                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: -6 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{
+                          duration: reducedMotion ? 0 : 0.3,
+                          delay: reducedMotion ? 0 : bIdx * 0.06,
+                        }}
+                        className="flex items-start gap-2"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)] mt-1.5 shrink-0" />
+                        <span>{bullet}</span>
+                      </motion.li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Cross-linked Interactive Tool Chips */}
-                <div className="pt-2.5 border-t border-[var(--border-subtle)] flex flex-wrap gap-1.5">
-                  {mod.techPills.map((tool) => (
-                    <Chip
-                      key={tool}
-                      tone={mod.tone}
-                      onClick={() => onSelectToolFilter(tool)}
-                      title={`Filter projects using ${tool}`}
-                      className="text-[10px] px-2 py-0.5"
+                <div className="pt-3 border-t border-[var(--border)] flex flex-wrap gap-1.5">
+                  {card.pills.map((pill) => (
+                    <button
+                      key={pill.name}
+                      type="button"
+                      onClick={() => onSelectToolFilter(pill.name)}
+                      className="text-left"
+                      title={`Filter projects using ${pill.name}`}
                     >
-                      <span>{tool}</span>
-                      <ArrowUpRight size={10} className="opacity-70" />
-                    </Chip>
+                      <Badge category={pill.cat}>{pill.name}</Badge>
+                    </button>
                   ))}
                 </div>
-              </Panel>
-            </motion.div>
-          );
-        })}
+              </div>
+            </GlowCard>
+          </motion.div>
+        ))}
       </div>
     </section>
   );

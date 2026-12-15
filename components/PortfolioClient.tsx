@@ -7,8 +7,9 @@ import certificatesData, { CertificateData } from "@/data/certificates";
 import { WorkstationBackground } from "@/components/layout/WorkstationBackground";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { BootScreen } from "@/components/layout/BootScreen";
-import { Cursor } from "@/components/layout/Cursor";
+import { BootIntro } from "@/components/layout/BootIntro";
+import { Minimap } from "@/components/layout/Minimap";
+import { DataCursor } from "@/components/cursor/DataCursor";
 import { Hero } from "@/components/sections/Hero";
 import { Competencies } from "@/components/sections/Competencies";
 import { Projects } from "@/components/sections/Projects";
@@ -156,9 +157,16 @@ export default function PortfolioClient() {
 
   return (
     <div className="relative min-h-screen flex flex-col justify-between">
-      <BootScreen />
-      <Cursor />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[9999] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[var(--bg-0)] focus:text-[var(--green)] focus:border focus:border-[var(--green)] font-mono text-xs font-semibold"
+      >
+        Skip to main content
+      </a>
+      <BootIntro />
+      <DataCursor />
       <WorkstationBackground />
+      <Minimap />
 
       <Navbar
         onOpenResume={handleOpenResume}

@@ -12,6 +12,7 @@ interface ToastItem {
   id: number;
   message: string;
   tone: ToastTone;
+  timestamp: string;
 }
 
 interface ToastContextValue {
@@ -32,7 +33,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const pushToast = useCallback((message: string, tone: ToastTone = "success") => {
     const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
+    const now = new Date();
+    const timestamp = `${String(now.getHours()).padStart(2, "0")}:${String(
+      now.getMinutes()
+    ).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+
+    setToasts((prev) => [...prev.slice(-3), { id, message, tone, timestamp }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
     }, 3200);
@@ -49,32 +55,35 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className="fixed bottom-12 right-4 sm:right-6 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"
+        className="fixed bottom-10 right-4 sm:right-6 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"
       >
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
               animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.18 }}
               className={cn(
-                "pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border bg-[var(--bg-surface)]/95 backdrop-blur-xl shadow-2xl font-mono text-xs",
-                toast.tone === "success" && "border-[#34D399]/50 text-[#34D399]",
-                toast.tone === "info" && "border-[#22D3EE]/50 text-[#22D3EE]",
-                toast.tone === "warning" && "border-[#FBBF24]/50 text-[#FBBF24]"
+                "pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-xl border bg-[var(--bg-1)]/95 backdrop-blur-xl shadow-2xl font-mono text-xs",
+                toast.tone === "success" && "border-[var(--green)]/45 text-[var(--green)]",
+                toast.tone === "info" && "border-[var(--blue)]/45 text-[var(--cyan)]",
+                toast.tone === "warning" && "border-[var(--warn)]/45 text-[var(--warn)]"
               )}
             >
-              {toast.tone === "success" && <Check size={14} className="shrink-0" />}
-              {toast.tone === "info" && <Info size={14} className="shrink-0" />}
-              {toast.tone === "warning" && <AlertTriangle size={14} className="shrink-0" />}
-              <span className="text-[var(--text-primary)] flex-1">{toast.message}</span>
+              <span className="text-[10px] text-[var(--text-2)] tabular-nums shrink-0">
+                [{toast.timestamp}]
+              </span>
+              {toast.tone === "success" && <Check size={13} className="shrink-0" />}
+              {toast.tone === "info" && <Info size={13} className="shrink-0" />}
+              {toast.tone === "warning" && <AlertTriangle size={13} className="shrink-0" />}
+              <span className="text-[var(--text-0)] flex-1">{toast.message}</span>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-0.5 rounded"
+                className="text-[var(--text-2)] hover:text-[var(--text-0)] p-0.5 rounded"
               >
                 <X size={12} />
               </button>

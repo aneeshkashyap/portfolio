@@ -1,16 +1,18 @@
 import type { BarDatum } from "@/components/charts/Bar";
 import type { LineDatum } from "@/components/charts/Line";
 import type { ScatterDatum } from "@/components/charts/Scatter";
-import type { HeatmapMatrix } from "@/components/charts/Heatmap";
 import type { RadarDatum } from "@/components/charts/Radar";
 
 export type DatasetKey = "ola-uber" | "delhi-aqi" | "footwear-sales" | "t20-cricket";
 
 export interface DataLabTableRow {
+  index: number;
   segment: string;
-  metricA: string;
-  metricB: number;
-  metricC: number;
+  cohort: string;
+  primaryValue: number;
+  primaryUnit: string;
+  secondaryValue: number;
+  secondaryUnit: string;
   status: string;
 }
 
@@ -29,21 +31,10 @@ export const DELHI_MONTHS = [
   { name: "Dec", temp: 14, baseAqi: 420, pm25: 310, pm10: 460 },
 ];
 
-export const DELHI_CORR_MATRIX: HeatmapMatrix = {
-  labels: ["Temp °C", "Wind km/h", "PM2.5", "AQI"],
-  values: [
-    [1.0, 0.42, -0.78, -0.74],
-    [0.42, 1.0, -0.68, -0.71],
-    [-0.78, -0.68, 1.0, 0.96],
-    [-0.74, -0.71, 0.96, 1.0],
-  ],
-};
-
 export function computeOlaUberModel(
   vehicleFilter: string,
   timeWindow: "morning" | "afternoon" | "evening" | "night",
-  surgeActive: boolean,
-  activeReasons: string[]
+  surgeMultiplier: number
 ) {
   const baseRates: Record<string, number> = {
     all: 28.4,
@@ -60,77 +51,79 @@ export function computeOlaUberModel(
     night: 0.9,
   };
 
-  let rate = (baseRates[vehicleFilter] ?? 28.4) * timeMultipliers[timeWindow];
-  if (surgeActive) rate *= 1.12;
+  const baselineRate = 28.4 * 1.45 * 1.12;
+  const surgeFactor = surgeMultiplier > 1 ? 1 + (surgeMultiplier - 1) * 0.24 : 1;
+  const rate = (baseRates[vehicleFilter] ?? 28.4) * timeMultipliers[timeWindow] * surgeFactor;
 
   const finalRate = Math.min(Math.round(rate * 10) / 10, 68.5);
+  const deltaRate = Math.round((finalRate - Math.min(Math.round(baselineRate * 10) / 10, 68.5)) * 10) / 10;
   const etaSensitivity = timeWindow === "evening" ? "High (7.2 min threshold)" : "Moderate (9.5 min)";
   const driverRejection = Math.round(finalRate * 0.62 * 10) / 10;
   const customerCancel = Math.round((finalRate - driverRejection) * 10) / 10;
+  const gridlockReject = Math.round(finalRate * 0.45 * 10) / 10;
+  const appGlitch = 3.2;
 
-  const allBars: BarDatum[] = [
-    { label: "Driver Abort", value: driverRejection, color: "#FB7185" },
-    { label: "Customer Wait", value: customerCancel, color: "#FBBF24" },
-    { label: "Gridlock Reject", value: Math.round(finalRate * 0.45 * 10) / 10, color: "#A78BFA" },
-    { label: "Payment Glitch", value: 3.2, color: "#22D3EE" },
+  const bars: BarDatum[] = [
+    { label: "Driver Abort (Unprofitable Route)", value: driverRejection, color: "#10F5A0" },
+    { label: "Customer (High Wait Time)", value: customerCancel, color: "#22D3EE" },
+    { label: "Traffic Gridlock Rejection", value: gridlockReject, color: "#3B82F6" },
+    { label: "Payment / App Glitch", value: appGlitch, color: "#F5B83D" },
   ];
 
-  const bars = activeReasons.length > 0
-    ? allBars.filter((b) => activeReasons.includes(b.label))
-    : allBars;
-
-  const hourlyTrend: LineDatum[] = [
-    { label: "06h", value: Math.round(finalRate * 0.55 * 10) / 10, secondary: 4.5 },
-    { label: "09h", value: Math.round(finalRate * 0.92 * 10) / 10, secondary: 6.8 },
-    { label: "13h", value: Math.round(finalRate * 0.64 * 10) / 10, secondary: 5.1 },
-    { label: "17h", value: Math.round(finalRate * 0.98 * 10) / 10, secondary: 7.4 },
-    { label: "20h", value: Math.round(finalRate * 1.05 * 10) / 10, secondary: 8.1 },
-    { label: "23h", value: Math.round(finalRate * 0.72 * 10) / 10, secondary: 5.9 },
-  ];
-
-  const tableRows: DataLabTableRow[] = bars.map((b) => ({
+  const tableRows: DataLabTableRow[] = bars.map((b, index) => ({
+    index,
     segment: b.label,
-    metricA: vehicleFilter.toUpperCase(),
-    metricB: b.value,
-    metricC: Math.round(b.value * 1200),
-    status: b.value > 20 ? "Critical" : b.value > 10 ? "Elevated" : "Baseline",
+    cohort: `${vehicleFilter.toUpperCase()} / ${timeWindow}`,
+    primaryValue: b.value,
+    primaryUnit: "%",
+    secondaryValue: Math.round((b.value / 100) * 103024),
+    secondaryUnit: "est. rows",
+    status: b.value >= 20 ? "Elevated" : b.value >= 10 ? "Moderate" : "Baseline",
   }));
 
-  const windowCode =
-    timeWindow === "morning"
-      ? "8-11a"
-      : timeWindow === "afternoon"
-      ? "12-4p"
-      : timeWindow === "evening"
-      ? "5-9p"
-      : "Night";
+  const windowMap = {
+    morning: "08:00-11:00",
+    afternoon: "12:00-16:00",
+    evening: "17:00-21:00",
+    night: "22:00-05:00",
+  };
 
-  const query = `df[(df['vehicle']=='${vehicleFilter}') & (df['window']=='${windowCode}') & (df['surge']==${surgeActive ? "True" : "False"})].groupby('reason')['cancel_pct'].mean()`;
+  const sql = `SELECT
+  cancellation_reason,
+  ROUND(AVG(rate_pct), 1) AS contribution_pct,
+  COUNT(*) AS simulated_trips
+FROM bookings_illustrative
+WHERE vehicle_type = '${vehicleFilter}'
+  AND rush_window = '${windowMap[timeWindow]}'
+  AND surge_multiplier >= ${surgeMultiplier.toFixed(1)}
+GROUP BY cancellation_reason
+ORDER BY contribution_pct DESC;`;
 
-  return { finalRate, etaSensitivity, driverRejection, customerCancel, bars, hourlyTrend, tableRows, query };
+  return {
+    finalRate,
+    deltaRate,
+    etaSensitivity,
+    driverRejection,
+    customerCancel,
+    bars,
+    tableRows,
+    sql,
+  };
 }
 
 export function computeDelhiAqiModel(selectedMonth: number, humidityLevel: number) {
   const currentMonth = DELHI_MONTHS[selectedMonth] ?? DELHI_MONTHS[10];
   const humidityDelta = (humidityLevel - 50) * 0.6;
   const finalAqi = Math.round(Math.min(500, Math.max(50, currentMonth.baseAqi + humidityDelta)));
+  const baselineAqi = Math.round(Math.min(500, Math.max(50, 445 + (75 - 50) * 0.6)));
+  const deltaAqi = finalAqi - baselineAqi;
   const finalPm25 = Math.round(currentMonth.pm25 + humidityDelta * 0.7);
 
   let status = "Moderate";
-  let tone: "emerald" | "amber" | "rose" | "violet" = "amber";
-  if (finalAqi <= 100) {
-    status = "Satisfactory";
-    tone = "emerald";
-  } else if (finalAqi <= 250) {
-    status = "Poor / Unhealthy";
-    tone = "amber";
-  } else if (finalAqi <= 380) {
-    status = "Severe";
-    tone = "rose";
-  } else {
-    status = "Hazardous Emergency";
-    tone = "violet";
-  }
+  if (finalAqi <= 100) status = "Satisfactory";
+  else if (finalAqi <= 250) status = "Poor / Unhealthy";
+  else if (finalAqi <= 380) status = "Severe";
+  else status = "Hazardous Emergency";
 
   const monthlySeries: LineDatum[] = DELHI_MONTHS.map((m) => ({
     label: m.name,
@@ -138,32 +131,48 @@ export function computeDelhiAqiModel(selectedMonth: number, humidityLevel: numbe
     secondary: Math.round(m.pm25 + humidityDelta * 0.7),
   }));
 
-  const scatterSeries: ScatterDatum[] = DELHI_MONTHS.map((m) => {
-    const adjustedAqi = Math.round(Math.min(500, Math.max(50, m.baseAqi + humidityDelta)));
-    // Linear fit line approximation for visual slope (r = -0.78)
-    const trendY = Math.round(540 - m.temp * 11.5);
-    return {
-      label: m.name,
-      x: m.temp,
-      y: adjustedAqi,
-      trendY,
-    };
-  });
+  const scatterSeries: ScatterDatum[] = DELHI_MONTHS.map((m) => ({
+    label: m.name,
+    x: m.temp,
+    y: Math.round(Math.min(500, Math.max(50, m.baseAqi + humidityDelta))),
+    trendY: Math.round(540 - m.temp * 11.5),
+  }));
 
-  const tableRows: DataLabTableRow[] = DELHI_MONTHS.map((m) => {
-    const adj = Math.round(Math.min(500, Math.max(50, m.baseAqi + humidityDelta)));
+  const tableRows: DataLabTableRow[] = DELHI_MONTHS.map((m, index) => {
+    const aqi = Math.round(Math.min(500, Math.max(50, m.baseAqi + humidityDelta)));
     return {
+      index,
       segment: m.name,
-      metricA: `${m.temp}°C`,
-      metricB: adj,
-      metricC: Math.round(m.pm25 + humidityDelta * 0.7),
-      status: adj > 380 ? "Hazardous" : adj > 250 ? "Severe" : adj > 100 ? "Poor" : "Satisfactory",
+      cohort: `${m.temp}°C`,
+      primaryValue: aqi,
+      primaryUnit: "AQI",
+      secondaryValue: Math.round(m.pm25 + humidityDelta * 0.7),
+      secondaryUnit: "μg/m³ PM2.5",
+      status: aqi > 380 ? "Hazardous" : aqi > 250 ? "Severe" : aqi > 100 ? "Poor" : "Satisfactory",
     };
   });
 
-  const query = `aqi_df[(aqi_df['month']=='${currentMonth.name}') & (aqi_df['rh_pct']>=${humidityLevel})][['aqi','pm2_5','temp_c']].agg('mean')`;
+  const sql = `SELECT
+  month_name,
+  ROUND(AVG(aqi_index), 0) AS simulated_aqi,
+  ROUND(AVG(pm2_5), 0) AS pm25_ugm3,
+  ROUND(CORR(temp_c, pm2_5), 2) AS inversion_r
+FROM delhi_weather_aqi_illustrative
+WHERE month_name = '${currentMonth.name}'
+  AND relative_humidity >= ${humidityLevel}
+GROUP BY month_name;`;
 
-  return { currentMonth, finalAqi, finalPm25, status, tone, monthlySeries, scatterSeries, tableRows, query };
+  return {
+    currentMonth,
+    finalAqi,
+    deltaAqi,
+    finalPm25,
+    status,
+    monthlySeries,
+    scatterSeries,
+    tableRows,
+    sql,
+  };
 }
 
 export function computeFootwearModel(selectedCategory: string, discountPercent: number) {
@@ -182,6 +191,9 @@ export function computeFootwearModel(selectedCategory: string, discountPercent: 
   const effectiveMargin = Math.max(12, Math.round(current.baseMargin - discountPercent * 0.95));
   const grossProfitLakhs = Math.round(grossRevenue * (effectiveMargin / 100) * 10) / 10;
 
+  const baselineMargin = Math.max(12, Math.round(48 - 15 * 0.95));
+  const deltaMargin = effectiveMargin - baselineMargin;
+
   const elasticityCurve: LineDatum[] = [0, 5, 10, 15, 20, 25, 30, 35, 40].map((d) => {
     const units = Math.round(current.baseVolume * (1 + (d / 100) * 1.8));
     const gmv = Math.round((units * current.aov * (1 - d / 100)) / 100000);
@@ -193,37 +205,40 @@ export function computeFootwearModel(selectedCategory: string, discountPercent: 
     };
   });
 
-  const categoryComparison: BarDatum[] = Object.entries(categoryDefaults).map(([cat, cfg]) => ({
-    label: cat.charAt(0).toUpperCase() + cat.slice(1),
-    value: Math.round(cfg.baseVolume * volumeMultiplier),
-    color: cat === selectedCategory ? "#A78BFA" : "#1C2433",
-  }));
-
-  const tableRows: DataLabTableRow[] = [0, 10, 15, 25, 35].map((d) => {
+  const tableRows: DataLabTableRow[] = [0, 10, 15, 25, 35].map((d, index) => {
     const units = Math.round(current.baseVolume * (1 + (d / 100) * 1.8));
     const margin = Math.max(12, Math.round(current.baseMargin - d * 0.95));
     return {
-      segment: `${selectedCategory.toUpperCase()} @ ${d}% OFF`,
-      metricA: `${margin}% margin`,
-      metricB: units,
-      metricC: Math.round((units * current.aov * (1 - d / 100)) / 100000),
+      index,
+      segment: `${selectedCategory.toUpperCase()} (${d}% OFF)`,
+      cohort: `${margin}% margin`,
+      primaryValue: units,
+      primaryUnit: "units",
+      secondaryValue: Math.round((units * current.aov * (1 - d / 100)) / 100000),
+      secondaryUnit: "₹L GMV",
       status: d === 15 ? "Optimal Band" : d >= 25 ? "Margin Erosion" : "Standard",
     };
   });
 
-  const query = `orders_df[orders_df['category']=='${selectedCategory}'].assign(disc=${discountPercent}).agg({'units':'sum','margin_pct':'mean'})`;
+  const sql = `SELECT
+  category,
+  SUM(projected_units) AS monthly_units,
+  ROUND(AVG(effective_margin_pct), 1) AS gross_margin_pct
+FROM footwear_orders_illustrative
+WHERE category = '${selectedCategory}'
+  AND discount_pct = ${discountPercent}
+GROUP BY category;`;
 
   return {
-    current,
     projectedUnits,
     netDiscountedPrice,
     grossRevenue,
     effectiveMargin,
+    deltaMargin,
     grossProfitLakhs,
     elasticityCurve,
-    categoryComparison,
     tableRows,
-    query,
+    sql,
   };
 }
 
@@ -256,30 +271,41 @@ export function computeCricketModel(
   };
 
   const active = phaseStats[cricketPhase];
-
-  const radarData: RadarDatum[] = [
-    { metric: "Run Rate x8", primary: Math.round(active.runRate * 8), secondary: 68 },
-    { metric: "Boundary %", primary: Math.round(active.boundaryPct * 2.5), secondary: 52 },
-    { metric: "Dot Pressure %", primary: Math.round(active.dotBallPct), secondary: 40 },
-    { metric: "Control Index", primary: pitchCondition === "slow-turn" ? 82 : 64, secondary: 72 },
-    { metric: "Acceleration", primary: cricketPhase === "death" ? 94 : 62, secondary: 70 },
-  ];
+  const deltaRpo = Math.round((active.runRate - 8.9) * 10) / 10;
 
   const phaseBars: BarDatum[] = [
-    { label: "Powerplay (1-6)", value: phaseStats.powerplay.runRate, color: cricketPhase === "powerplay" ? "#FBBF24" : "#22D3EE" },
-    { label: "Middle (7-15)", value: phaseStats.middle.runRate, color: cricketPhase === "middle" ? "#FBBF24" : "#34D399" },
-    { label: "Death (16-20)", value: phaseStats.death.runRate, color: cricketPhase === "death" ? "#FBBF24" : "#A78BFA" },
+    { label: "Powerplay (1-6)", value: phaseStats.powerplay.runRate, color: cricketPhase === "powerplay" ? "#10F5A0" : "#3B82F6" },
+    { label: "Middle (7-15)", value: phaseStats.middle.runRate, color: cricketPhase === "middle" ? "#10F5A0" : "#22D3EE" },
+    { label: "Death (16-20)", value: phaseStats.death.runRate, color: cricketPhase === "death" ? "#10F5A0" : "#3B82F6" },
   ];
 
-  const tableRows: DataLabTableRow[] = (["powerplay", "middle", "death"] as const).map((phase) => ({
+  const radarData: RadarDatum[] = [
+    { metric: "Run Rate", primary: Math.round(active.runRate * 8), secondary: 70 },
+    { metric: "Boundary %", primary: Math.round(active.boundaryPct * 2.5), secondary: 52 },
+    { metric: "Dot %", primary: Math.round(active.dotBallPct), secondary: 40 },
+    { metric: "Spin Ctrl", primary: pitchCondition === "slow-turn" ? 84 : 62, secondary: 70 },
+    { metric: "Death Surge", primary: cricketPhase === "death" ? 94 : 60, secondary: 68 },
+  ];
+
+  const tableRows: DataLabTableRow[] = (["powerplay", "middle", "death"] as const).map((phase, index) => ({
+    index,
     segment: `${phase.toUpperCase()} (${pitchCondition})`,
-    metricA: phaseStats[phase].wicketRisk,
-    metricB: phaseStats[phase].runRate,
-    metricC: phaseStats[phase].dotBallPct,
+    cohort: phaseStats[phase].wicketRisk,
+    primaryValue: phaseStats[phase].runRate,
+    primaryUnit: "RPO",
+    secondaryValue: phaseStats[phase].dotBallPct,
+    secondaryUnit: "% dots",
     status: phase === cricketPhase ? "Active Phase" : "Reference",
   }));
 
-  const query = `deliveries[(deliveries['phase']=='${cricketPhase}') & (deliveries['pitch']=='${pitchCondition}')].agg({'rpo':'mean','dot_pct':'mean'})`;
+  const sql = `SELECT
+  match_phase,
+  ROUND(AVG(runs_per_over), 1) AS avg_rpo,
+  ROUND(AVG(dot_ball_pct), 1) AS dot_pct
+FROM t20_deliveries_illustrative
+WHERE match_phase = '${cricketPhase}'
+  AND pitch_archetype = '${pitchCondition}'
+GROUP BY match_phase;`;
 
-  return { ...active, radarData, phaseBars, tableRows, query };
+  return { ...active, deltaRpo, phaseBars, radarData, tableRows, sql };
 }

@@ -1,87 +1,112 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowUp, GitBranch, MapPin, Clock } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/Icons";
 import { personalInfo } from "@/data/resumeData";
-import { useMounted } from "@/lib/hooks";
 
 export function Footer() {
-  const mounted = useMounted();
-  const [istTime, setIstTime] = useState<string>("");
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    const updateClock = () => {
-      const formatted = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).format(new Date());
-      setIstTime(`${formatted} IST`);
+    const updateProgress = () => {
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll <= 0) {
+        setScrollProgress(0);
+        return;
+      }
+      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / maxScroll)));
     };
-    updateClock();
-    const timer = window.setInterval(updateClock, 30000);
-    return () => window.clearInterval(timer);
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    return () => window.removeEventListener("scroll", updateProgress);
   }, []);
 
+  const radius = 14;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - scrollProgress);
+
   return (
-    <footer className="relative z-10 w-full border-t border-[var(--border-subtle)] bg-[var(--bg-inset)]/95 backdrop-blur-md font-mono text-[11px] text-[var(--text-muted)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Left VS Code Status-Bar Items */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#22D3EE]/15 text-[#22D3EE] border border-[#22D3EE]/30 font-semibold">
-            <GitBranch size={11} />
-            main
-          </span>
-          <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
-            <MapPin size={11} className="text-[#34D399]" />
-            {personalInfo.location}
-          </span>
-          <span className="text-[var(--border-strong)]">|</span>
-          <span>UTF-8</span>
-          <span className="text-[var(--border-strong)]">|</span>
-          <span className="inline-flex items-center gap-1.5 text-[#34D399]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
-            deployed on Vercel
-          </span>
+    <footer className="relative z-10 w-full border-t border-[var(--border)] bg-[var(--bg-0)]/90 backdrop-blur-md font-mono text-xs text-[var(--text-2)] pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Identity: Name, Role, College */}
+        <div className="text-center sm:text-left space-y-1">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span className="font-bold text-[var(--text-0)]">
+              {personalInfo.name}
+            </span>
+            <span className="text-[var(--green)]">·</span>
+            <span className="text-[var(--cyan)]">
+              Software Engineering Candidate &amp; Data Analyst
+            </span>
+          </div>
+          <p className="text-[11px] text-[var(--text-2)]">
+            SVCE Chennai · B.E. CSE (2024–2028) · {personalInfo.location}
+          </p>
         </div>
 
-        {/* Right Identity, Live Clock & Quick Links */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          {mounted && istTime && (
-            <span className="inline-flex items-center gap-1 tabular-nums text-[var(--text-secondary)]">
-              <Clock size={11} className="text-[#22D3EE]" />
-              {istTime}
-            </span>
-          )}
-          <span className="hidden sm:inline text-[var(--border-strong)]">|</span>
-          <span className="font-semibold text-[var(--text-primary)]">ANEESH KASHYAP K S</span>
+        {/* Social Links + Progress-Ring Back to Top */}
+        <div className="flex items-center gap-3">
           <a
             href={personalInfo.github}
             target="_blank"
             rel="noreferrer"
-            aria-label="GitHub"
-            className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[#22D3EE] hover:border-[#22D3EE]/40 transition-colors"
+            aria-label="GitHub profile"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--green)] hover:border-[var(--green)]/40 transition-colors"
           >
-            <GithubIcon size={13} />
+            <GithubIcon size={14} />
           </a>
           <a
             href={personalInfo.linkedin}
             target="_blank"
             rel="noreferrer"
-            aria-label="LinkedIn"
-            className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[#22D3EE] hover:border-[#22D3EE]/40 transition-colors"
+            aria-label="LinkedIn profile"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors"
           >
-            <LinkedinIcon size={13} />
+            <LinkedinIcon size={14} />
           </a>
+
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            aria-label="Scroll to top"
-            className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[#22D3EE] hover:border-[#22D3EE]/40 transition-colors"
+            aria-label="Back to top"
+            className="group inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--green)]/50 text-[var(--text-1)] hover:text-[var(--green)] transition-colors"
           >
-            <ArrowUp size={13} />
+            <span className="relative w-8 h-8 flex items-center justify-center">
+              <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                <circle
+                  cx="18"
+                  cy="18"
+                  r={radius}
+                  fill="none"
+                  stroke="var(--bg-2)"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r={radius}
+                  fill="none"
+                  stroke="url(#footerTopGrad)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={dashOffset}
+                />
+                <defs>
+                  <linearGradient id="footerTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#10F5A0" />
+                    <stop offset="100%" stopColor="#3B82F6" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <ArrowUp
+                size={13}
+                className="absolute transition-transform group-hover:-translate-y-0.5"
+              />
+            </span>
+            <span className="text-[11px] font-semibold">Back to top</span>
           </button>
         </div>
       </div>

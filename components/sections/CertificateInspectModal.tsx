@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { CertificateData } from "@/data/certificates";
 import { Modal } from "@/components/ui/Modal";
-import { Chip } from "@/components/ui/Chip";
+import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
 
 interface CertificateInspectModalProps {
@@ -92,47 +92,47 @@ export function CertificateInspectModal({
       isOpen={isOpen}
       onClose={onClose}
       labelledBy="cert-modal-title"
-      maxWidthClass="max-w-5xl"
+      maxWidthClass="max-w-6xl"
     >
       {/* Top Bar */}
-      <div className="p-4 border-b border-[var(--border-subtle)] bg-[var(--bg-inset)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="p-4 border-b border-[var(--border)] bg-[var(--bg-0)] flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 rounded-xl border border-[#34D399]/30 bg-[#34D399]/10 text-[#34D399]">
+          <div className="p-2 rounded-xl border border-[var(--green)]/30 bg-[var(--green)]/10 text-[var(--green)]">
             <Award size={18} />
           </div>
           <div className="min-w-0">
             <h3
               id="cert-modal-title"
-              className="font-mono text-sm sm:text-base font-bold text-[var(--text-primary)] truncate"
+              className="font-mono text-sm sm:text-base font-bold text-[var(--text-0)] truncate"
             >
               {cert.title}
             </h3>
-            <p className="font-mono text-[11px] text-[var(--text-muted)] truncate">
+            <p className="font-mono text-[11px] text-[var(--text-2)] truncate">
               {cert.formattedDate} · {cert.shortOrg}
             </p>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
           <button
             type="button"
             onClick={() => setActiveTab("certificate")}
             className={`px-2.5 py-1 rounded-lg font-mono text-xs transition-colors ${
               activeTab === "certificate"
-                ? "bg-[#34D399]/20 text-[#34D399] font-semibold"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                ? "bg-[var(--green)]/15 text-[var(--green)] font-semibold"
+                : "text-[var(--text-2)] hover:text-[var(--text-0)]"
             }`}
           >
-            Certificate
+            Inspect &amp; Story
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("story")}
             className={`px-2.5 py-1 rounded-lg font-mono text-xs transition-colors ${
               activeTab === "story"
-                ? "bg-[#22D3EE]/20 text-[#22D3EE] font-semibold"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                ? "bg-[var(--cyan)]/15 text-[var(--cyan)] font-semibold"
+                : "text-[var(--text-2)] hover:text-[var(--text-0)]"
             }`}
           >
             {cert.caseStudyTabLabel}
@@ -143,8 +143,8 @@ export function CertificateInspectModal({
               onClick={() => setActiveTab("presentation")}
               className={`px-2.5 py-1 rounded-lg font-mono text-xs transition-colors ${
                 activeTab === "presentation"
-                  ? "bg-[#A78BFA]/20 text-[#A78BFA] font-semibold"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  ? "bg-[var(--blue)]/15 text-[var(--blue)] font-semibold"
+                  : "text-[var(--text-2)] hover:text-[var(--text-0)]"
               }`}
             >
               {cert.presentationPdf.label}
@@ -155,8 +155,8 @@ export function CertificateInspectModal({
             onClick={() => setActiveTab("verification")}
             className={`px-2.5 py-1 rounded-lg font-mono text-xs transition-colors ${
               activeTab === "verification"
-                ? "bg-[#34D399]/20 text-[#34D399] font-semibold"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                ? "bg-[var(--green)]/15 text-[var(--green)] font-semibold"
+                : "text-[var(--text-2)] hover:text-[var(--text-0)]"
             }`}
           >
             Verification
@@ -170,7 +170,7 @@ export function CertificateInspectModal({
             onClick={() => switchIndex((selectedIndex - 1 + certificates.length) % certificates.length)}
             aria-label="Previous certificate"
             title="Previous certificate (Left arrow)"
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-2)] hover:text-[var(--text-0)]"
           >
             <ChevronLeft size={15} />
           </button>
@@ -179,14 +179,14 @@ export function CertificateInspectModal({
             onClick={() => switchIndex((selectedIndex + 1) % certificates.length)}
             aria-label="Next certificate"
             title="Next certificate (Right arrow)"
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-2)] hover:text-[var(--text-0)]"
           >
             <ChevronRight size={15} />
           </button>
           <a
             href={cert.imageAsset}
             download={cert.downloadFilename}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#34D399]/40 bg-[#34D399]/15 text-[#34D399] font-mono text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--green)]/40 bg-[var(--green)]/15 text-[var(--green)] font-mono text-xs font-semibold"
           >
             <Download size={13} />
             <span className="hidden sm:inline">Download</span>
@@ -195,7 +195,7 @@ export function CertificateInspectModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-2)] hover:text-[var(--text-0)]"
           >
             <X size={16} />
           </button>
@@ -203,113 +203,176 @@ export function CertificateInspectModal({
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-[var(--bg-1)]">
         {activeTab === "certificate" && (
-          <div className="space-y-4">
-            {/* Zoom & Pan Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] font-mono text-xs">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
-                  aria-label="Zoom out"
-                  className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[#22D3EE]"
-                >
-                  <ZoomOut size={14} />
-                </button>
-                <span className="tabular-nums text-[var(--text-secondary)]">
-                  {Math.round(zoom * 100)}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.25).toFixed(2))))}
-                  aria-label="Zoom in"
-                  className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[#22D3EE]"
-                >
-                  <ZoomIn size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setZoom(1);
-                    setPan({ x: 0, y: 0 });
-                  }}
-                  aria-label="Reset zoom"
-                  className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[#34D399]"
-                >
-                  <RotateCcw size={14} />
-                </button>
-              </div>
-              <span className="text-[11px] text-[var(--text-muted)]">
-                {zoom > 1 ? "Drag image to pan · ←/→ switch certificates" : "Zoom to pan · ←/→ switch certificates"}
-              </span>
-            </div>
-
-            {/* Pan/Zoom Viewport */}
-            <div
-              data-cursor={zoom > 1 ? "drag" : "inspect"}
-              onMouseDown={(e) => {
-                if (zoom <= 1) return;
-                setDragging(true);
-                setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
-              }}
-              onMouseMove={(e) => {
-                if (!dragging || zoom <= 1) return;
-                setPan({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
-              }}
-              onMouseUp={() => setDragging(false)}
-              onMouseLeave={() => setDragging(false)}
-              className="w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black/40 flex items-center justify-center p-2 select-none"
-            >
-              <Image
-                src={cert.imageAsset}
-                alt={`${cert.title} Official Certificate`}
-                width={1200}
-                height={850}
-                draggable={false}
-                style={{
-                  transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-                  transition: dragging ? "none" : "transform 150ms ease-out",
-                }}
-                className="max-h-[60vh] w-auto object-contain rounded-lg"
-              />
-            </div>
-
-            {/* Credential Sub-bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] font-mono text-xs">
-              <div className="flex items-center gap-2 text-[#34D399]">
-                <ShieldCheck size={16} />
-                <span>Verified Official Credential</span>
-                {cert.credentialId && (
-                  <span className="text-[var(--text-secondary)] ml-2 select-all">
-                    ID: {cert.credentialId}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                {cert.credentialId && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Left Lightbox Zoom/Pan Viewport */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono text-xs">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={handleCopyId}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs"
+                    onClick={() => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
+                    aria-label="Zoom out"
+                    className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:text-[var(--cyan)]"
                   >
-                    {copiedId ? <Check size={12} className="text-[#34D399]" /> : <Copy size={12} />}
-                    {copiedId ? "Copied" : "Copy ID"}
+                    <ZoomOut size={14} />
                   </button>
-                )}
-                {cert.externalLinks?.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#22D3EE]/40 bg-[#22D3EE]/15 text-[#22D3EE] text-xs font-semibold"
+                  <span className="tabular-nums text-[var(--text-1)]">
+                    {Math.round(zoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.25).toFixed(2))))}
+                    aria-label="Zoom in"
+                    className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:text-[var(--cyan)]"
                   >
-                    <ExternalLink size={12} />
-                    {link.label}
-                  </a>
+                    <ZoomIn size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setZoom(1);
+                      setPan({ x: 0, y: 0 });
+                    }}
+                    aria-label="Reset zoom"
+                    className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:text-[var(--green)]"
+                  >
+                    <RotateCcw size={14} />
+                  </button>
+                </div>
+                <span className="text-[11px] text-[var(--text-2)]">
+                  {zoom > 1 ? "Drag to pan · Esc closes" : "Zoom to pan · ←/→ switch"}
+                </span>
+              </div>
+
+              <div
+                data-cursor={zoom > 1 ? "drag" : "inspect"}
+                onMouseDown={(e) => {
+                  if (zoom <= 1) return;
+                  setDragging(true);
+                  setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+                }}
+                onMouseMove={(e) => {
+                  if (!dragging || zoom <= 1) return;
+                  setPan({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
+                }}
+                onMouseUp={() => setDragging(false)}
+                onMouseLeave={() => setDragging(false)}
+                className="w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[#050A10] flex items-center justify-center p-2 select-none"
+              >
+                <Image
+                  src={cert.imageAsset}
+                  alt={`${cert.title} Official Certificate`}
+                  width={1200}
+                  height={850}
+                  draggable={false}
+                  style={{
+                    transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                    transition: dragging ? "none" : "transform 150ms ease-out",
+                  }}
+                  className="max-h-[56vh] w-auto object-contain rounded-lg"
+                />
+              </div>
+
+              {/* Credential Sub-bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono text-xs">
+                <div className="flex items-center gap-2 text-[var(--green)]">
+                  <ShieldCheck size={16} />
+                  <span>Verified Official Credential</span>
+                  {cert.credentialId && (
+                    <span className="text-[var(--text-1)] ml-1 select-all">
+                      ID: {cert.credentialId}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  {cert.credentialId && (
+                    <button
+                      type="button"
+                      onClick={handleCopyId}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-xs text-[var(--text-1)] hover:text-[var(--green)]"
+                    >
+                      {copiedId ? <Check size={12} className="text-[var(--green)]" /> : <Copy size={12} />}
+                      {copiedId ? "Copied" : "Copy ID"}
+                    </button>
+                  )}
+                  {cert.externalLinks?.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--blue)]/40 bg-[var(--blue)]/15 text-[var(--cyan)] text-xs font-semibold"
+                    >
+                      <ExternalLink size={12} />
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Story Side Panel */}
+            <div className="lg:col-span-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5 font-mono text-xs">
+                <span className="text-[var(--green)] font-bold">
+                  {"// CREDENTIAL_STORY"}
+                </span>
+                <span className="text-[10px] text-[var(--text-2)]">{cert.rankBadge}</span>
+              </div>
+
+              <div className="space-y-2.5 text-xs text-[var(--text-1)] leading-relaxed">
+                <p>{cert.narrativeStory.overview}</p>
+                <p>
+                  <strong className="text-[var(--text-0)]">Challenge:</strong>{" "}
+                  {cert.narrativeStory.theChallenge}
+                </p>
+                <p>
+                  <strong className="text-[var(--text-0)]">Solution:</strong>{" "}
+                  {cert.narrativeStory.theSolution}
+                </p>
+                <p className="text-[var(--green)] font-medium">{cert.narrativeStory.theResult}</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                {cert.snapshotMetrics.map((m) => (
+                  <div
+                    key={m.label}
+                    className="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg-1)]"
+                  >
+                    <span className="text-[10px] text-[var(--text-2)] block">{m.label}</span>
+                    <span className="font-bold text-[var(--text-0)] block mt-0.5 truncate">
+                      {m.value}
+                    </span>
+                  </div>
                 ))}
               </div>
+
+              {cert.teammates.length > 0 && (
+                <div className="pt-2 border-t border-[var(--border)] space-y-2">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--blue)]">
+                    <Users size={13} />
+                    <span>Collaborators</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Badge category="data">{cert.recipientName}</Badge>
+                    {cert.teammates.map((member) => (
+                      <Badge key={member} category="web">
+                        {member}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("story")}
+                className="w-full py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--cyan)]/50 font-mono text-xs text-[var(--cyan)] transition-colors"
+              >
+                Open Full {cert.caseStudyTabLabel} →
+              </button>
             </div>
           </div>
         )}
@@ -320,59 +383,59 @@ export function CertificateInspectModal({
               {cert.snapshotMetrics.map((m) => (
                 <div
                   key={m.label}
-                  className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] font-mono"
+                  className="p-3 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono"
                 >
-                  <span className="text-[10px] text-[var(--text-muted)] block">{m.label}</span>
-                  <span className="text-base font-bold text-[var(--text-primary)] block mt-0.5">
+                  <span className="text-[10px] text-[var(--text-2)] block">{m.label}</span>
+                  <span className="text-base font-bold text-[var(--text-0)] block mt-0.5">
                     {m.value}
                   </span>
-                  <span className="text-[10px] text-[var(--text-muted)]">{m.sublabel}</span>
+                  <span className="text-[10px] text-[var(--text-2)]">{m.sublabel}</span>
                 </div>
               ))}
             </div>
 
-            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-3 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-              <h4 className="font-mono text-xs font-bold uppercase text-[#22D3EE]">
+            <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] space-y-3 text-xs sm:text-sm text-[var(--text-1)] leading-relaxed">
+              <h4 className="font-mono text-xs font-bold uppercase text-[var(--cyan)]">
                 {cert.narrativeTitle ?? "Experience & Execution"}
               </h4>
               <p>{cert.narrativeStory.overview}</p>
               <p>
-                <strong className="text-[var(--text-primary)]">Challenge:</strong>{" "}
+                <strong className="text-[var(--text-0)]">Challenge:</strong>{" "}
                 {cert.narrativeStory.theChallenge}
               </p>
               <p>
-                <strong className="text-[var(--text-primary)]">Process:</strong>{" "}
+                <strong className="text-[var(--text-0)]">Process:</strong>{" "}
                 {cert.narrativeStory.theProcess}
               </p>
               <p>
-                <strong className="text-[var(--text-primary)]">Solution:</strong>{" "}
+                <strong className="text-[var(--text-0)]">Solution:</strong>{" "}
                 {cert.narrativeStory.theSolution}
               </p>
-              <p className="text-[#34D399] font-medium">{cert.narrativeStory.theResult}</p>
+              <p className="text-[var(--green)] font-medium">{cert.narrativeStory.theResult}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2">
-                <h5 className="font-mono text-xs font-bold text-[#22D3EE]">
+              <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] space-y-2">
+                <h5 className="font-mono text-xs font-bold text-[var(--cyan)]">
                   {cert.highlightsSectionTitle}
                 </h5>
-                <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                <ul className="space-y-1.5 text-xs text-[var(--text-1)]">
                   {cert.technicalDetails.featureEngineeringHighlights.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span className="text-[#22D3EE]">•</span>
+                      <span className="text-[var(--cyan)]">•</span>
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2">
-                <h5 className="font-mono text-xs font-bold text-[#34D399]">
+              <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] space-y-2">
+                <h5 className="font-mono text-xs font-bold text-[var(--green)]">
                   {cert.takeawaysSectionTitle}
                 </h5>
-                <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                <ul className="space-y-1.5 text-xs text-[var(--text-1)]">
                   {cert.technicalDetails.keyTakeaways.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span className="text-[#34D399]">•</span>
+                      <span className="text-[var(--green)]">•</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -381,14 +444,14 @@ export function CertificateInspectModal({
             </div>
 
             {cert.teammates.length > 0 && (
-              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] flex flex-wrap items-center gap-2 font-mono text-xs">
-                <Users size={14} className="text-[#A78BFA]" />
-                <span className="text-[var(--text-muted)]">Collaborators:</span>
-                <Chip tone="cyan">{cert.recipientName}</Chip>
+              <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] flex flex-wrap items-center gap-2 font-mono text-xs">
+                <Users size={14} className="text-[var(--blue)]" />
+                <span className="text-[var(--text-2)]">Collaborators:</span>
+                <Badge category="data">{cert.recipientName}</Badge>
                 {cert.teammates.map((member) => (
-                  <Chip key={member} tone="violet">
+                  <Badge key={member} category="web">
                     {member}
-                  </Chip>
+                  </Badge>
                 ))}
               </div>
             )}
@@ -397,12 +460,12 @@ export function CertificateInspectModal({
 
         {activeTab === "presentation" && cert.presentationPdf && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] font-mono text-xs">
-              <div className="flex items-center gap-2 text-[#A78BFA]">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono text-xs">
+              <div className="flex items-center gap-2 text-[var(--blue)]">
                 <FileText size={15} />
                 <span>{cert.presentationPdf.label}</span>
                 {cert.presentationPdf.pages && (
-                  <Chip tone="violet">{cert.presentationPdf.pages} Slides</Chip>
+                  <Badge category="web">{cert.presentationPdf.pages} Slides</Badge>
                 )}
               </div>
               <div className="flex items-center gap-2">
@@ -410,7 +473,7 @@ export function CertificateInspectModal({
                   href={cert.presentationPdf.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-0)]"
                 >
                   <ExternalLink size={12} />
                   Open PDF
@@ -418,7 +481,7 @@ export function CertificateInspectModal({
                 <a
                   href={cert.presentationPdf.url}
                   download={cert.presentationPdf.filename}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#A78BFA]/40 bg-[#A78BFA]/15 text-[#A78BFA] font-semibold"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--blue)]/40 bg-[var(--blue)]/15 text-[var(--cyan)] font-semibold"
                 >
                   <Download size={12} />
                   Download PDF
@@ -428,7 +491,7 @@ export function CertificateInspectModal({
             <iframe
               src={cert.presentationPdf.url}
               title={`${cert.title} Pitch Deck`}
-              className="w-full h-[62vh] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]"
+              className="w-full h-[62vh] rounded-xl border border-[var(--border)] bg-[var(--bg-0)]"
             />
           </div>
         )}
@@ -436,17 +499,17 @@ export function CertificateInspectModal({
         {activeTab === "verification" && (
           <div className="space-y-4 font-mono text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]">
-                <span className="text-[10px] text-[var(--text-muted)] block">Recipient</span>
-                <span className="text-sm font-bold text-[var(--text-primary)]">{cert.recipientName}</span>
-                <span className="text-[11px] text-[var(--text-secondary)] block">
+              <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]">
+                <span className="text-[10px] text-[var(--text-2)] block">Recipient</span>
+                <span className="text-sm font-bold text-[var(--text-0)]">{cert.recipientName}</span>
+                <span className="text-[11px] text-[var(--text-1)] block">
                   {cert.department}, {cert.yearOfStudy}
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)]">
-                <span className="text-[10px] text-[var(--text-muted)] block">Issuing Authority</span>
-                <span className="text-sm font-bold text-[var(--text-primary)]">{cert.issuingAuthority}</span>
-                <span className="text-[11px] text-[var(--text-secondary)] block">
+              <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]">
+                <span className="text-[10px] text-[var(--text-2)] block">Issuing Authority</span>
+                <span className="text-sm font-bold text-[var(--text-0)]">{cert.issuingAuthority}</span>
+                <span className="text-[11px] text-[var(--text-1)] block">
                   {cert.departmentOrganizer}
                 </span>
               </div>
@@ -456,30 +519,30 @@ export function CertificateInspectModal({
               {cert.signatories.map((sig) => (
                 <div
                   key={sig.name}
-                  className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] flex items-center justify-between gap-2"
+                  className="p-3 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] flex items-center justify-between gap-2"
                 >
                   <div>
-                    <span className="font-bold text-[var(--text-primary)] block">{sig.name}</span>
-                    <span className="text-[10px] text-[var(--text-muted)]">
+                    <span className="font-bold text-[var(--text-0)] block">{sig.name}</span>
+                    <span className="text-[10px] text-[var(--text-2)]">
                       {sig.role}, {sig.organization}
                     </span>
                   </div>
-                  <Check size={14} className="text-[#34D399] shrink-0" />
+                  <Check size={14} className="text-[var(--green)] shrink-0" />
                 </div>
               ))}
             </div>
 
-            <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[#34D399] font-semibold">
+            <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[var(--green)] font-semibold">
                 {cert.credentialId ?? cert.verificationNote ?? `${cert.event} · ${cert.formattedDate}`}
               </span>
               {cert.credentialId && (
                 <button
                   type="button"
                   onClick={handleCopyId}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg-1)]"
                 >
-                  {copiedId ? <Check size={12} className="text-[#34D399]" /> : <Copy size={12} />}
+                  {copiedId ? <Check size={12} className="text-[var(--green)]" /> : <Copy size={12} />}
                   {copiedId ? "Copied" : "Copy"}
                 </button>
               )}

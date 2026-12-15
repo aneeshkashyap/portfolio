@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import {
   ShieldCheck,
   Users,
@@ -14,8 +15,8 @@ import {
   GitCommitHorizontal,
 } from "lucide-react";
 import certificatesData, { CertificateData } from "@/data/certificates";
-import { Panel } from "@/components/ui/Panel";
-import { Chip } from "@/components/ui/Chip";
+import { GlowCard } from "@/components/ui/GlowCard";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useReducedMotionSafe } from "@/lib/hooks";
@@ -39,13 +40,6 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
   const { pushToast } = useToast();
   const [activeTab, setActiveTab] = useState<string>("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [tiltState, setTiltState] = useState<{
-    id: string;
-    rx: number;
-    ry: number;
-    gx: number;
-    gy: number;
-  } | null>(null);
 
   const filteredCertificates = certificatesData.filter((cert) => {
     if (activeTab === "All") return true;
@@ -69,125 +63,117 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
     window.setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>, id: string) => {
-    if (reducedMotion) return;
-    if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    setTiltState({
-      id,
-      rx: (0.5 - py) * 6,
-      ry: (px - 0.5) * 6,
-      gx: px * 100,
-      gy: py * 100,
-    });
-  };
-
   return (
     <section
       id="certificates"
       className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
     >
-      {/* Header & Filter Chips */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+      {/* Header & Filter Pills */}
+      <motion.div
+        initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: reducedMotion ? 0 : 0.45 }}
+        className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8"
+      >
         <div>
-          <span className="font-mono text-xs text-[#34D399] block mb-1.5">
-            {"// 05_CERTIFICATIONS_AND_HACKATHONS"}
+          <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] block mb-1.5">
+            {"// 05 CERTIFICATIONS & HACKATHONS"}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">
             Certifications &amp; Hackathons
           </h2>
-          <p className="text-sm text-[var(--text-secondary)] mt-1.5 max-w-2xl">
-            Verified academic credentials, competitive hackathon builds, and industry data analytics simulations with inspectable documents.
+          <p className="text-sm text-[var(--text-1)] mt-1.5 max-w-2xl">
+            Verified official credentials, competitive hackathon builds, and industry data analytics simulations with inspectable documents.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          {CATEGORIES.map((cat) => (
-            <Chip
-              key={cat}
-              active={activeTab === cat}
-              layoutId="cert-filter-pill"
-              onClick={() => setActiveTab(cat)}
-              className="px-3 py-1.5 text-xs"
-            >
-              {cat}
-            </Chip>
-          ))}
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
+          {CATEGORIES.map((cat) => {
+            const active = activeTab === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveTab(cat)}
+                className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
+                  active ? "text-[#050A10] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="cert-filter-pill"
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 420, damping: 32 }
+                    }
+                    className="absolute inset-0 rounded-lg bg-signature-gradient"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </motion.div>
 
-      {/* Cards */}
-      <div className="grid grid-cols-1 gap-6">
+      {/* Git-Rail Timeline Connecting Certificate Cards */}
+      <div className="relative pl-6 sm:pl-9 space-y-6 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-6 before:bottom-6 before:w-[2px] before:bg-gradient-to-b before:from-[#10F5A0]/70 before:via-[#3B82F6]/65 before:to-[#3B82F6]/20">
         {filteredCertificates.map((cert) => {
-          const isTilted = tiltState?.id === cert.id;
           const isHackathon =
             cert.category === "Hackathon" || cert.category === "Machine Learning";
 
           return (
-            <div
-              key={cert.id}
-              onMouseMove={(e) => handleCardMove(e, cert.id)}
-              onMouseLeave={() => setTiltState(null)}
-              style={
-                isTilted && !reducedMotion
-                  ? {
-                      transform: `perspective(1200px) rotateX(${tiltState.rx.toFixed(2)}deg) rotateY(${tiltState.ry.toFixed(2)}deg)`,
-                      transition: "transform 120ms ease-out",
-                    }
-                  : {
-                      transform: "perspective(1200px) rotateX(0deg) rotateY(0deg)",
-                      transition: "transform 250ms ease-out",
-                    }
-              }
-              className="relative"
-            >
-              {isTilted && !reducedMotion && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-2xl z-20 opacity-25"
-                  style={{
-                    background: `radial-gradient(420px circle at ${tiltState.gx}% ${tiltState.gy}%, rgba(34,211,238,0.22), transparent 60%)`,
-                  }}
-                />
-              )}
+            <div key={cert.id} className="relative">
+              {/* Green Commit Node on Timeline Rail */}
+              <span
+                aria-hidden="true"
+                className="absolute -left-6 sm:-left-9 top-7 w-[22px] sm:w-[30px] flex items-center justify-center"
+              >
+                <span className="w-3.5 h-3.5 rounded-full bg-[var(--bg-0)] border-2 border-[#10F5A0] flex items-center justify-center shadow-[0_0_12px_rgba(16,245,160,0.45)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#10F5A0]" />
+                </span>
+              </span>
 
-              <Panel
-                title={`${cert.id}.cert`}
-                status="✓ VERIFIED CREDENTIAL"
-                statusTone="emerald"
-                rightSlot={
-                  cert.credentialId ? (
+              <GlowCard>
+                {/* Header strip */}
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-[var(--border)] bg-[var(--bg-0)]/80 font-mono text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[var(--text-2)] truncate">{cert.id}.cert</span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--green)]/35 bg-[var(--green)]/10 text-[var(--green)] text-[10px] font-semibold">
+                      <Check size={10} />
+                      Verified Official Credential
+                    </span>
+                  </div>
+
+                  {cert.credentialId ? (
                     <button
                       type="button"
                       onClick={() => handleCopyCredential(cert.credentialId!)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono text-[10px] text-[var(--text-secondary)] hover:text-[#22D3EE]"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-1)] text-[11px] text-[var(--text-1)] hover:border-[var(--green)]/50 hover:text-[var(--green)] transition-colors"
                       title="Copy Credential ID"
                     >
                       {copiedId === cert.credentialId ? (
-                        <Check size={10} className="text-[#34D399]" />
+                        <Check size={11} className="text-[var(--green)]" />
                       ) : (
-                        <Copy size={10} />
+                        <Copy size={11} />
                       )}
-                      <span>{cert.credentialId}</span>
+                      <span className="tabular-nums">{cert.credentialId}</span>
                     </button>
                   ) : (
-                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                      {cert.shortOrg}
-                    </span>
-                  )
-                }
-                bodyClassName="p-5 sm:p-6"
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  {/* Left: Inspectable Certificate Preview */}
+                    <span className="text-[11px] text-[var(--text-2)]">{cert.shortOrg}</span>
+                  )}
+                </div>
+
+                <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Left: Thumbnail with Scan-Line Hover */}
                   <div className="lg:col-span-5 space-y-3">
                     <button
                       type="button"
                       data-cursor="inspect"
                       onClick={() => onOpenCertificate(cert, "certificate")}
-                      className="relative w-full rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-black/30 group block text-left"
+                      className="relative w-full rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg-0)] group/img block text-left"
                       aria-label={`Inspect ${cert.title} certificate`}
                     >
                       <Image
@@ -195,93 +181,94 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                         alt={`${cert.title} Certificate`}
                         width={800}
                         height={560}
-                        className="w-full h-auto object-contain block transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="w-full h-auto object-contain block transition-transform duration-300 group-hover/img:scale-[1.02]"
                       />
-                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5">
-                        <Eye size={22} className="text-[#34D399]" />
-                        <span className="font-mono text-xs font-bold text-white">
-                          Click to Inspect / Zoom
+                      {/* Animated scan-line overlay on hover */}
+                      {!reducedMotion && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 h-[2px] -top-2 bg-gradient-to-r from-transparent via-[#10F5A0] to-transparent shadow-[0_0_12px_#10F5A0] opacity-0 group-hover/img:opacity-90 group-hover/img:translate-y-[260px] transition-all duration-1000 ease-in-out"
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-[#050A10]/70 opacity-0 group-hover/img:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5">
+                        <Eye size={22} className="text-[var(--green)]" />
+                        <span className="font-mono text-xs font-bold text-[#E6F1FF]">
+                          Inspect Certificate / Zoom
                         </span>
                       </div>
                     </button>
 
-                    <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)] px-1">
-                      <span className="inline-flex items-center gap-1.5 text-[#34D399]">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-2)] px-1">
+                      <span className="inline-flex items-center gap-1.5 text-[var(--green)]">
                         <ShieldCheck size={13} />
                         Verified Official Credential
                       </span>
-                      <span>{cert.formattedDate}</span>
+                      <span className="tabular-nums">{cert.formattedDate}</span>
                     </div>
                   </div>
 
-                  {/* Right: Metadata, Build Log / Summary, Teammates & Actions */}
+                  {/* Right: Metadata, 4-Col Mono Stats, Teammates & Actions */}
                   <div className="lg:col-span-7 space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Chip tone="emerald">{cert.rankBadge}</Chip>
-                      <Chip tone="cyan">
+                      <Badge category="data">{cert.rankBadge}</Badge>
+                      <Badge category="web">
                         {cert.teamLabel ?? (cert.teamName ? `Team ${cert.teamName}` : "Individual")}
-                      </Chip>
-                      <Chip tone="neutral">{cert.formattedDate}</Chip>
+                      </Badge>
+                      <Badge category="neutral">{cert.formattedDate}</Badge>
                     </div>
 
                     <div>
-                      <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
+                      <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-0)] tracking-tight">
                         {cert.title}
                       </h3>
-                      <p className="font-mono text-xs text-[#22D3EE] mt-1">
+                      <p className="font-mono text-xs text-[var(--cyan)] mt-1">
                         {cert.organizedBy} • {cert.departmentOrganizer}
                       </p>
                     </div>
 
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                    <p className="text-sm text-[var(--text-1)] leading-relaxed">
                       {cert.summary}
                     </p>
 
-                    {/* Mini Build Log Timeline for Hackathons */}
-                    {isHackathon && (
-                      <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#22D3EE]">
-                          <GitCommitHorizontal size={13} />
-                          <span>Build Log Timeline</span>
+                    {/* 4-Column Mono Stats Grid */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
+                      {cert.technicalDetails.metrics.map((m) => (
+                        <div
+                          key={m.label}
+                          className="p-2.5 rounded-lg bg-[var(--bg-0)]/90 border border-[var(--border)]"
+                        >
+                          <span className="text-[10px] text-[var(--text-2)] block truncate">
+                            {m.label}
+                          </span>
+                          <span className="font-bold text-[var(--text-0)] truncate block mt-0.5 tabular-nums">
+                            {m.value}
+                          </span>
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
-                          {cert.technicalDetails.metrics.map((m) => (
-                            <div key={m.label} className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                              <span className="text-[10px] text-[var(--text-muted)] block">{m.label}</span>
-                              <span className="font-bold text-[var(--text-primary)] truncate block">
-                                {m.value}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="font-mono text-[11px] text-[var(--text-secondary)] pt-1">
-                          &ldquo;{cert.highlightBox.text}&rdquo;
-                        </p>
-                      </div>
-                    )}
+                      ))}
+                    </div>
 
-                    {!isHackathon && (
-                      <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-1.5">
-                        <span className="font-mono text-[11px] font-bold text-[#22D3EE] block">
-                          {cert.highlightBox.title}
-                        </span>
-                        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                          {cert.highlightBox.text}
-                        </p>
+                    {/* Highlight / Build Log Quote */}
+                    <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1.5">
+                      <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[var(--green)]">
+                        {isHackathon && <GitCommitHorizontal size={13} />}
+                        <span>{cert.highlightBox.title}</span>
                       </div>
-                    )}
+                      <p className="text-xs text-[var(--text-1)] leading-relaxed">
+                        {cert.highlightBox.text}
+                      </p>
+                    </div>
 
-                    {/* Collaborators */}
+                    {/* Teammates */}
                     {cert.teammates.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                        <span className="inline-flex items-center gap-1 text-[#A78BFA] mr-1">
+                        <span className="inline-flex items-center gap-1 text-[var(--blue)] mr-1">
                           <Users size={13} />
                           Worked with:
                         </span>
                         {cert.teammates.map((member) => (
-                          <Chip key={member} tone="violet" className="text-[11px]">
+                          <Badge key={member} category="web" className="text-[11px]">
                             {member}
-                          </Chip>
+                          </Badge>
                         ))}
                       </div>
                     )}
@@ -289,9 +276,12 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                     {/* Tech & Event Tags */}
                     <div className="flex flex-wrap gap-1.5">
                       {cert.tags.map((tag) => (
-                        <Chip key={tag} tone="neutral" className="text-[10px] px-2 py-0.5">
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-0)]/80 font-mono text-[10px] text-[var(--text-1)]"
+                        >
                           {tag}
-                        </Chip>
+                        </span>
                       ))}
                     </div>
 
@@ -307,11 +297,11 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                       </Button>
 
                       <Button
-                        variant="ghost"
+                        variant="secondary"
                         size="sm"
                         onClick={() => onOpenCertificate(cert, "story")}
                       >
-                        <Sparkles size={13} className="text-[#22D3EE]" />
+                        <Sparkles size={13} className="text-[var(--cyan)]" />
                         {cert.storyButtonLabel}
                       </Button>
 
@@ -321,7 +311,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                           size="sm"
                           onClick={() => onOpenCertificate(cert, "presentation")}
                         >
-                          <FileText size={13} className="text-[#A78BFA]" />
+                          <FileText size={13} className="text-[var(--blue)]" />
                           {cert.presentationPdf.label}
                         </Button>
                       )}
@@ -329,7 +319,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                       {cert.externalLinks?.map((link) => (
                         <Button
                           key={link.url}
-                          variant="terminal"
+                          variant="command"
                           size="sm"
                           href={link.url}
                           target="_blank"
@@ -342,7 +332,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                     </div>
                   </div>
                 </div>
-              </Panel>
+              </GlowCard>
             </div>
           );
         })}
