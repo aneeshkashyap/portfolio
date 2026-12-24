@@ -48,7 +48,7 @@ export function Radar({
     >
       <div style={{ width: "100%", height }}>
         {!mounted ? (
-          <div className="w-full h-full rounded-xl bg-gradient-to-r from-[#0A1220] via-[#0F1C2E] to-[#0A1220] animate-pulse" />
+          <div className="w-full h-full rounded-xl bg-gradient-to-r from-[var(--bg-1)] via-[var(--bg-2)] to-[var(--bg-1)] animate-pulse" />
         ) : (
         <ResponsiveContainer width="100%" height="100%">
           <RechartsRadarChart
@@ -61,9 +61,9 @@ export function Radar({
             }}
             onMouseLeave={() => setHoverVal("")}
           >
-            <PolarGrid stroke="rgba(148,163,184,0.2)" />
-            <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: "#B4C0D3" }} />
-            <PolarRadiusAxis tick={{ fontSize: 9, fill: "#7B8AA1" }} />
+            <PolarGrid stroke="var(--grid-stroke)" />
+            <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: "var(--text-1)" }} />
+            <PolarRadiusAxis tick={{ fontSize: 9, fill: "var(--text-2)" }} />
             <Tooltip content={<ChartTooltip />} />
             <RechartsRadar
               name={primaryLabel}

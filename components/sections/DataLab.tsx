@@ -283,7 +283,7 @@ export function DataLab() {
                     onClick={() => setActiveDataset(tab.id)}
                     className={`relative w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border font-mono text-xs transition-colors ${
                       active
-                        ? "border-[#00F5A0]/50 text-[#030712] font-bold"
+                        ? "border-[var(--green)]/50 text-[var(--on-accent)] font-bold"
                         : "border-transparent text-[var(--text-1)] hover:border-[var(--border)] hover:bg-[var(--bg-2)]/50"
                     }`}
                   >
@@ -304,7 +304,7 @@ export function DataLab() {
                     </span>
                     <span
                       className={`relative z-10 text-[10px] tabular-nums ${
-                        active ? "text-[#030712]/80" : "text-[var(--text-2)]"
+                        active ? "text-[var(--on-accent)]/85" : "text-[var(--text-2)]"
                       }`}
                     >
                       {tab.meta}
@@ -367,7 +367,7 @@ export function DataLab() {
                           onClick={() => setTimeWindow(tw)}
                           className={`py-1.5 rounded-lg text-[11px] capitalize transition-colors ${
                             timeWindow === tw
-                              ? "bg-signature-gradient text-[#030712] font-bold"
+                              ? "bg-signature-gradient text-[var(--on-accent)] font-bold"
                               : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                           }`}
                         >
@@ -522,7 +522,7 @@ export function DataLab() {
                           onClick={() => setCricketPhase(ph)}
                           className={`py-1.5 rounded-lg text-[11px] capitalize transition-colors ${
                             cricketPhase === ph
-                              ? "bg-signature-gradient text-[#030712] font-bold"
+                              ? "bg-signature-gradient text-[var(--on-accent)] font-bold"
                               : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                           }`}
                         >
@@ -547,7 +547,7 @@ export function DataLab() {
                           onClick={() => setPitchCondition(pt.id)}
                           className={`py-1.5 rounded-lg text-[11px] transition-colors ${
                             pitchCondition === pt.id
-                              ? "bg-signature-gradient text-[#030712] font-bold"
+                              ? "bg-signature-gradient text-[var(--on-accent)] font-bold"
                               : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                           }`}
                         >
@@ -579,7 +579,7 @@ export function DataLab() {
                     onClick={() => setViewMode(vm.id)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg transition-colors ${
                       viewMode === vm.id
-                        ? "bg-signature-gradient text-[#030712] font-bold"
+                        ? "bg-signature-gradient text-[var(--on-accent)] font-bold"
                         : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                     }`}
                   >

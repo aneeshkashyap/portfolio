@@ -19,11 +19,11 @@ interface ChipProps {
 }
 
 const TONE_MAP: Record<ChipTone, string> = {
-  cyan: "text-[#38BDF8] border-[#38BDF8]/30 bg-[#38BDF8]/10",
-  emerald: "text-[#00F5A0] border-[#00F5A0]/30 bg-[#00F5A0]/10",
-  amber: "text-[#10B981] border-[#10B981]/30 bg-[#10B981]/10",
-  violet: "text-[#38BDF8] border-[#2563EB]/40 bg-[#2563EB]/15",
-  rose: "text-[#38BDF8] border-[#38BDF8]/30 bg-[#38BDF8]/10",
+  cyan: "text-[var(--blue)] border-[var(--blue)]/30 bg-[var(--blue)]/10",
+  emerald: "text-[var(--green)] border-[var(--green)]/30 bg-[var(--green)]/10",
+  amber: "text-[var(--green-deep)] border-[var(--green-deep)]/30 bg-[var(--green-deep)]/10",
+  violet: "text-[var(--blue)] border-[var(--blue-deep)]/40 bg-[var(--blue-deep)]/12",
+  rose: "text-[var(--blue)] border-[var(--blue)]/30 bg-[var(--blue)]/10",
   neutral: "text-[var(--text-1)] border-[var(--border)] bg-[var(--bg-1)]",
 };
 
@@ -41,9 +41,9 @@ export function Chip({
   const baseClass = cn(
     "relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[11px] tabular-nums transition-colors",
     active
-      ? "text-[#030712] border-[#00F5A0] font-semibold"
+      ? "text-[var(--on-accent)] border-[var(--green)] font-semibold"
       : TONE_MAP[tone],
-    onClick && "hover:border-[#38BDF8]/60 active:scale-[0.98]",
+    onClick && "hover:border-[var(--blue)]/60 active:scale-[0.98]",
     className
   );
 

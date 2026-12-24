@@ -119,14 +119,14 @@ export function CommandPalette({
             className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-2)]"
           >
             {[
-              { id: "overview", label: "overview.tsx — Hero" },
-              { id: "what-i-build", label: "modules.ipynb — What I Build" },
-              { id: "projects", label: "projects.sql — Projects" },
-              { id: "playground", label: "data_lab.ipynb — Interactive Data Lab" },
-              { id: "skills", label: "skills.df — Technical Stack" },
-              { id: "certificates", label: "certs.log — Certificates & Hackathons" },
-              { id: "experience", label: "exp.git — Experience & Education" },
-              { id: "contact", label: "contact.sh — Contact" },
+              { id: "overview", label: "Overview — Hero" },
+              { id: "what-i-build", label: "What I Build — Core Competencies" },
+              { id: "projects", label: "Projects — Case Studies" },
+              { id: "playground", label: "Data Lab — Interactive EDA" },
+              { id: "skills", label: "Skills — Technical Stack" },
+              { id: "certificates", label: "Certificates & Hackathons" },
+              { id: "experience", label: "Experience & Education" },
+              { id: "contact", label: "Contact — Direct Channels" },
             ].map((sec) => (
               <Command.Item
                 key={sec.id}

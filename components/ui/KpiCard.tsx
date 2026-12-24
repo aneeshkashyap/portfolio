@@ -66,14 +66,14 @@ export function KpiCard({
               {label}
             </span>
             {delta && (
-              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded border border-[#00F5A0]/30 bg-[#00F5A0]/10 text-[#00F5A0] tabular-nums shrink-0">
+              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded border border-[var(--green)]/30 bg-[var(--green)]/10 text-[var(--green)] tabular-nums shrink-0">
                 {delta}
               </span>
             )}
           </div>
           <div
             className="font-mono text-lg sm:text-xl font-bold tabular-nums leading-tight"
-            style={{ color: accentColor }}
+            style={{ color: accentColor.startsWith("#00F") || accentColor.startsWith("#10B") ? "var(--green)" : "var(--blue)" }}
           >
             {staticValue ?? (
               <CountUp end={value ?? 0} decimals={decimals} prefix={prefix} suffix={suffix} />

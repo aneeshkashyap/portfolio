@@ -25,9 +25,14 @@
   --text-1: #c5d3e6;
   --text-2: #7c8da6;
   --warn: #38bdf8;
+  --on-accent: #030712;
   --signature-gradient: linear-gradient(135deg, #00f5a0 0%, #38bdf8 55%, #2563eb 100%);
   --grid-line: rgba(56, 189, 248, 0.045);
   --grid-dot: rgba(0, 245, 160, 0.14);
+  --grid-stroke: rgba(148, 163, 184, 0.14);
+  --elevated-shadow: 0 12px 36px rgba(3, 7, 18, 0.65);
+  --card-shadow: 0 16px 42px -18px rgba(3, 7, 18, 0.85);
+  --card-inset-highlight: inset 0 1px 0 rgba(230, 241, 255, 0.07);
   --scanline-opacity: 0.025;
 
   /* Compatibility aliases */
@@ -57,23 +62,28 @@ html.light {
   --bg-1: #ffffff;
   --bg-2: #e6f2fa;
   --surface: rgba(255, 255, 255, 0.88);
-  --border: rgba(37, 99, 235, 0.18);
+  --border: rgba(3, 105, 161, 0.18);
   --green: #047857;
   --green-deep: #065f46;
   --green-dim: #065f46;
-  --blue: #0284c7;
+  --blue: #0369a1;
   --blue-deep: #1d4ed8;
-  --cyan: #0284c7;
-  --text: #030712;
+  --cyan: #0369a1;
+  --text: #0f172a;
   --muted: #475569;
-  --text-0: #030712;
+  --text-0: #0f172a;
   --text-1: #1e293b;
   --text-2: #475569;
-  --warn: #0284c7;
-  --signature-gradient: linear-gradient(135deg, #047857 0%, #0284c7 55%, #1d4ed8 100%);
-  --grid-line: rgba(2, 132, 199, 0.055);
-  --grid-dot: rgba(4, 120, 87, 0.14);
-  --scanline-opacity: 0.015;
+  --warn: #0369a1;
+  --on-accent: #ffffff;
+  --signature-gradient: linear-gradient(135deg, #047857 0%, #0369a1 55%, #1d4ed8 100%);
+  --grid-line: rgba(3, 105, 161, 0.06);
+  --grid-dot: rgba(4, 120, 87, 0.16);
+  --grid-stroke: rgba(15, 23, 42, 0.14);
+  --elevated-shadow: 0 8px 28px rgba(15, 23, 42, 0.09);
+  --card-shadow: 0 14px 36px -18px rgba(15, 23, 42, 0.16);
+  --card-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --scanline-opacity: 0.012;
 
   --bg-base: var(--bg-0);
   --bg-surface: var(--bg-1);
@@ -282,6 +292,132 @@ input[type="range"].terminal-slider:focus-visible {
 .light .border-zinc-800,
 .light .border-zinc-900 {
   border-color: var(--border) !important;
+}
+
+/* Ensure all accent & button-foreground utilities remain WCAG AA in light mode */
+.light .text-\[\#00F5A0\],
+.light .text-\[\#34D399\] {
+  color: var(--green) !important;
+}
+
+.light .text-\[\#10B981\] {
+  color: var(--green-deep) !important;
+}
+
+.light .text-\[\#38BDF8\],
+.light .text-\[\#22D3EE\],
+.light .text-\[\#2563EB\] {
+  color: var(--blue) !important;
+}
+
+.light .text-\[\#030712\],
+.light .text-\[\#050A10\],
+.light .text-\[\#030712\]\/80,
+.light .text-\[\#030712\]\/75 {
+  color: var(--on-accent) !important;
+}
+
+.light .text-\[\#E6F1FF\] {
+  color: var(--text-0) !important;
+}
+
+.light .text-\[\#C5D3E6\],
+.light .text-\[\#9FB3C8\] {
+  color: var(--text-1) !important;
+}
+
+.light .text-\[\#7C8DA6\],
+.light .text-\[\#5B7088\] {
+  color: var(--text-2) !important;
+}
+
+.light .bg-\[\#030712\],
+.light .bg-\[\#030712\]\/95,
+.light .bg-\[\#030712\]\/92,
+.light .bg-\[\#030712\]\/90,
+.light .bg-\[\#030712\]\/85,
+.light .bg-\[\#030712\]\/80,
+.light .bg-\[\#030712\]\/70 {
+  background-color: var(--bg-1) !important;
+}
+
+.light .bg-\[\#0A1220\],
+.light .bg-\[\#0A1220\]\/95,
+.light .bg-\[\#050A10\] {
+  background-color: var(--bg-1) !important;
+}
+
+.light .bg-\[\#00F5A0\]\/8,
+.light .bg-\[\#00F5A0\]\/10,
+.light .bg-\[\#00F5A0\]\/12,
+.light .bg-\[\#00F5A0\]\/14,
+.light .bg-\[\#00F5A0\]\/15,
+.light .bg-\[\#00F5A0\]\/20,
+.light .bg-\[\#00F5A0\]\/28 {
+  background-color: rgba(4, 120, 87, 0.12) !important;
+}
+
+.light .hover\:text-\[\#38BDF8\]:hover {
+  color: var(--blue) !important;
+}
+
+.light .hover\:text-\[\#00F5A0\]:hover {
+  color: var(--green) !important;
+}
+
+.light .border-\[\#00F5A0\] {
+  border-color: var(--green) !important;
+}
+
+.light .border-\[\#00F5A0\]\/60 {
+  border-color: rgba(4, 120, 87, 0.55) !important;
+}
+
+.light .bg-\[\#38BDF8\]\/10,
+.light .bg-\[\#38BDF8\]\/15,
+.light .bg-\[\#2563EB\]\/15,
+.light .bg-\[\#2563EB\]\/20,
+.light .bg-\[\#2563EB\]\/25 {
+  background-color: rgba(3, 105, 161, 0.1) !important;
+}
+
+.light .border-\[\#00F5A0\]\/25,
+.light .border-\[\#00F5A0\]\/30,
+.light .border-\[\#00F5A0\]\/35,
+.light .border-\[\#00F5A0\]\/40,
+.light .border-\[\#00F5A0\]\/45,
+.light .border-\[\#00F5A0\]\/50 {
+  border-color: rgba(4, 120, 87, 0.35) !important;
+}
+
+.light .border-\[\#38BDF8\]\/15,
+.light .border-\[\#38BDF8\]\/20,
+.light .border-\[\#38BDF8\]\/25,
+.light .border-\[\#38BDF8\]\/30,
+.light .border-\[\#38BDF8\]\/35,
+.light .border-\[\#38BDF8\]\/40,
+.light .border-\[\#2563EB\]\/35,
+.light .border-\[\#2563EB\]\/40 {
+  border-color: rgba(3, 105, 161, 0.32) !important;
+}
+
+.light input[type="range"].terminal-slider::-webkit-slider-thumb {
+  background: #047857;
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(4, 120, 87, 0.45);
+}
+
+.light .bg-signature-gradient {
+  color: var(--on-accent) !important;
+}
+
+/* Dark-scrim overlays stay readable with white text even in light mode */
+.light .overlay-scrim-text {
+  color: #f8fafc !important;
+}
+
+.light .bg-overlay-scrim {
+  background-color: rgba(3, 7, 18, 0.72) !important;
 }
 
 ::-webkit-scrollbar {

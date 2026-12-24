@@ -96,7 +96,7 @@ export function Button({
 
   const variantClasses = {
     primary:
-      "relative overflow-hidden bg-signature-gradient text-[#030712] font-mono font-bold border border-transparent shadow-[0_0_24px_rgba(0,245,160,0.25)]",
+      "relative overflow-hidden bg-signature-gradient text-[var(--on-accent)] font-mono font-bold border border-transparent shadow-[0_0_24px_rgba(0,245,160,0.25)]",
     secondary: cn(
       "relative overflow-hidden font-mono text-[var(--text-0)] bg-[var(--bg-1)]/80 border transition-colors",
       active

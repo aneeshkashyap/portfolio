@@ -14,18 +14,18 @@ interface BadgeProps {
 }
 
 const DOT_COLOR: Record<BadgeCategory, string> = {
-  data: "bg-[#00F5A0]",
-  web: "bg-[#38BDF8]",
-  ml: "bg-[#10B981]",
-  warn: "bg-[#2563EB]",
-  neutral: "bg-[#7C8DA6]",
+  data: "bg-[var(--green)]",
+  web: "bg-[var(--blue)]",
+  ml: "bg-[var(--green-deep)]",
+  warn: "bg-[var(--blue-deep)]",
+  neutral: "bg-[var(--text-2)]",
 };
 
 const PILL_TINT: Record<BadgeCategory, string> = {
-  data: "border-[#00F5A0]/25 bg-[#00F5A0]/10 text-[#00F5A0]",
-  web: "border-[#38BDF8]/25 bg-[#38BDF8]/10 text-[#38BDF8]",
-  ml: "border-[#10B981]/25 bg-[#10B981]/10 text-[#10B981]",
-  warn: "border-[#2563EB]/35 bg-[#2563EB]/15 text-[#38BDF8]",
+  data: "border-[var(--green)]/30 bg-[var(--green)]/10 text-[var(--green)]",
+  web: "border-[var(--blue)]/30 bg-[var(--blue)]/10 text-[var(--blue)]",
+  ml: "border-[var(--green-deep)]/30 bg-[var(--green-deep)]/10 text-[var(--green-deep)]",
+  warn: "border-[var(--blue-deep)]/35 bg-[var(--blue-deep)]/12 text-[var(--blue)]",
   neutral: "border-[var(--border)] bg-[var(--surface)] text-[var(--text-1)]",
 };
 

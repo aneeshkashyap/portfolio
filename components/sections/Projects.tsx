@@ -242,7 +242,7 @@ export function Projects({
                   type="button"
                   onClick={() => setActiveCategory(cat)}
                   className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                    active ? "text-[#030712] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                    active ? "text-[var(--on-accent)] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                   }`}
                 >
                   {active && (
@@ -318,7 +318,7 @@ export function Projects({
                     <div className="lg:col-span-7 space-y-4">
                       <div className="flex flex-wrap items-center gap-2">
                         {project.featured && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-signature-gradient text-[#030712] font-mono text-[10px] font-bold tracking-wider">
+                          <span className="px-2.5 py-0.5 rounded-full bg-signature-gradient text-[var(--on-accent)] font-mono text-[10px] font-bold tracking-wider">
                             FLAGSHIP
                           </span>
                         )}

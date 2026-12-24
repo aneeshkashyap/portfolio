@@ -80,7 +80,7 @@ export function Line({
 
       <div style={{ width: "100%", height }}>
         {!mounted ? (
-          <div className="w-full h-full rounded-xl bg-gradient-to-r from-[#0A1220] via-[#0F1C2E] to-[#0A1220] animate-pulse" />
+          <div className="w-full h-full rounded-xl bg-gradient-to-r from-[var(--bg-1)] via-[var(--bg-2)] to-[var(--bg-1)] animate-pulse" />
         ) : (
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
@@ -104,9 +104,9 @@ export function Line({
                 <stop offset="95%" stopColor={secondaryColor} stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#B4C0D3" }} />
-            <YAxis tick={{ fontSize: 10, fill: "#7B8AA1" }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
+            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-1)" }} />
+            <YAxis tick={{ fontSize: 10, fill: "var(--text-2)" }} />
             <Tooltip
               cursor={{ stroke: "#22D3EE", strokeDasharray: "3 3" }}
               content={<ChartTooltip unitSuffix={unitSuffix} />}
@@ -135,8 +135,8 @@ export function Line({
               <Brush
                 dataKey="label"
                 height={20}
-                stroke="#38BDF8"
-                fill="rgba(10, 18, 32, 0.9)"
+                stroke="var(--blue)"
+                fill="var(--bg-1)"
               />
             )}
           </AreaChart>

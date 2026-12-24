@@ -240,7 +240,7 @@ export function DataCursor() {
           style={{ x: ringX, y: ringY }}
           className="fixed top-0 left-0 translate-x-6 translate-y-4"
         >
-          <span className="px-2 py-0.5 rounded bg-[#030712]/92 border border-[#38BDF8]/40 font-mono text-[9px] font-bold tracking-wider text-[#00F5A0] whitespace-nowrap shadow-lg">
+          <span className="px-2 py-0.5 rounded bg-[var(--bg-0)]/95 border border-[var(--border-strong)] font-mono text-[9px] font-bold tracking-wider text-[var(--green)] whitespace-nowrap shadow-lg">
             {badgeLabel}
           </span>
         </motion.div>

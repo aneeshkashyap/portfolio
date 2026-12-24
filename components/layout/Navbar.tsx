@@ -19,13 +19,13 @@ interface NavbarProps {
 }
 
 const NAV_TABS = [
-  { id: "overview", label: "overview.tsx", href: "#overview" },
-  { id: "projects", label: "projects.sql", href: "#projects" },
-  { id: "playground", label: "data_lab.ipynb", href: "#playground" },
-  { id: "skills", label: "skills.json", href: "#skills" },
-  { id: "certificates", label: "certs.log", href: "#certificates" },
-  { id: "experience", label: "exp.git", href: "#experience" },
-  { id: "contact", label: "contact.sh", href: "#contact" },
+  { id: "overview", label: "Overview", href: "#overview" },
+  { id: "projects", label: "Projects", href: "#projects" },
+  { id: "playground", label: "Data Lab", href: "#playground" },
+  { id: "skills", label: "Skills", href: "#skills" },
+  { id: "certificates", label: "Certificates", href: "#certificates" },
+  { id: "experience", label: "Experience", href: "#experience" },
+  { id: "contact", label: "Contact", href: "#contact" },
 ];
 
 export function Navbar({
@@ -95,25 +95,25 @@ export function Navbar({
     <>
       <ScrollProgress progress={scrollProgress} />
 
-      <header className="fixed top-2.5 inset-x-2 sm:inset-x-6 z-40 max-w-7xl mx-auto rounded-2xl bg-[var(--bg-0)]/82 backdrop-blur-xl border border-[var(--border)] shadow-[0_8px_32px_rgba(3,7,18,0.65)] transition-colors">
-        <div className="px-3 sm:px-5 h-14 flex items-center justify-between gap-2.5">
+      <header className="fixed top-2.5 inset-x-3 sm:inset-x-5 z-40 max-w-7xl mx-auto rounded-2xl bg-[var(--bg-0)]/88 backdrop-blur-xl border border-[var(--border)] shadow-[var(--elevated-shadow)] transition-colors">
+        <div className="px-3 sm:px-4 h-14 flex items-center justify-between gap-2 min-w-0">
           {/* Brand + Live Status Pill */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 min-w-0">
             <Link
               href="/"
-              className="flex items-center gap-2.5 group shrink-0"
+              className="flex items-center gap-2 group shrink-0"
               aria-label="Aneesh Kashyap home"
             >
-              <div className="w-8 h-8 rounded-lg bg-[var(--bg-1)] border border-[var(--green)]/45 flex items-center justify-center font-mono font-bold text-xs text-signature-gradient shadow-[0_0_16px_-6px_rgba(0,245,160,0.45)] group-hover:border-[var(--green)] transition-colors">
+              <div className="w-8 h-8 rounded-lg bg-[var(--bg-1)] border border-[var(--green)]/45 flex items-center justify-center font-mono font-bold text-xs text-signature-gradient group-hover:border-[var(--green)] transition-colors shrink-0">
                 AK
               </div>
-              <span className="font-mono font-bold text-xs sm:text-sm tracking-tight text-[var(--text-0)]">
+              <span className="font-mono font-bold text-xs sm:text-sm tracking-tight text-[var(--text-0)] whitespace-nowrap">
                 ANEESH
               </span>
             </Link>
 
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--green)]/30 bg-[var(--green)]/10 font-mono text-[10px] text-[var(--green)] whitespace-nowrap">
-              <span className="relative flex h-2 w-2">
+            <span className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--green)]/35 bg-[var(--green)]/10 font-mono text-[10px] font-medium text-[var(--green)] whitespace-nowrap shrink-0">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--green)] opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--green)]" />
               </span>
@@ -121,10 +121,10 @@ export function Navbar({
             </span>
           </div>
 
-          {/* Terminal Tabs Navigation */}
+          {/* Primary Navigation */}
           <nav
             aria-label="Primary sections"
-            className="hidden lg:flex items-center gap-0.5 px-1.5 py-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]/80"
+            className="hidden lg:flex items-center gap-0.5 px-1 py-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]/85 min-w-0"
           >
             {NAV_TABS.map((tab) => {
               const isActive = activeSection === tab.id;
@@ -133,10 +133,10 @@ export function Navbar({
                   key={tab.id}
                   href={tab.href}
                   className={cn(
-                    "relative px-2.5 py-1.5 font-mono text-[11px] rounded-lg transition-colors whitespace-nowrap",
+                    "relative px-2 xl:px-3 py-1.5 font-sans text-xs font-medium rounded-lg transition-colors whitespace-nowrap",
                     isActive
-                      ? "text-[var(--green)] font-semibold bg-[#00F5A0]/10"
-                      : "text-[var(--text-2)] hover:text-[var(--text-0)]"
+                      ? "text-[var(--green)] font-semibold"
+                      : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                   )}
                 >
                   {tab.label}
@@ -157,16 +157,16 @@ export function Navbar({
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={onOpenCommandPalette}
-              className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--green)]/50 text-[var(--text-2)] hover:text-[var(--text-0)] font-mono text-[11px] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--green)]/50 text-[var(--text-1)] hover:text-[var(--text-0)] font-mono text-[11px] transition-colors shrink-0"
               aria-label="Open command palette"
               title="Command Palette (Ctrl/Cmd + K)"
             >
               <Search size={13} className="text-[var(--green)]" />
-              <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-[var(--bg-0)] border border-[var(--border)]">
+              <kbd className="px-1 py-0.5 text-[10px] rounded bg-[var(--bg-0)] border border-[var(--border)] text-[var(--text-1)]">
                 ⌘K
               </kbd>
             </button>
@@ -176,28 +176,28 @@ export function Navbar({
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub profile"
-              className="hidden md:inline-flex p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--green)] hover:border-[var(--green)]/40 transition-colors"
+              className="hidden xl:inline-flex p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--green)] hover:border-[var(--green)]/40 transition-colors shrink-0"
             >
-              <GithubIcon size={15} />
+              <GithubIcon size={14} />
             </a>
             <a
               href={personalInfo.linkedin}
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn profile"
-              className="hidden md:inline-flex p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors"
+              className="hidden xl:inline-flex p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors shrink-0"
             >
-              <LinkedinIcon size={15} />
+              <LinkedinIcon size={14} />
             </a>
 
             {/* Resume + ATS 94% Mini-Gauge Badge */}
             <button
               type="button"
               onClick={onOpenAtsScore}
-              className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-[var(--green)]/35 bg-[var(--green)]/10 hover:bg-[var(--green)]/20 text-[var(--green)] font-mono text-[11px] font-semibold transition-colors tabular-nums"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--green)]/35 bg-[var(--green)]/10 hover:bg-[var(--green)]/20 text-[var(--green)] font-mono text-[11px] font-semibold transition-colors tabular-nums whitespace-nowrap shrink-0"
               title="Inspect Resume & ATS 94% Diagnostic"
             >
-              <svg width="20" height="20" viewBox="0 0 22 22" className="-rotate-90 shrink-0" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 22 22" className="-rotate-90 shrink-0" aria-hidden="true">
                 <circle
                   cx="11"
                   cy="11"
@@ -205,7 +205,7 @@ export function Navbar({
                   fill="none"
                   stroke="currentColor"
                   strokeOpacity="0.2"
-                  strokeWidth="2.2"
+                  strokeWidth="2.4"
                 />
                 <motion.circle
                   cx="11"
@@ -213,7 +213,7 @@ export function Navbar({
                   r={ringRadius}
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth="2.4"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
                   initial={{ strokeDashoffset: reducedMotion ? strokeDashoffset : ringCircumference }}
@@ -221,7 +221,8 @@ export function Navbar({
                   transition={{ duration: reducedMotion ? 0 : 0.9, ease: [0.16, 1, 0.3, 1] }}
                 />
               </svg>
-              <span>Resume · ATS 94%</span>
+              <span className="hidden xl:inline">Resume · </span>
+              <span>ATS 94%</span>
             </button>
 
             {mounted && (
@@ -229,9 +230,9 @@ export function Navbar({
                 type="button"
                 onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
                 aria-label="Toggle color theme"
-                className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors"
+                className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors shrink-0"
               >
-                {resolvedTheme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+                {resolvedTheme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
               </button>
             )}
 
@@ -240,7 +241,7 @@ export function Navbar({
               onClick={() => setDrawerOpen((prev) => !prev)}
               aria-label={drawerOpen ? "Close navigation drawer" : "Open navigation drawer"}
               aria-expanded={drawerOpen}
-              className="lg:hidden p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-0)]"
+              className="lg:hidden p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-0)] shrink-0"
             >
               {drawerOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
@@ -249,12 +250,12 @@ export function Navbar({
 
         {/* Mobile Drawer */}
         {drawerOpen && (
-          <div className="lg:hidden fixed inset-x-0 top-[3.625rem] bottom-7 z-50 bg-black/65 backdrop-blur-sm">
+          <div className="lg:hidden fixed inset-x-0 top-[4.25rem] bottom-7 z-50 bg-black/50 backdrop-blur-sm">
             <div className="mx-3 mt-2 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] p-4 shadow-2xl space-y-3">
               <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
-                <span className="font-mono text-xs text-[var(--green)] flex items-center gap-1.5">
+                <span className="font-mono text-xs text-[var(--green)] font-semibold flex items-center gap-1.5">
                   <Terminal size={13} />
-                  navigation.tabs
+                  Navigation
                 </span>
                 <button
                   type="button"
@@ -265,7 +266,7 @@ export function Navbar({
                   className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[11px] text-[var(--text-1)] flex items-center gap-1.5"
                 >
                   <Search size={12} />
-                  <span>Ctrl K</span>
+                  <span>⌘K</span>
                 </button>
               </div>
 

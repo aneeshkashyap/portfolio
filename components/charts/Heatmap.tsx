@@ -52,7 +52,9 @@ export function Heatmap({ matrix }: HeatmapProps) {
                   }
                   onMouseLeave={() => setHoveredCell("")}
                   style={{ backgroundColor: colorScale(val) }}
-                  className="h-10 rounded-lg border border-white/10 flex items-center justify-center font-bold text-[#F3F6FB] transition-transform hover:scale-[1.03]"
+                  className={`h-10 rounded-lg border border-white/10 flex items-center justify-center font-bold transition-transform hover:scale-[1.03] ${
+                    val >= 0.45 ? "text-[#030712]" : "text-[#F8FAFC]"
+                  }`}
                 >
                   {val.toFixed(2)}
                 </div>

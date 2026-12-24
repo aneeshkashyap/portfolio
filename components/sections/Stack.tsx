@@ -153,7 +153,7 @@ export function Stack({ onOpenProject }: StackProps) {
                   type="button"
                   onClick={() => setViewMode(mode.id)}
                   className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
-                    active ? "text-[#030712] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                    active ? "text-[var(--on-accent)] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                   }`}
                 >
                   {active && (
@@ -200,7 +200,7 @@ export function Stack({ onOpenProject }: StackProps) {
                   }}
                   className={`relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border font-mono text-xs transition-colors ${
                     active
-                      ? "border-[#00F5A0]/60 text-[#030712] font-bold"
+                      ? "border-[var(--green)]/60 text-[var(--on-accent)] font-bold"
                       : "border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:border-[var(--blue)]/50"
                   }`}
                 >
@@ -218,7 +218,7 @@ export function Stack({ onOpenProject }: StackProps) {
                   <span className="relative z-10 inline-flex items-center gap-1.5">
                     {!active && getCategoryIcon(cat.iconName)}
                     <span>{cat.category}</span>
-                    <span className={`text-[10px] tabular-nums ${active ? "text-[#030712]/75" : "text-[var(--text-2)]"}`}>
+                    <span className={`text-[10px] tabular-nums ${active ? "text-[var(--on-accent)]/80" : "text-[var(--text-2)]"}`}>
                       ({cat.skills.length})
                     </span>
                   </span>

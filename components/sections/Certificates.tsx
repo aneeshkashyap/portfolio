@@ -141,7 +141,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                   type="button"
                   onClick={() => setActiveTab(cat)}
                   className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                    active ? "text-[#030712] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                    active ? "text-[var(--on-accent)] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                   }`}
                 >
                   {active && (
@@ -236,9 +236,9 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                           className="pointer-events-none absolute inset-x-0 h-[2px] -top-2 bg-gradient-to-r from-transparent via-[#00F5A0] to-transparent shadow-[0_0_12px_#00F5A0] opacity-0 group-hover/img:opacity-90 group-hover/img:translate-y-[260px] transition-all duration-1000 ease-in-out"
                         />
                       )}
-                      <div className="absolute inset-0 bg-[#030712]/72 opacity-0 group-hover/img:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5">
-                        <Eye size={22} className="text-[var(--green)]" />
-                        <span className="font-mono text-xs font-bold text-[#E6F1FF]">
+                      <div className="absolute inset-0 bg-[#030712]/72 bg-overlay-scrim opacity-0 group-hover/img:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5">
+                        <Eye size={22} className="text-[#00F5A0] overlay-scrim-text" />
+                        <span className="font-mono text-xs font-bold text-[#E6F1FF] overlay-scrim-text">
                           Inspect Certificate / Zoom
                         </span>
                       </div>

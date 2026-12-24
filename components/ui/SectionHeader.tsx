@@ -52,7 +52,7 @@ export function SectionHeader({
 
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[#00F5A0] block mb-1.5">
+          <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] block mb-1.5 font-semibold">
             {`// ${index} — ${label}`}
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-0)]">

@@ -4,14 +4,14 @@ import React, { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const MINIMAP_ITEMS = [
-  { id: "overview", label: "overview.tsx" },
-  { id: "what-i-build", label: "modules.ipynb" },
-  { id: "projects", label: "projects.sql" },
-  { id: "playground", label: "data_lab.ipynb" },
-  { id: "skills", label: "skills.df" },
-  { id: "certificates", label: "certs.log" },
-  { id: "experience", label: "exp.git" },
-  { id: "contact", label: "contact.sh" },
+  { id: "overview", label: "Overview" },
+  { id: "what-i-build", label: "What I Build" },
+  { id: "projects", label: "Projects" },
+  { id: "playground", label: "Data Lab" },
+  { id: "skills", label: "Skills" },
+  { id: "certificates", label: "Certificates" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
 ];
 
 export function Minimap() {
