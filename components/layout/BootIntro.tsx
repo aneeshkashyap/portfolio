@@ -31,20 +31,20 @@ export function BootIntro() {
   useEffect(() => {
     if (reducedMotion || phase === "done") return;
     if (phase === "opening") {
-      const doneTimer = window.setTimeout(() => setPhase("done"), 760);
+      const doneTimer = window.setTimeout(() => setPhase("done"), 1020);
       return () => window.clearTimeout(doneTimer);
     }
 
     bootAlreadyPlayed = true;
     let rafId = 0;
     let openTimer = 0;
-    const durationMs = 1250;
+    const durationMs = 2600;
     const start = performance.now();
 
     const step = (now: number) => {
       const elapsed = now - start;
       const t = Math.min(1, elapsed / durationMs);
-      const eased = 1 - Math.pow(1 - t, 2.4);
+      const eased = 1 - Math.pow(1 - t, 2.2);
       const pct = Math.min(100, Math.round(eased * 100));
       setProgress(pct);
 
@@ -52,7 +52,7 @@ export function BootIntro() {
         rafId = requestAnimationFrame(step);
       } else {
         setProgress(100);
-        openTimer = window.setTimeout(() => setPhase("opening"), 180);
+        openTimer = window.setTimeout(() => setPhase("opening"), 450);
       }
     };
 
@@ -81,7 +81,7 @@ export function BootIntro() {
     <SplitDoorOverlay
       isOpening={phase === "opening"}
       progress={progress}
-      duration={0.72}
+      duration={0.95}
       zIndexClass="z-[100]"
       role="dialog"
       ariaLabel="Portfolio loading progress"

@@ -43,7 +43,7 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
     let rafId = 0;
     let openTimer = 0;
     let doneTimer = 0;
-    const durationMs = 460;
+    const durationMs = 1350;
     const start = performance.now();
 
     const showTimer = window.setTimeout(() => {
@@ -54,7 +54,7 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
     const step = (now: number) => {
       const elapsed = now - start;
       const t = Math.min(1, elapsed / durationMs);
-      const eased = 1 - Math.pow(1 - t, 2.2);
+      const eased = 1 - Math.pow(1 - t, 2.0);
       const pct = Math.min(100, Math.round(eased * 100));
       setProgress(pct);
 
@@ -64,8 +64,8 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
         setProgress(100);
         openTimer = window.setTimeout(() => {
           setPhase("opening");
-          doneTimer = window.setTimeout(() => setPhase("idle"), 660);
-        }, 110);
+          doneTimer = window.setTimeout(() => setPhase("idle"), 920);
+        }, 320);
       }
     };
 
@@ -74,7 +74,7 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPhase("opening");
-        doneTimer = window.setTimeout(() => setPhase("idle"), 660);
+        doneTimer = window.setTimeout(() => setPhase("idle"), 920);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -96,7 +96,7 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
     <SplitDoorOverlay
       isOpening={phase === "opening"}
       progress={progress}
-      duration={0.6}
+      duration={0.85}
       zIndexClass="z-[90]"
       role="status"
       ariaLabel={`Opening ${meta.title} ${progress}%`}
