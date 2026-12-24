@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
@@ -39,6 +39,8 @@ export function Navbar({
   const [activeSection, setActiveSection] = useState("overview");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const clickLockedRef = useRef<boolean>(false);
+  const lockTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const sections = [
@@ -51,41 +53,80 @@ export function Navbar({
       "experience",
       "contact",
     ];
-    const elements = sections
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
 
-    if (elements.length === 0) return;
+    const lockBriefly = () => {
+      clickLockedRef.current = true;
+      if (lockTimerRef.current !== null) {
+        window.clearTimeout(lockTimerRef.current);
+      }
+      lockTimerRef.current = window.setTimeout(() => {
+        clickLockedRef.current = false;
+      }, 800);
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          const id = visible[0].target.id;
-          setActiveSection(id === "what-i-build" ? "overview" : id);
-        }
-      },
-      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-
-    const handleScroll = () => {
+    const updateActiveAndProgress = () => {
+      const scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (docHeight > 0) {
-        setScrollProgress(Math.min(1, Math.max(0, window.scrollY / docHeight)));
+        setScrollProgress(Math.min(1, Math.max(0, scrollY / docHeight)));
+      }
+
+      if (clickLockedRef.current) return;
+
+      // If near the very bottom of the page, always highlight Contact
+      if (docHeight > 0 && scrollY >= docHeight - 80) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const triggerLine = Math.max(120, window.innerHeight * 0.3);
+      let current = "overview";
+
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerLine) {
+          current = id === "what-i-build" ? "overview" : id;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
+    const handleHashChange = () => {
+      const hashId = window.location.hash.replace("#", "").trim();
+      if (NAV_TABS.some((t) => t.id === hashId)) {
+        setActiveSection(hashId);
+        lockBriefly();
       }
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    updateActiveAndProgress();
+    window.addEventListener("scroll", updateActiveAndProgress, { passive: true });
+    window.addEventListener("resize", updateActiveAndProgress, { passive: true });
+    window.addEventListener("hashchange", handleHashChange);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScroll);
+      if (lockTimerRef.current !== null) {
+        window.clearTimeout(lockTimerRef.current);
+      }
+      window.removeEventListener("scroll", updateActiveAndProgress);
+      window.removeEventListener("resize", updateActiveAndProgress);
+      window.removeEventListener("hashchange", handleHashChange);
     };
   }, []);
+
+  const handleNavClick = (id: string) => {
+    setActiveSection(id);
+    clickLockedRef.current = true;
+    if (lockTimerRef.current !== null) {
+      window.clearTimeout(lockTimerRef.current);
+    }
+    lockTimerRef.current = window.setTimeout(() => {
+      clickLockedRef.current = false;
+    }, 800);
+  };
 
   const ringRadius = 8.5;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -132,6 +173,7 @@ export function Navbar({
                 <Link
                   key={tab.id}
                   href={tab.href}
+                  onClick={() => handleNavClick(tab.id)}
                   className={cn(
                     "relative px-2 xl:px-3.5 py-1.5 font-sans text-xs font-medium rounded-lg transition-colors whitespace-nowrap text-center",
                     isActive
@@ -275,7 +317,10 @@ export function Navbar({
                   <Link
                     key={tab.id}
                     href={tab.href}
-                    onClick={() => setDrawerOpen(false)}
+                    onClick={() => {
+                      handleNavClick(tab.id);
+                      setDrawerOpen(false);
+                    }}
                     className={cn(
                       "px-3 py-2 rounded-lg border font-mono text-xs transition-colors",
                       activeSection === tab.id
