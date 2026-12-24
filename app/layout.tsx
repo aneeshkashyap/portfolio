@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"], display: "swap" });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"], display: "swap" });
 
 const siteSummary =
   "Third-year Computer Science student focused on Data Analytics, with hands-on experience in Python, SQL, Pandas, NumPy, Exploratory Data Analysis (EDA), and Data Visualization. Developed data-driven projects involving Ola/Uber cancellation analysis, Delhi weather and AQI trends, sports footwear sales and consumer behavior, and ICC T20 World Cup 2024 cricket analytics. Skilled in data cleaning, preprocessing, statistical analysis, trend identification, visualization, and extracting actionable insights from datasets. Experienced in building interactive dashboards and AI assisted development workflows using Claude Code and Antigravity, leveraging rapid prototyping and vibe-coding to accelerate project development.";
@@ -64,12 +58,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200 transition-colors duration-300"
+        className="min-h-full flex flex-col selection:bg-lime-400/20 selection:text-lime-100 transition-colors duration-300"
       >
         <Providers>{children}</Providers>
       </body>
