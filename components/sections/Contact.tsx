@@ -49,10 +49,16 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
     window.setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const mailtoFallbackHref = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
+  const gmailComposeHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    personalInfo.email
+  )}&su=${encodeURIComponent(
     `Portfolio Inquiry from ${formName.trim() || "Visitor"}`
   )}&body=${encodeURIComponent(
     `${formMessage.trim()}${formEmail.trim() ? `\n\nReply to: ${formEmail.trim()}` : ""}`
+  )}`;
+
+  const gmailDirectHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    personalInfo.email
   )}`;
 
   const handleSend = async (e: React.FormEvent) => {
@@ -114,7 +120,7 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
     } catch (err) {
       const fallbackMsg =
         err instanceof Error ? err.message : "Network error while sending message.";
-      setErrorMsg(`${fallbackMsg} You can also use the mail app link below.`);
+      setErrorMsg(`${fallbackMsg} You can also open Google Gmail below.`);
     } finally {
       setSending(false);
     }
@@ -123,9 +129,9 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
   const copyRows = [
     {
       key: "email",
-      label: "Direct Email",
+      label: "Direct Email (Gmail)",
       value: personalInfo.email,
-      href: `mailto:${personalInfo.email}`,
+      href: gmailDirectHref,
       icon: <Mail size={15} className="text-[var(--green)]" />,
     },
     {
@@ -343,11 +349,13 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
                     >
                       <p>{errorMsg}</p>
                       <a
-                        href={mailtoFallbackHref}
+                        href={gmailComposeHref}
+                        target="_blank"
+                        rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline"
                       >
                         <Mail size={12} />
-                        Open Mail App instead
+                        Open Google Gmail instead
                       </a>
                     </div>
                   )}
@@ -378,11 +386,13 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
                     </Button>
 
                     <a
-                      href={mailtoFallbackHref}
+                      href={gmailComposeHref}
+                      target="_blank"
+                      rel="noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--border-strong)] font-mono text-xs text-[var(--text-1)] hover:text-[var(--text-0)] transition-colors"
                     >
                       <Mail size={13} />
-                      Mail App
+                      Open Gmail
                     </a>
                   </div>
                 </form>
