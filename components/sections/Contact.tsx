@@ -61,7 +61,7 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
     personalInfo.email
   )}`;
 
-  const handleSend = async (e: React.FormEvent) => {
+  const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     setSentSuccess(false);
 
@@ -81,48 +81,14 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
     setErrorMsg(null);
     setSending(true);
 
-    try {
-      const response = await fetch(`https://formsubmit.co/ajax/${personalInfo.email}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: formName.trim(),
-          email: formEmail.trim(),
-          message: formMessage.trim(),
-          _subject: `Portfolio Inquiry from ${formName.trim()}`,
-          _replyto: formEmail.trim(),
-          _template: "table",
-        }),
-      });
+    const popup = window.open(gmailComposeHref, "_blank", "noopener,noreferrer");
+    setSending(false);
+    setSentSuccess(true);
 
-      const data = await response.json().catch(() => null);
-      const isOk =
-        response.ok &&
-        data &&
-        (data.success === true || data.success === "true");
-
-      if (!isOk) {
-        throw new Error(
-          typeof data?.message === "string" && data.message.trim()
-            ? data.message
-            : "Could not deliver message right now."
-        );
-      }
-
-      setSentSuccess(true);
-      setFormName("");
-      setFormEmail("");
-      setFormMessage("");
-      pushToast(`Message sent to ${personalInfo.email}`, "success");
-    } catch (err) {
-      const fallbackMsg =
-        err instanceof Error ? err.message : "Network error while sending message.";
-      setErrorMsg(`${fallbackMsg} You can also open Google Gmail below.`);
-    } finally {
-      setSending(false);
+    if (popup) {
+      pushToast("Opened Google Gmail with your message prefilled", "success");
+    } else {
+      pushToast("Use the Open Gmail button below if popup was blocked", "info");
     }
   };
 
@@ -268,9 +234,9 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-0)] p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between font-mono text-xs border-b border-[var(--border)] pb-2.5 gap-2">
                   <span className="text-[var(--accent)] font-semibold truncate">
-                    Send Message → {personalInfo.email}
+                    Send via Gmail → {personalInfo.email}
                   </span>
-                  <span className="text-[10px] text-[var(--text-2)] shrink-0">Direct Email</span>
+                  <span className="text-[10px] text-[var(--text-2)] shrink-0">Google Gmail</span>
                 </div>
 
                 <form onSubmit={handleSend} noValidate className="space-y-4">
@@ -367,7 +333,8 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
                     >
                       <Check size={14} className="shrink-0 mt-0.5" />
                       <span>
-                        Delivered to <strong>{personalInfo.email}</strong>. I&apos;ll reply soon.
+                        Google Gmail compose opened with your message to{" "}
+                        <strong>{personalInfo.email}</strong>. Click Send in Gmail to deliver.
                       </span>
                     </div>
                   )}
@@ -382,7 +349,7 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
                       className="flex-1 min-w-[180px]"
                     >
                       <Send size={14} />
-                      {sending ? "Sending..." : "Send Message"}
+                      Send via Gmail
                     </Button>
 
                     <a
