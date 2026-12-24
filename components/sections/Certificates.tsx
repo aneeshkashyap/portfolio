@@ -123,7 +123,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
   return (
     <section
       id="certificates"
-      className="relative z-10 w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10"
+      className="relative z-10 w-full py-16 px-4 sm:px-6 lg:px-8 xl:pl-8 xl:pr-16 2xl:pl-10 2xl:pr-20"
     >
       <SectionHeader
         index="05"

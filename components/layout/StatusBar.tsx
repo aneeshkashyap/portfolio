@@ -33,7 +33,7 @@ export function StatusBar({ activeSection }: StatusBarProps) {
       aria-label="Workstation status bar"
       className="fixed bottom-0 left-0 right-0 z-40 h-7 border-t border-[var(--border)] bg-[var(--bg-0)]/95 backdrop-blur-md font-mono text-[10px] sm:text-[11px] text-[var(--text-1)]"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-3">
+      <div className="w-full px-3 sm:px-5 h-full flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex items-center gap-1.5 text-[var(--green)] font-semibold whitespace-nowrap">
             <span className="relative flex h-2 w-2">

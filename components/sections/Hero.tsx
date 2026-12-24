@@ -94,7 +94,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
   return (
     <section
       id="overview"
-      className="relative z-10 w-full max-w-7xl mx-auto pt-24 sm:pt-28 pb-14 px-4 sm:px-6 lg:px-10"
+      className="relative z-10 w-full pt-24 sm:pt-28 pb-14 px-4 sm:px-6 lg:px-8 xl:pl-8 xl:pr-16 2xl:pl-10 2xl:pr-20"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column */}
@@ -122,7 +122,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
               <Typewriter phrases={ROTATING_ROLES} />
             </div>
 
-            <p className="text-sm sm:text-base text-[var(--text-1)] leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-[var(--text-1)] leading-relaxed max-w-3xl">
               {renderHighlightedBio(personalInfo.bio)}
             </p>
 

@@ -29,7 +29,7 @@ export function Footer() {
 
   return (
     <footer className="relative z-10 w-full border-t border-[var(--border)] bg-[var(--bg-0)]/90 backdrop-blur-md font-mono text-xs text-[var(--text-2)] pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:pl-8 xl:pr-16 2xl:pl-10 2xl:pr-20 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Identity: Name, Role, College */}
         <div className="text-center sm:text-left space-y-1">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
