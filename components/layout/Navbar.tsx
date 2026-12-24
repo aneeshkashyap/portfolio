@@ -136,36 +136,37 @@ export function Navbar({
     <>
       <ScrollProgress progress={scrollProgress} />
 
-      <header className="fixed top-2.5 inset-x-3 sm:inset-x-5 z-40 rounded-2xl bg-[var(--bg-0)]/88 backdrop-blur-xl border border-[var(--border)] shadow-[var(--elevated-shadow)] transition-colors">
-        <div className="w-full px-3 sm:px-5 h-14 flex items-center justify-between gap-3 min-w-0">
-          {/* Brand + Live Status Pill */}
-          <div className="flex items-center gap-2 shrink-0 min-w-0">
+      <header className="fixed top-0 inset-x-0 z-40 bg-[var(--bg-0)]/75 backdrop-blur-md transition-colors">
+        <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 min-w-0">
+          {/* Brand + Compact Live Status Dot */}
+          <div className="flex items-center gap-2.5 shrink-0 min-w-0">
             <Link
               href="/"
-              className="flex items-center gap-2 group shrink-0"
+              className="flex items-center gap-2.5 group shrink-0"
               aria-label="Aneesh Kashyap home"
             >
-              <div className="w-8 h-8 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center font-heading font-bold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-full border border-[var(--green)]/35 bg-[var(--green)]/12 text-[var(--green)] flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-transform group-hover:scale-105">
                 AK
               </div>
-              <span className="font-mono font-bold text-xs sm:text-sm tracking-tight text-[var(--text-0)] whitespace-nowrap">
+              <span className="font-mono font-semibold text-xs sm:text-sm tracking-wide text-[var(--text-0)] whitespace-nowrap">
                 ANEESH
               </span>
             </Link>
 
-            <span className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--green)]/35 bg-[var(--green)]/10 font-mono text-[10px] font-medium text-[var(--green)] whitespace-nowrap shrink-0">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--green)] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--green)]" />
-              </span>
-              Open to internships
+            <span
+              className="relative hidden sm:inline-flex h-2 w-2 shrink-0"
+              title="Open to internships"
+              aria-label="Open to internships"
+            >
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--green)] opacity-60" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--green)]" />
             </span>
           </div>
 
-          {/* Primary Navigation */}
+          {/* Primary Navigation — Segmented Center Dock */}
           <nav
             aria-label="Primary sections"
-            className="hidden lg:flex flex-1 items-center justify-evenly gap-1 mx-2 xl:mx-4 px-2 py-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]/85 min-w-0"
+            className="hidden lg:flex items-center gap-0.5 p-1 rounded-full border border-[var(--border)] bg-[var(--bg-1)]/80 backdrop-blur-md shadow-[var(--elevated-shadow)] min-w-0"
           >
             {NAV_TABS.map((tab) => {
               const isActive = activeSection === tab.id;
@@ -175,24 +176,24 @@ export function Navbar({
                   href={tab.href}
                   onClick={() => handleNavClick(tab.id)}
                   className={cn(
-                    "relative px-2 xl:px-3.5 py-1.5 font-sans text-xs font-medium rounded-lg transition-colors whitespace-nowrap text-center",
+                    "relative px-3 xl:px-3.5 py-1.5 font-sans text-xs font-medium rounded-full transition-colors whitespace-nowrap text-center",
                     isActive
                       ? "text-[var(--green)] font-semibold"
                       : "text-[var(--text-1)] hover:text-[var(--text-0)]"
                   )}
                 >
-                  {tab.label}
                   {isActive && (
                     <motion.span
-                      layoutId="nav-active-underline"
+                      layoutId="nav-active-pill"
                       transition={
                         reducedMotion
                           ? { duration: 0 }
                           : { type: "spring", stiffness: 420, damping: 32 }
                       }
-                      className="absolute left-2 right-2 -bottom-0.5 h-[2px] rounded-full bg-[var(--green)]"
+                      className="absolute inset-0 rounded-full bg-[var(--green)]/14 border border-[var(--green)]/25"
                     />
                   )}
+                  <span className="relative z-10">{tab.label}</span>
                 </Link>
               );
             })}
@@ -203,14 +204,12 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenCommandPalette}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--green)]/50 text-[var(--text-1)] hover:text-[var(--text-0)] font-mono text-[11px] transition-colors shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--border)] text-[var(--text-1)] hover:text-[var(--text-0)] hover:border-[var(--green)]/40 font-mono text-[11px] transition-colors shrink-0"
               aria-label="Open command palette"
               title="Command Palette (Ctrl/Cmd + K)"
             >
-              <Search size={13} className="text-[var(--green)]" />
-              <kbd className="px-1 py-0.5 text-[10px] rounded bg-[var(--bg-0)] border border-[var(--border)] text-[var(--text-1)]">
-                ⌘K
-              </kbd>
+              <Search size={13} />
+              <span>⌘K</span>
             </button>
 
             <a
@@ -218,36 +217,36 @@ export function Navbar({
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub profile"
-              className="hidden xl:inline-flex p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--green)] hover:border-[var(--green)]/40 transition-colors shrink-0"
+              className="hidden xl:inline-flex p-2 rounded-full text-[var(--text-1)] hover:text-[var(--text-0)] hover:bg-[var(--bg-1)] transition-colors shrink-0"
             >
-              <GithubIcon size={14} />
+              <GithubIcon size={15} />
             </a>
             <a
               href={personalInfo.linkedin}
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn profile"
-              className="hidden xl:inline-flex p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors shrink-0"
+              className="hidden xl:inline-flex p-2 rounded-full text-[var(--text-1)] hover:text-[var(--text-0)] hover:bg-[var(--bg-1)] transition-colors shrink-0"
             >
-              <LinkedinIcon size={14} />
+              <LinkedinIcon size={15} />
             </a>
 
-            {/* Resume + ATS 94% Mini-Gauge Badge */}
+            {/* Resume · 94% Pill with Mini Gauge */}
             <button
               type="button"
               onClick={onOpenAtsScore}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--green)]/35 bg-[var(--green)]/10 hover:bg-[var(--green)]/20 text-[var(--green)] font-mono text-[11px] font-semibold transition-colors tabular-nums whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--green)]/30 bg-[var(--green)]/12 hover:bg-[var(--green)]/20 text-[var(--green)] font-mono text-xs font-medium transition-colors tabular-nums whitespace-nowrap shrink-0"
               title="Inspect Resume & ATS 94% Diagnostic"
             >
-              <svg width="16" height="16" viewBox="0 0 22 22" className="-rotate-90 shrink-0" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 22 22" className="-rotate-90 shrink-0" aria-hidden="true">
                 <circle
                   cx="11"
                   cy="11"
                   r={ringRadius}
                   fill="none"
                   stroke="currentColor"
-                  strokeOpacity="0.2"
-                  strokeWidth="2.4"
+                  strokeOpacity="0.22"
+                  strokeWidth="2.6"
                 />
                 <motion.circle
                   cx="11"
@@ -255,7 +254,7 @@ export function Navbar({
                   r={ringRadius}
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.4"
+                  strokeWidth="2.6"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
                   initial={{ strokeDashoffset: reducedMotion ? strokeDashoffset : ringCircumference }}
@@ -263,8 +262,7 @@ export function Navbar({
                   transition={{ duration: reducedMotion ? 0 : 0.9, ease: [0.16, 1, 0.3, 1] }}
                 />
               </svg>
-              <span className="hidden xl:inline">Resume · </span>
-              <span>ATS 94%</span>
+              <span>Resume · 94%</span>
             </button>
 
             {mounted && (
@@ -272,9 +270,9 @@ export function Navbar({
                 type="button"
                 onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
                 aria-label="Toggle color theme"
-                className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--blue)] hover:border-[var(--blue)]/40 transition-colors shrink-0"
+                className="p-2 rounded-full text-[var(--text-1)] hover:text-[var(--text-0)] hover:bg-[var(--bg-1)] transition-colors shrink-0"
               >
-                {resolvedTheme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+                {resolvedTheme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
               </button>
             )}
 
@@ -283,7 +281,7 @@ export function Navbar({
               onClick={() => setDrawerOpen((prev) => !prev)}
               aria-label={drawerOpen ? "Close navigation drawer" : "Open navigation drawer"}
               aria-expanded={drawerOpen}
-              className="lg:hidden p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-0)] shrink-0"
+              className="lg:hidden p-2 rounded-full border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-0)] shrink-0"
             >
               {drawerOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
