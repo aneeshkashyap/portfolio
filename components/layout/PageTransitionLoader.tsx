@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { useReducedMotionSafe } from "@/lib/hooks";
+import { SplitDoorOverlay } from "./SplitDoorOverlay";
 
 interface PageTransitionLoaderProps {
   pageKey: string;
@@ -43,7 +43,7 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
     let rafId = 0;
     let openTimer = 0;
     let doneTimer = 0;
-    const durationMs = 440;
+    const durationMs = 460;
     const start = performance.now();
 
     const showTimer = window.setTimeout(() => {
@@ -64,8 +64,8 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
         setProgress(100);
         openTimer = window.setTimeout(() => {
           setPhase("opening");
-          doneTimer = window.setTimeout(() => setPhase("idle"), 620);
-        }, 90);
+          doneTimer = window.setTimeout(() => setPhase("idle"), 660);
+        }, 110);
       }
     };
 
@@ -74,7 +74,7 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPhase("opening");
-        doneTimer = window.setTimeout(() => setPhase("idle"), 620);
+        doneTimer = window.setTimeout(() => setPhase("idle"), 660);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -90,87 +90,48 @@ export function PageTransitionLoader({ pageKey }: PageTransitionLoaderProps) {
 
   if (reducedMotion || phase === "idle") return null;
 
-  const isOpening = phase === "opening";
   const meta = PAGE_META[pageKey] ?? { title: pageKey, subtitle: "Opening page" };
 
   return (
-    <div
-      onClick={() => setPhase("opening")}
+    <SplitDoorOverlay
+      isOpening={phase === "opening"}
+      progress={progress}
+      duration={0.6}
+      zIndexClass="z-[90]"
       role="status"
-      aria-live="polite"
-      aria-label={`Opening ${meta.title} ${progress}%`}
-      className="fixed inset-0 z-[90] flex overflow-hidden cursor-pointer select-none"
-      style={{ pointerEvents: isOpening ? "none" : "auto" }}
+      ariaLabel={`Opening ${meta.title} ${progress}%`}
+      onDismiss={() => setPhase("opening")}
     >
-      {/* Left Door Panel */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ x: "0%" }}
-        animate={{ x: isOpening ? "-100%" : "0%" }}
-        transition={{ duration: 0.58, ease: [0.76, 0, 0.24, 1] }}
-        className="w-1/2 h-full bg-[var(--bg-0)] border-r border-[var(--border-strong)] relative"
-      >
-        <div
-          className={`absolute right-0 inset-y-0 w-[1px] transition-opacity duration-150 ${
-            progress >= 90 || isOpening ? "bg-[var(--accent)] opacity-100" : "opacity-0"
-          }`}
-        />
-      </motion.div>
+      <div className="space-y-5">
+        <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-2)]">
+          <span className="inline-flex items-center gap-2 uppercase tracking-widest">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+            {meta.title}
+          </span>
+          <span className="tabular-nums text-[var(--text-2)]">
+            /{pageKey === "overview" ? "" : pageKey}
+          </span>
+        </div>
 
-      {/* Right Door Panel */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ x: "0%" }}
-        animate={{ x: isOpening ? "100%" : "0%" }}
-        transition={{ duration: 0.58, ease: [0.76, 0, 0.24, 1] }}
-        className="w-1/2 h-full bg-[var(--bg-0)] border-l border-[var(--border-strong)] relative"
-      >
-        <div
-          className={`absolute left-0 inset-y-0 w-[1px] transition-opacity duration-150 ${
-            progress >= 90 || isOpening ? "bg-[var(--accent)] opacity-100" : "opacity-0"
-          }`}
-        />
-      </motion.div>
-
-      {/* Centered Label & 0% → 100% Bar */}
-      <motion.div
-        initial={{ opacity: 1, scale: 1 }}
-        animate={{ opacity: isOpening ? 0 : 1, scale: isOpening ? 0.96 : 1 }}
-        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        onClick={(e) => e.stopPropagation()}
-        className="fixed inset-0 flex items-center justify-center p-6 pointer-events-none"
-      >
-        <div className="w-full max-w-sm space-y-5 pointer-events-auto">
-          <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-2)]">
-            <span className="inline-flex items-center gap-2 uppercase tracking-widest">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-              {meta.title}
+        <div className="space-y-2.5">
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="font-heading text-6xl font-bold tracking-tighter text-[var(--text-0)] tabular-nums leading-none">
+              {progress}
+              <span className="text-[var(--accent)]">%</span>
             </span>
-            <span className="tabular-nums text-[var(--text-2)]">
-              /{pageKey === "overview" ? "" : pageKey}
+            <span className="font-mono text-xs text-[var(--text-2)] text-right">
+              {progress < 92 ? meta.subtitle : "Unlocking"}
             </span>
           </div>
 
-          <div className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="font-heading text-6xl font-bold tracking-tighter text-[var(--text-0)] tabular-nums leading-none">
-                {progress}
-                <span className="text-[var(--accent)]">%</span>
-              </span>
-              <span className="font-mono text-xs text-[var(--text-2)] text-right">
-                {progress < 92 ? meta.subtitle : "Opening"}
-              </span>
-            </div>
-
-            <div className="h-[2px] w-full bg-[var(--bg-2)] overflow-hidden rounded-full">
-              <div
-                className="h-full bg-[var(--accent)] rounded-full"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
+          <div className="h-[2px] w-full bg-[var(--bg-2)] overflow-hidden rounded-full">
+            <div
+              className="h-full bg-[var(--accent)] rounded-full"
+              style={{ width: `${progress}%` }}
+            />
           </div>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </SplitDoorOverlay>
   );
 }
