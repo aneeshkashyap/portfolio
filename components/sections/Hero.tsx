@@ -328,7 +328,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                       }`}
                     >
                       <Terminal size={10} />
-                      pipeline.cli
+                      pipeline
                     </button>
                     <button
                       type="button"
@@ -340,7 +340,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                       }`}
                     >
                       <BarChart3 size={10} />
-                      telemetry.viz
+                      telemetry
                     </button>
                   </div>
                 </div>

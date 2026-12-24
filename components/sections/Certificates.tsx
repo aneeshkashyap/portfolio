@@ -185,7 +185,6 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                 {/* Header strip */}
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-[var(--text-2)] truncate">{cert.id}.cert</span>
                     {/* Holographic verified badge */}
                     <span className="relative overflow-hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#00F5A0]/40 bg-gradient-to-r from-[#00F5A0]/15 via-[#38BDF8]/20 to-[#00F5A0]/15 text-[var(--green)] text-[10px] font-semibold">
                       <Check size={10} />

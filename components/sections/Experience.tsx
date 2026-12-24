@@ -211,8 +211,7 @@ export function Experience() {
           </span>
 
           <GlowCard>
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
-              <span className="text-[var(--text-2)]">education_transcript.json</span>
+            <div className="flex items-center justify-end gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
               <Badge category="data" className="text-[10px] py-0.5">
                 SEMESTER 5 / 8
               </Badge>
