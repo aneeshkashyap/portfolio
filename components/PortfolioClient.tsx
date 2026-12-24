@@ -11,6 +11,7 @@ import { WorkstationBackground } from "@/components/layout/WorkstationBackground
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BootIntro } from "@/components/layout/BootIntro";
+import { PageTransitionLoader } from "@/components/layout/PageTransitionLoader";
 import { Hero } from "@/components/sections/Hero";
 import { Competencies } from "@/components/sections/Competencies";
 import { Projects } from "@/components/sections/Projects";
@@ -209,6 +210,7 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
         Skip to main content
       </a>
       <BootIntro />
+      <PageTransitionLoader pageKey={page} />
       <WorkstationBackground />
 
       <Navbar
