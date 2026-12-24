@@ -124,7 +124,7 @@ export function Navbar({
           {/* Primary Navigation */}
           <nav
             aria-label="Primary sections"
-            className="hidden lg:flex items-center gap-0.5 px-1 py-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]/85 min-w-0"
+            className="hidden lg:flex flex-1 items-center justify-evenly gap-1 mx-2 xl:mx-4 px-2 py-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]/85 min-w-0"
           >
             {NAV_TABS.map((tab) => {
               const isActive = activeSection === tab.id;
@@ -133,7 +133,7 @@ export function Navbar({
                   key={tab.id}
                   href={tab.href}
                   className={cn(
-                    "relative px-2 xl:px-3 py-1.5 font-sans text-xs font-medium rounded-lg transition-colors whitespace-nowrap",
+                    "relative px-2 xl:px-3.5 py-1.5 font-sans text-xs font-medium rounded-lg transition-colors whitespace-nowrap text-center",
                     isActive
                       ? "text-[var(--green)] font-semibold"
                       : "text-[var(--text-1)] hover:text-[var(--text-0)]"
