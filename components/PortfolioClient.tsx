@@ -13,6 +13,7 @@ import { Footer } from "@/components/layout/Footer";
 import { BootIntro } from "@/components/layout/BootIntro";
 import { PageTransitionLoader } from "@/components/layout/PageTransitionLoader";
 import { Hero } from "@/components/sections/Hero";
+import { AnalystSnapshot } from "@/components/sections/AnalystSnapshot";
 import { Competencies } from "@/components/sections/Competencies";
 import { Projects } from "@/components/sections/Projects";
 import { Stack } from "@/components/sections/Stack";
@@ -232,6 +233,7 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
           {page === "overview" && (
             <>
               <Hero onOpenResume={handleOpenResume} onOpenAtsScore={handleOpenAtsScore} />
+              <AnalystSnapshot />
               <Competencies onSelectToolFilter={handleSelectToolFromCompetencies} />
             </>
           )}

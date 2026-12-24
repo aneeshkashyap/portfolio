@@ -36,8 +36,10 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
   const { pushToast } = useToast();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [formName, setFormName] = useState("");
+  const [formEmail, setFormEmail] = useState("");
   const [formMessage, setFormMessage] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sentSuccess, setSentSuccess] = useState<boolean>(false);
   const [sending, setSending] = useState(false);
 
   const handleCopy = (value: string, field: string) => {
@@ -47,27 +49,75 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
     window.setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const handleSend = (e: React.FormEvent) => {
+  const mailtoFallbackHref = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
+    `Portfolio Inquiry from ${formName.trim() || "Visitor"}`
+  )}&body=${encodeURIComponent(
+    `${formMessage.trim()}${formEmail.trim() ? `\n\nReply to: ${formEmail.trim()}` : ""}`
+  )}`;
+
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSentSuccess(false);
+
     if (!formName.trim()) {
       setErrorMsg("Please enter your name or organization.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formEmail.trim())) {
+      setErrorMsg("Please enter a valid email address so I can reply.");
       return;
     }
     if (formMessage.trim().length < 8) {
       setErrorMsg("Please enter a short message (at least 8 characters).");
       return;
     }
+
     setErrorMsg(null);
     setSending(true);
-    const mailto = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
-      `Inquiry from ${formName.trim()}`
-    )}&body=${encodeURIComponent(formMessage.trim())}`;
 
-    window.setTimeout(() => {
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${personalInfo.email}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: formName.trim(),
+          email: formEmail.trim(),
+          message: formMessage.trim(),
+          _subject: `Portfolio Inquiry from ${formName.trim()}`,
+          _replyto: formEmail.trim(),
+          _template: "table",
+        }),
+      });
+
+      const data = await response.json().catch(() => null);
+      const isOk =
+        response.ok &&
+        data &&
+        (data.success === true || data.success === "true");
+
+      if (!isOk) {
+        throw new Error(
+          typeof data?.message === "string" && data.message.trim()
+            ? data.message
+            : "Could not deliver message right now."
+        );
+      }
+
+      setSentSuccess(true);
+      setFormName("");
+      setFormEmail("");
+      setFormMessage("");
+      pushToast(`Message sent to ${personalInfo.email}`, "success");
+    } catch (err) {
+      const fallbackMsg =
+        err instanceof Error ? err.message : "Network error while sending message.";
+      setErrorMsg(`${fallbackMsg} You can also use the mail app link below.`);
+    } finally {
       setSending(false);
-      window.open(mailto, "_blank");
-      pushToast("opening mail client with prefilled dispatch", "success");
-    }, 350);
+    }
   };
 
   const copyRows = [
@@ -207,74 +257,134 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
               </div>
             </div>
 
-            {/* Right: CLI Quick Dispatch Form */}
+            {/* Right: Direct Email Form connected to ksaneeshkashyap@gmail.com */}
             <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-0)]/95 p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between font-mono text-xs border-b border-[var(--border)] pb-2.5">
-                  <span className="text-[var(--green)]">$ send_message --to {personalInfo.email}</span>
-                  <span className="text-[10px] text-[var(--text-2)]">mailto CLI</span>
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-0)] p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between font-mono text-xs border-b border-[var(--border)] pb-2.5 gap-2">
+                  <span className="text-[var(--accent)] font-semibold truncate">
+                    Send Message → {personalInfo.email}
+                  </span>
+                  <span className="text-[10px] text-[var(--text-2)] shrink-0">Direct Email</span>
                 </div>
 
-                <form onSubmit={handleSend} noValidate className="space-y-4 font-mono">
-                  <div>
-                    <label htmlFor="contact-name" className="block text-xs text-[var(--blue)] mb-1.5">
-                      --name <span className="text-[var(--text-2)] font-normal">(Name or Organization)</span>
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      placeholder="Alex (Engineering Manager)"
-                      value={formName}
-                      onChange={(e) => {
-                        setFormName(e.target.value);
-                        if (errorMsg) setErrorMsg(null);
-                      }}
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)] transition-all"
-                    />
+                <form onSubmit={handleSend} noValidate className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="contact-name" className="block font-mono text-xs text-[var(--text-1)] mb-1.5">
+                        Name <span className="text-[var(--text-2)]">(or Org)</span>
+                      </label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        required
+                        placeholder="Alex (Recruiter)"
+                        value={formName}
+                        onChange={(e) => {
+                          setFormName(e.target.value);
+                          if (errorMsg) setErrorMsg(null);
+                          if (sentSuccess) setSentSuccess(false);
+                        }}
+                        className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-email" className="block font-mono text-xs text-[var(--text-1)] mb-1.5">
+                        Your Email
+                      </label>
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="alex@company.com"
+                        value={formEmail}
+                        onChange={(e) => {
+                          setFormEmail(e.target.value);
+                          if (errorMsg) setErrorMsg(null);
+                          if (sentSuccess) setSentSuccess(false);
+                        }}
+                        className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+                      />
+                    </div>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label htmlFor="contact-message" className="text-xs text-[var(--blue)]">
-                        --message <span className="text-[var(--text-2)] font-normal">(Inquiry)</span>
+                      <label htmlFor="contact-message" className="font-mono text-xs text-[var(--text-1)]">
+                        Message
                       </label>
-                      <span className="text-[10px] text-[var(--text-2)] tabular-nums">
+                      <span className="font-mono text-[10px] text-[var(--text-2)] tabular-nums">
                         {formMessage.length} / {MAX_MESSAGE_CHARS}
                       </span>
                     </div>
                     <textarea
                       id="contact-message"
+                      name="message"
                       required
                       rows={4}
                       maxLength={MAX_MESSAGE_CHARS}
-                      placeholder="Hi Aneesh, we reviewed your Ola/Uber EDA & portfolio and would like to discuss..."
+                      placeholder="Hi Aneesh, we reviewed your portfolio and would like to discuss..."
                       value={formMessage}
                       onChange={(e) => {
                         setFormMessage(e.target.value);
                         if (errorMsg) setErrorMsg(null);
+                        if (sentSuccess) setSentSuccess(false);
                       }}
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)] transition-all resize-none"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
                     />
                   </div>
 
                   {errorMsg && (
-                    <p role="alert" className="text-xs text-[var(--blue)] font-mono">
-                      ! {errorMsg}
-                    </p>
+                    <div
+                      role="alert"
+                      className="p-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-1)] space-y-2 text-xs font-mono text-[var(--text-0)]"
+                    >
+                      <p>{errorMsg}</p>
+                      <a
+                        href={mailtoFallbackHref}
+                        className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline"
+                      >
+                        <Mail size={12} />
+                        Open Mail App instead
+                      </a>
+                    </div>
                   )}
 
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    loading={sending}
-                    showArrow={!sending}
-                    className="w-full"
-                  >
-                    <Send size={14} />
-                    {sending ? "Preparing Dispatch..." : "Launch Mail Client"}
-                  </Button>
+                  {sentSuccess && (
+                    <div
+                      role="status"
+                      className="p-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] flex items-start gap-2 text-xs font-mono text-[var(--accent)]"
+                    >
+                      <Check size={14} className="shrink-0 mt-0.5" />
+                      <span>
+                        Delivered to <strong>{personalInfo.email}</strong>. I&apos;ll reply soon.
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="lg"
+                      loading={sending}
+                      showArrow={!sending}
+                      className="flex-1 min-w-[180px]"
+                    >
+                      <Send size={14} />
+                      {sending ? "Sending..." : "Send Message"}
+                    </Button>
+
+                    <a
+                      href={mailtoFallbackHref}
+                      className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--border-strong)] font-mono text-xs text-[var(--text-1)] hover:text-[var(--text-0)] transition-colors"
+                    >
+                      <Mail size={13} />
+                      Mail App
+                    </a>
+                  </div>
                 </form>
               </div>
             </div>
