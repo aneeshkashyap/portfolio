@@ -19,13 +19,16 @@ const DATASETS = [
   { label: "T20 WC 24", rows: "12,850", at: 92 },
 ];
 
+let bootAlreadyPlayed = false;
+
 export function BootIntro() {
   const reducedMotion = useReducedMotionSafe();
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => !bootAlreadyPlayed);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (reducedMotion || !visible) return;
+    bootAlreadyPlayed = true;
 
     let rafId = 0;
     let holdTimer = 0;

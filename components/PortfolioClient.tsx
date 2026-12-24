@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import Lenis from "lenis";
 import projects, { Project } from "@/data/projects";
 import certificatesData, { CertificateData } from "@/data/certificates";
@@ -9,8 +11,6 @@ import { WorkstationBackground } from "@/components/layout/WorkstationBackground
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BootIntro } from "@/components/layout/BootIntro";
-import { Minimap } from "@/components/layout/Minimap";
-import { DataCursor } from "@/components/cursor/DataCursor";
 import { Hero } from "@/components/sections/Hero";
 import { Competencies } from "@/components/sections/Competencies";
 import { Projects } from "@/components/sections/Projects";
@@ -19,6 +19,19 @@ import { Certificates } from "@/components/sections/Certificates";
 import { Experience } from "@/components/sections/Experience";
 import { Contact } from "@/components/sections/Contact";
 import { useHotkeys, useReducedMotionSafe } from "@/lib/hooks";
+
+export type PageRoute =
+  | "overview"
+  | "projects"
+  | "data-lab"
+  | "skills"
+  | "certificates"
+  | "experience"
+  | "contact";
+
+interface PortfolioClientProps {
+  page?: PageRoute;
+}
 
 const DataLab = dynamic(
   () => import("@/components/sections/DataLab").then((mod) => mod.DataLab),
@@ -63,7 +76,8 @@ const ResumeModal = dynamic(() => import("@/components/ResumeModal"), {
   ssr: false,
 });
 
-export default function PortfolioClient() {
+export default function PortfolioClient({ page = "overview" }: PortfolioClientProps) {
+  const router = useRouter();
   const reducedMotion = useReducedMotionSafe();
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [resumeTab, setResumeTab] = useState<"resume" | "ats-score">("resume");
@@ -159,14 +173,21 @@ export default function PortfolioClient() {
     setIsResumeOpen(true);
   }, []);
 
-  const handleSelectToolFromCompetencies = useCallback((tool: string) => {
-    setSelectedToolFilter(tool);
-    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+  const handleSelectToolFromCompetencies = useCallback(
+    (tool: string) => {
+      setSelectedToolFilter(tool);
+      if (page !== "projects") {
+        router.push("/projects");
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [page, router]
+  );
 
   const handleScrollToPlayground = useCallback(() => {
-    document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+    router.push("/data-lab");
+  }, [router]);
 
   const handleOpenCertificate = useCallback(
     (
@@ -188,9 +209,7 @@ export default function PortfolioClient() {
         Skip to main content
       </a>
       <BootIntro />
-      <DataCursor />
       <WorkstationBackground />
-      <Minimap />
 
       <Navbar
         onOpenResume={handleOpenResume}
@@ -198,38 +217,49 @@ export default function PortfolioClient() {
         onOpenCommandPalette={() => setIsPaletteOpen(true)}
       />
 
-      <main id="main-content" className="relative z-10 flex-1 w-full">
-        {/* 1. Overview / Hero */}
-        <Hero onOpenResume={handleOpenResume} onOpenAtsScore={handleOpenAtsScore} />
+      <main
+        id="main-content"
+        className={`relative z-10 flex-1 w-full ${page !== "overview" ? "pt-14 sm:pt-16" : ""}`}
+      >
+        <motion.div
+          key={page}
+          initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {page === "overview" && (
+            <>
+              <Hero onOpenResume={handleOpenResume} onOpenAtsScore={handleOpenAtsScore} />
+              <Competencies onSelectToolFilter={handleSelectToolFromCompetencies} />
+            </>
+          )}
 
-        {/* 2. Core Competencies */}
-        <Competencies onSelectToolFilter={handleSelectToolFromCompetencies} />
+          {page === "projects" && (
+            <Projects
+              selectedToolFilter={selectedToolFilter}
+              onClearToolFilter={() => setSelectedToolFilter(null)}
+              onSelectToolFilter={setSelectedToolFilter}
+              onOpenCaseStudy={openProjectCaseStudy}
+              onOpenPlayground={handleScrollToPlayground}
+              onOpenResume={handleOpenResume}
+              onOpenAtsScore={handleOpenAtsScore}
+            />
+          )}
 
-        {/* 3. Projects */}
-        <Projects
-          selectedToolFilter={selectedToolFilter}
-          onClearToolFilter={() => setSelectedToolFilter(null)}
-          onSelectToolFilter={setSelectedToolFilter}
-          onOpenCaseStudy={openProjectCaseStudy}
-          onOpenPlayground={handleScrollToPlayground}
-          onOpenResume={handleOpenResume}
-          onOpenAtsScore={handleOpenAtsScore}
-        />
+          {page === "data-lab" && <DataLab />}
 
-        {/* 4. Interactive Data Lab */}
-        <DataLab />
+          {page === "skills" && <Stack onOpenProject={openProjectCaseStudy} />}
 
-        {/* 5. Technical Stack */}
-        <Stack onOpenProject={openProjectCaseStudy} />
+          {page === "certificates" && (
+            <Certificates onOpenCertificate={handleOpenCertificate} />
+          )}
 
-        {/* 6. Certificates & Hackathons */}
-        <Certificates onOpenCertificate={handleOpenCertificate} />
+          {page === "experience" && <Experience />}
 
-        {/* 7. Experience, Education & Leadership */}
-        <Experience />
-
-        {/* 8. Contact */}
-        <Contact onOpenResume={handleOpenResume} onOpenAtsScore={handleOpenAtsScore} />
+          {page === "contact" && (
+            <Contact onOpenResume={handleOpenResume} onOpenAtsScore={handleOpenAtsScore} />
+          )}
+        </motion.div>
       </main>
 
       <Footer />

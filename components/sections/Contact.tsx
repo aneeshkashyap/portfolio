@@ -134,17 +134,13 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
       >
         <GlowCard>
           {/* Direct Channels Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
-            <span className="text-[var(--green)] truncate">
-              $ ./contact --open-to &quot;data analytics, analytics engineering, AI/ML, SWE&quot;
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs">
+            <span className="text-[var(--text-1)] truncate">
+              Open to data analytics, analytics engineering, AI/ML &amp; software engineering
             </span>
 
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md border border-[#00F5A0]/35 bg-[#00F5A0]/10 text-[var(--green)] text-[11px] shrink-0">
-              <span
-                className={`w-2 h-2 rounded-full bg-[var(--green)] ${
-                  reducedMotion ? "" : "animate-pulse"
-                }`}
-              />
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
               <span>Available for Opportunities</span>
             </div>
           </div>

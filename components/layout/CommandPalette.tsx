@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import { useTheme } from "next-themes";
 import {
@@ -42,6 +43,7 @@ export function CommandPalette({
   onOpenResume,
   onOpenAtsScore,
 }: CommandPaletteProps) {
+  const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const { pushToast } = useToast();
   const reducedEffects = useReducedMotionSafe();
@@ -53,10 +55,9 @@ export function CommandPalette({
     fn();
   };
 
-  const jumpToSection = (id: string, label: string) => {
+  const jumpToPage = (href: string, label: string) => {
     recordAndRun(label, () => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+      router.push(href);
     });
   };
 
@@ -115,30 +116,29 @@ export function CommandPalette({
           )}
 
           <Command.Group
-            heading="Sections"
+            heading="Pages"
             className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-2)]"
           >
             {[
-              { id: "overview", label: "Overview — Hero" },
-              { id: "what-i-build", label: "What I Build — Core Competencies" },
-              { id: "projects", label: "Projects — Case Studies" },
-              { id: "playground", label: "Data Lab — Interactive EDA" },
-              { id: "skills", label: "Skills — Technical Stack" },
-              { id: "certificates", label: "Certificates & Hackathons" },
-              { id: "experience", label: "Experience & Education" },
-              { id: "contact", label: "Contact — Direct Channels" },
+              { href: "/", label: "Overview — Hero" },
+              { href: "/projects", label: "Projects — Case Studies" },
+              { href: "/data-lab", label: "Data Lab — Interactive EDA" },
+              { href: "/skills", label: "Skills — Technical Stack" },
+              { href: "/certificates", label: "Certificates & Hackathons" },
+              { href: "/experience", label: "Experience & Education" },
+              { href: "/contact", label: "Contact — Direct Channels" },
             ].map((sec) => (
               <Command.Item
-                key={sec.id}
-                value={`jump section ${sec.label}`}
-                onSelect={() => jumpToSection(sec.id, `Jump: ${sec.label}`)}
+                key={sec.href}
+                value={`jump page ${sec.label}`}
+                onSelect={() => jumpToPage(sec.href, `Open: ${sec.label}`)}
                 className="flex items-center justify-between px-3 py-2 mt-1 rounded-lg font-mono text-xs text-[var(--text-0)] aria-selected:bg-[var(--green)]/12 aria-selected:text-[var(--green)] cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
                   <Compass size={13} className="text-[var(--green)]" />
                   <span>{sec.label}</span>
                 </span>
-                <span className="text-[10px] text-[var(--text-2)]">#{sec.id}</span>
+                <span className="text-[10px] text-[var(--text-2)]">{sec.href}</span>
               </Command.Item>
             ))}
           </Command.Group>

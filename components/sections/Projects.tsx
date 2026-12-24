@@ -37,7 +37,35 @@ interface ProjectsProps {
   onOpenAtsScore: () => void;
 }
 
-const CATEGORIES = ["All", "Data Analytics", "Interactive Dashboard", "Web Engineering"] as const;
+const CATEGORIES = ["All", "Software Engineering", "Data Analytics", "AI/ML"] as const;
+
+function matchesProjectCategory(project: Project, category: string): boolean {
+  if (category === "All") return true;
+  if (category === "Data Analytics") {
+    return (
+      project.category === "Data Analytics" ||
+      project.tags.some((t) =>
+        ["EDA", "Pandas", "Statistical Analysis", "Data Analytics"].includes(t)
+      )
+    );
+  }
+  if (category === "Software Engineering") {
+    return (
+      project.category === "Interactive Dashboard" ||
+      project.category === "Web Engineering" ||
+      project.toolsSummary.some((t) => ["React", "TypeScript", "Next.js"].includes(t))
+    );
+  }
+  if (category === "AI/ML") {
+    return (
+      project.category === "Machine Learning" ||
+      project.tags.some((t) =>
+        ["Machine Learning", "ML", "NLP", "AI", "GenAI", "Scikit-learn"].includes(t)
+      )
+    );
+  }
+  return project.category === category;
+}
 
 function getToolCategory(tool: string): BadgeCategory {
   if (["React", "Next.js", "TypeScript", "Tailwind CSS"].includes(tool)) return "web";
@@ -164,11 +192,10 @@ export function Projects({
   const reducedMotion = useReducedMotionSafe();
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [tiltCard, setTiltCard] = useState<{ id: string; rx: number; ry: number } | null>(null);
 
   const filteredProjects = useMemo(() => {
     return projects.filter((project) => {
-      const matchesCat = activeCategory === "All" || project.category === activeCategory;
+      const matchesCat = matchesProjectCategory(project, activeCategory);
       const matchesTool =
         !selectedToolFilter ||
         project.toolsSummary.some((t) => t.toLowerCase() === selectedToolFilter.toLowerCase()) ||
@@ -183,15 +210,6 @@ export function Projects({
     });
   }, [activeCategory, selectedToolFilter, searchQuery]);
 
-  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>, id: string) => {
-    if (reducedMotion) return;
-    if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    setTiltCard({ id, rx: (0.5 - py) * 4, ry: (px - 0.5) * 4 });
-  };
-
   return (
     <section
       id="projects"
@@ -200,18 +218,18 @@ export function Projects({
       <SectionHeader
         index="02"
         label="PROJECTS"
-        title="Data Analytics & Engineering Projects"
-        subtitle="Mini-dashboard notebook cells encapsulating verified exploratory workflows, inline visuals, and downloadable artifacts."
+        title="Selected Work"
+        subtitle="Bento-grid case studies across software engineering, exploratory data analysis, and interactive dashboards with downloadable artifacts."
         rightSlot={
           <div className="relative w-full md:w-72">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-2)]" />
             <input
               type="text"
               aria-label="Search projects"
-              placeholder="Query projects or tools..."
+              placeholder="Search projects or tools..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--blue)]"
+              className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)]"
             />
             {searchQuery && (
               <button
@@ -227,48 +245,43 @@ export function Projects({
         }
       />
 
-      {/* SQL Query Toggle Bar */}
+      {/* Category Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-7 border-b border-[var(--border)]">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs text-[var(--blue)] hidden sm:inline">
-            WHERE category =
-          </span>
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
-            {CATEGORIES.map((cat) => {
-              const active = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                    active ? "text-[var(--on-accent)] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="project-query-tab"
-                      transition={
-                        reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }
-                      }
-                      className="absolute inset-0 rounded-lg bg-signature-gradient"
-                    />
-                  )}
-                  <span className="relative z-10">{cat}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
+          {CATEGORIES.map((cat) => {
+            const active = activeCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
+                  active ? "text-[var(--on-accent)] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="project-query-tab"
+                    transition={
+                      reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }
+                    }
+                    className="absolute inset-0 rounded-lg bg-[var(--accent)]"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
+              </button>
+            );
+          })}
         </div>
 
         {selectedToolFilter && (
           <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="text-[var(--text-2)]">AND tool =</span>
+            <span className="text-[var(--text-2)]">Filtered by:</span>
             <Badge category="data">{selectedToolFilter}</Badge>
             <button
               type="button"
               onClick={onClearToolFilter}
-              className="text-[var(--blue)] hover:text-[var(--green)] hover:underline text-[11px]"
+              className="text-[var(--accent)] hover:underline text-[11px]"
             >
               Clear
             </button>
@@ -276,62 +289,87 @@ export function Projects({
         )}
       </div>
 
-      {/* Jupyter Notebook Cells */}
-      <div className="space-y-6">
-        {filteredProjects.map((project, idx) => {
-          const isTilted = tiltCard?.id === project.id;
-          return (
-            <motion.div
-              key={project.id}
-              layout
-              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-              data-cursor="project"
-              onMouseMove={(e) => handleCardMove(e, project.id)}
-              onMouseLeave={() => setTiltCard(null)}
-              style={
-                isTilted && !reducedMotion
-                  ? {
-                      transform: `perspective(1200px) rotateX(${tiltCard.rx.toFixed(2)}deg) rotateY(${tiltCard.ry.toFixed(2)}deg)`,
-                      transition: "transform 120ms ease-out",
-                    }
-                  : {
-                      transform: "perspective(1200px) rotateX(0deg) rotateY(0deg)",
-                      transition: "transform 250ms ease-out",
-                    }
-              }
-            >
-              <GlowCard className={project.featured ? "shadow-[0_0_32px_-8px_rgba(0,245,160,0.28)]" : undefined}>
-                <div className="flex flex-col sm:flex-row">
-                  {/* Jupyter Left Gutter */}
-                  <div className="sm:w-20 shrink-0 px-4 py-3 sm:py-5 border-b sm:border-b-0 sm:border-r border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-xs text-[var(--green)] font-bold flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-2">
-                    <span>In [{idx + 1}]:</span>
-                    <span className="text-[10px] text-[var(--text-2)] font-normal">
-                      {project.category}
-                    </span>
-                  </div>
-
-                  {/* Notebook Cell Output */}
-                  <div className="flex-1 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div className="lg:col-span-7 space-y-4">
+      {/* Bento Grid */}
+      {filteredProjects.length === 0 ? (
+        <GlowCard>
+          <div className="p-8 text-center space-y-3">
+            <h3 className="font-heading text-lg font-semibold text-[var(--text-0)]">
+              {activeCategory === "AI/ML"
+                ? "AI/ML Work Lives in Experience & Verified Credentials"
+                : "No projects match the current filter"}
+            </h3>
+            <p className="text-sm text-[var(--text-1)] max-w-xl mx-auto">
+              {activeCategory === "AI/ML"
+                ? "My verified Machine Learning pipelines (Customer Churn Prediction, Sales Forecasting, and Semantic Support Bot) were completed during my Machine Learning Internship at Future Interns, alongside my Tata GenAI Data Analytics simulation."
+                : "Try clearing the active search query or switching back to All projects."}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              {activeCategory === "AI/ML" && (
+                <>
+                  <Button variant="primary" size="sm" href="/experience">
+                    View ML Internship
+                  </Button>
+                  <Button variant="secondary" size="sm" href="/certificates">
+                    View GenAI Credentials
+                  </Button>
+                </>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setActiveCategory("All");
+                  setSearchQuery("");
+                  onClearToolFilter();
+                }}
+              >
+                Show All Projects
+              </Button>
+            </div>
+          </div>
+        </GlowCard>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+          {filteredProjects.map((project) => {
+            const isFeatured = Boolean(project.featured && activeCategory === "All" && !searchQuery && !selectedToolFilter);
+            return (
+              <motion.div
+                key={project.id}
+                layout
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: reducedMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className={isFeatured ? "lg:col-span-2 flex" : "flex"}
+              >
+                <GlowCard className="w-full h-full transition-transform duration-200 hover:-translate-y-0.5">
+                  <div
+                    className={`h-full p-5 sm:p-6 ${
+                      isFeatured
+                        ? "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+                        : "flex flex-col gap-5"
+                    }`}
+                  >
+                    <div className={isFeatured ? "lg:col-span-7 flex flex-col gap-4 h-full" : "flex flex-col gap-4 flex-1"}>
                       <div className="flex flex-wrap items-center gap-2">
                         {project.featured && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-signature-gradient text-[var(--on-accent)] font-mono text-[10px] font-bold tracking-wider">
-                            FLAGSHIP
+                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--on-accent)] font-mono text-[10px] font-bold tracking-wider">
+                            FEATURED
                           </span>
                         )}
                         <Badge category="data">{project.highlightMetric.value}</Badge>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)]">
+                          {project.category}
+                        </span>
                         {project.id === "ola-uber-cancellation" && (
-                          <span className="font-mono text-[11px] text-[var(--green)] font-bold">
+                          <span className="font-mono text-[11px] text-[var(--accent)] font-semibold ml-auto">
                             <CountUp end={103024} suffix=" bookings" />
                           </span>
                         )}
                       </div>
 
                       <div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-0)] tracking-tight">
+                        <h3 className="font-heading text-xl sm:text-2xl font-bold text-[var(--text-0)] tracking-tight">
                           {project.title}
                         </h3>
                         <p className="font-mono text-xs text-[var(--text-2)] mt-1">
@@ -339,8 +377,8 @@ export function Projects({
                         </p>
                       </div>
 
-                      {/* PROBLEM / METHOD / KEY FINDING — Clean Typographic Rows */}
-                      <div className="space-y-3 text-xs sm:text-sm pt-1">
+                      {/* Clean Editorial Rows */}
+                      <div className="space-y-2.5 text-xs sm:text-sm">
                         <div className="pl-3 border-l border-[var(--border-strong)] space-y-0.5">
                           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)] block">
                             Problem
@@ -351,7 +389,7 @@ export function Projects({
                         </div>
                         <div className="pl-3 border-l border-[var(--border-strong)] space-y-0.5">
                           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)] block">
-                            Method
+                            Contribution &amp; Method
                           </span>
                           <span className="text-[var(--text-1)] leading-relaxed block">
                             {renderGreenMetrics(project.methodSummary)}
@@ -359,7 +397,7 @@ export function Projects({
                         </div>
                         <div className="pl-3 border-l-2 border-[var(--accent)] space-y-0.5">
                           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold block">
-                            Key Finding
+                            Result
                           </span>
                           <span className="text-[var(--text-0)] leading-relaxed block">
                             {renderGreenMetrics(project.findingSummary)}
@@ -367,9 +405,15 @@ export function Projects({
                         </div>
                       </div>
 
+                      {!isFeatured && (
+                        <div className="mt-1">
+                          <ProjectInlineVisual projectId={project.id} />
+                        </div>
+                      )}
+
                       {/* Artifact Chips + Tool Badges */}
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {project.downloads?.map((dl) => (
+                      <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-1">
+                        {project.downloads?.slice(0, isFeatured ? 4 : 2).map((dl) => (
                           <a
                             key={dl.filename}
                             href={dl.path}
@@ -397,7 +441,7 @@ export function Projects({
                         ))}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[var(--border)]">
                         <Button
                           variant="primary"
                           size="sm"
@@ -405,7 +449,7 @@ export function Projects({
                           onClick={() => onOpenCaseStudy(project)}
                         >
                           <Sparkles size={13} />
-                          Explore Case Study
+                          Case Study
                         </Button>
 
                         {project.github && (
@@ -425,25 +469,26 @@ export function Projects({
                         )}
 
                         {project.demo === "#playground" && (
-                          <Button variant="command" size="sm" onClick={onOpenPlayground}>
+                          <Button variant="ghost" size="sm" onClick={onOpenPlayground}>
                             <BarChart2 size={13} />
-                            open_data_lab
+                            Data Lab
                           </Button>
                         )}
                       </div>
                     </div>
 
-                    {/* Right: Inline Verified Mini-Chart */}
-                    <div className="lg:col-span-5">
-                      <ProjectInlineVisual projectId={project.id} />
-                    </div>
+                    {isFeatured && (
+                      <div className="lg:col-span-5 lg:pt-8">
+                        <ProjectInlineVisual projectId={project.id} />
+                      </div>
+                    )}
                   </div>
-                </div>
-              </GlowCard>
-            </motion.div>
-          );
-        })}
-      </div>
+                </GlowCard>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Post-Projects Recruiter Bar */}
       <GlowCard className="mt-8">

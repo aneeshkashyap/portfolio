@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
 import { Sun, Moon, Search, Menu, X, Terminal } from "lucide-react";
@@ -19,13 +20,13 @@ interface NavbarProps {
 }
 
 const NAV_TABS = [
-  { id: "overview", label: "Overview", href: "#overview" },
-  { id: "projects", label: "Projects", href: "#projects" },
-  { id: "playground", label: "Data Lab", href: "#playground" },
-  { id: "skills", label: "Skills", href: "#skills" },
-  { id: "certificates", label: "Certificates", href: "#certificates" },
-  { id: "experience", label: "Experience", href: "#experience" },
-  { id: "contact", label: "Contact", href: "#contact" },
+  { id: "overview", label: "Overview", href: "/" },
+  { id: "projects", label: "Projects", href: "/projects" },
+  { id: "playground", label: "Data Lab", href: "/data-lab" },
+  { id: "skills", label: "Skills", href: "/skills" },
+  { id: "certificates", label: "Certificates", href: "/certificates" },
+  { id: "experience", label: "Experience", href: "/experience" },
+  { id: "contact", label: "Contact", href: "/contact" },
 ];
 
 export function Navbar({
@@ -33,100 +34,38 @@ export function Navbar({
   onOpenAtsScore,
   onOpenCommandPalette,
 }: NavbarProps) {
+  const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
   const reducedMotion = useReducedMotionSafe();
-  const [activeSection, setActiveSection] = useState("overview");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const clickLockedRef = useRef<boolean>(false);
-  const lockTimerRef = useRef<number | null>(null);
+
+  const activeSection =
+    NAV_TABS.find((tab) =>
+      tab.href === "/" ? pathname === "/" : pathname?.startsWith(tab.href)
+    )?.id ?? "overview";
 
   useEffect(() => {
-    const sections = [
-      "overview",
-      "what-i-build",
-      "projects",
-      "playground",
-      "skills",
-      "certificates",
-      "experience",
-      "contact",
-    ];
-
-    const lockBriefly = () => {
-      clickLockedRef.current = true;
-      if (lockTimerRef.current !== null) {
-        window.clearTimeout(lockTimerRef.current);
-      }
-      lockTimerRef.current = window.setTimeout(() => {
-        clickLockedRef.current = false;
-      }, 800);
-    };
-
-    const updateActiveAndProgress = () => {
+    const updateProgress = () => {
       const scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (docHeight > 0) {
         setScrollProgress(Math.min(1, Math.max(0, scrollY / docHeight)));
-      }
-
-      if (clickLockedRef.current) return;
-
-      // If near the very bottom of the page, always highlight Contact
-      if (docHeight > 0 && scrollY >= docHeight - 80) {
-        setActiveSection("contact");
-        return;
-      }
-
-      const triggerLine = Math.max(120, window.innerHeight * 0.3);
-      let current = "overview";
-
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= triggerLine) {
-          current = id === "what-i-build" ? "overview" : id;
-        }
-      }
-
-      setActiveSection(current);
-    };
-
-    const handleHashChange = () => {
-      const hashId = window.location.hash.replace("#", "").trim();
-      if (NAV_TABS.some((t) => t.id === hashId)) {
-        setActiveSection(hashId);
-        lockBriefly();
+      } else {
+        setScrollProgress(0);
       }
     };
 
-    updateActiveAndProgress();
-    window.addEventListener("scroll", updateActiveAndProgress, { passive: true });
-    window.addEventListener("resize", updateActiveAndProgress, { passive: true });
-    window.addEventListener("hashchange", handleHashChange);
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
 
     return () => {
-      if (lockTimerRef.current !== null) {
-        window.clearTimeout(lockTimerRef.current);
-      }
-      window.removeEventListener("scroll", updateActiveAndProgress);
-      window.removeEventListener("resize", updateActiveAndProgress);
-      window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
     };
-  }, []);
-
-  const handleNavClick = (id: string) => {
-    setActiveSection(id);
-    clickLockedRef.current = true;
-    if (lockTimerRef.current !== null) {
-      window.clearTimeout(lockTimerRef.current);
-    }
-    lockTimerRef.current = window.setTimeout(() => {
-      clickLockedRef.current = false;
-    }, 800);
-  };
+  }, [pathname]);
 
   const ringRadius = 8.5;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -174,7 +113,6 @@ export function Navbar({
                 <Link
                   key={tab.id}
                   href={tab.href}
-                  onClick={() => handleNavClick(tab.id)}
                   className={cn(
                     "relative px-3 xl:px-3.5 py-1.5 font-sans text-xs font-medium rounded-full transition-colors whitespace-nowrap text-center",
                     isActive
@@ -315,10 +253,7 @@ export function Navbar({
                   <Link
                     key={tab.id}
                     href={tab.href}
-                    onClick={() => {
-                      handleNavClick(tab.id);
-                      setDrawerOpen(false);
-                    }}
+                    onClick={() => setDrawerOpen(false)}
                     className={cn(
                       "px-3 py-2 rounded-lg border font-mono text-xs transition-colors",
                       activeSection === tab.id

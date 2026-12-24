@@ -258,8 +258,8 @@ export function Stack({ onOpenProject }: StackProps) {
                       onClick={() => setActiveSkillName(skill.name)}
                       className={`group/skill p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-2.5 ${
                         isSelected
-                          ? "border-[#00F5A0]/65 bg-[var(--bg-2)]/90 shadow-[0_0_24px_-10px_rgba(0,245,160,0.4)]"
-                          : "border-[var(--border)] bg-[var(--bg-0)]/80 hover:border-[#38BDF8]/50"
+                          ? "border-[var(--accent-border)] bg-[var(--bg-2)]"
+                          : "border-[var(--border)] bg-[var(--bg-0)]/80 hover:border-[var(--border-strong)]"
                       }`}
                     >
                       <div className="space-y-1.5 w-full">
@@ -298,7 +298,7 @@ export function Stack({ onOpenProject }: StackProps) {
                         key={proj.id}
                         type="button"
                         onClick={() => onOpenProject(proj)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#00F5A0]/35 bg-[#00F5A0]/10 hover:bg-[#00F5A0]/20 font-mono text-[11px] text-[#00F5A0] transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] font-mono text-[11px] text-[var(--accent)] transition-colors"
                       >
                         <span>{proj.title}</span>
                         <ExternalLink size={10} />
@@ -411,8 +411,8 @@ export function Stack({ onOpenProject }: StackProps) {
                   onClick={() => onOpenProject(p)}
                   className={`py-2 px-2 rounded-lg border text-center transition-colors truncate ${
                     hoveredMatrixCol === p.id
-                      ? "border-[#00F5A0]/60 bg-[#00F5A0]/12 text-[#00F5A0]"
-                      : "border-[var(--border)] bg-[var(--bg-0)]/80 text-[var(--text-0)] hover:text-[#38BDF8]"
+                      ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                      : "border-[var(--border)] bg-[var(--bg-0)]/80 text-[var(--text-0)] hover:border-[var(--border-strong)]"
                   }`}
                   title={`Open case study: ${p.title}`}
                 >
@@ -456,7 +456,7 @@ export function Stack({ onOpenProject }: StackProps) {
                                 ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
                                 : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                               : highlighted
-                              ? "border-[#38BDF8]/30 bg-[var(--bg-2)]/60 text-[var(--text-2)]"
+                              ? "border-[var(--border-strong)] bg-[var(--bg-2)]/60 text-[var(--text-2)]"
                               : "border-[var(--border)]/50 bg-[var(--bg-0)]/55 text-[var(--text-2)]/40"
                           }`}
                         >

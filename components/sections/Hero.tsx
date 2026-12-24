@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Terminal,
@@ -11,7 +12,9 @@ import {
   RotateCcw,
   BarChart3,
   ArrowUpRight,
+  Download,
 } from "lucide-react";
+import { GithubIcon, LinkedinIcon } from "@/components/Icons";
 import { personalInfo } from "@/data/resumeData";
 import { Button } from "@/components/ui/Button";
 import { GlowCard } from "@/components/ui/GlowCard";
@@ -27,7 +30,7 @@ interface HeroProps {
 }
 
 const ROTATING_ROLES = [
-  "Software Engineering Candidate & Data Analyst",
+  "Software Engineering · Data Analytics · AI/ML",
   "Python · SQL · Exploratory Data Analysis",
   "BI Dashboards & Interactive Data Apps",
 ];
@@ -168,21 +171,49 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
 
           {/* CTA Strip */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Button variant="primary" size="lg" href="#projects" showArrow>
+            <Button variant="primary" size="lg" href="/projects" showArrow>
               <Play size={13} className="fill-current" />
-              View Projects
+              Explore Projects
             </Button>
 
-            <Button variant="secondary" size="lg" href="#playground">
-              Explore Data Lab
-            </Button>
+            <a
+              href="/Aneesh_Kashyap_Resume.pdf"
+              download="Aneesh_Kashyap_Resume.pdf"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-2)] text-[var(--text-0)] font-mono text-xs sm:text-sm font-medium transition-colors"
+            >
+              <Download size={14} />
+              Download Resume
+            </a>
+
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub profile"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-2)] text-[var(--text-0)] font-mono text-xs sm:text-sm transition-colors"
+            >
+              <GithubIcon size={15} />
+              <span className="hidden sm:inline">GitHub</span>
+            </a>
+
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn profile"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-2)] text-[var(--text-0)] font-mono text-xs sm:text-sm transition-colors"
+            >
+              <LinkedinIcon size={15} />
+              <span className="hidden sm:inline">LinkedIn</span>
+            </a>
 
             <button
               type="button"
               onClick={onOpenAtsScore}
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--accent-border)] text-[var(--text-0)] font-mono text-xs sm:text-sm font-medium transition-colors tabular-nums"
+              title="Inspect ATS 94% Diagnostic"
             >
-              <svg width="18" height="18" viewBox="0 0 22 22" className="-rotate-90 shrink-0" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 22 22" className="-rotate-90 shrink-0" aria-hidden="true">
                 <circle
                   cx="11"
                   cy="11"
@@ -210,7 +241,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
 
             <Button variant="ghost" onClick={onOpenResume}>
               <FileText size={14} />
-              Resume (CV)
+              View CV
             </Button>
           </div>
         </motion.div>
@@ -365,9 +396,9 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
               { dataset: "Sports Footwear Sales", count: 30000, suffix: " orders", note: "$3.45M top SKU category" },
               { dataset: "ICC T20 World Cup 24", count: 12850, suffix: " deliveries", note: "9.8 RPO death-over surge" },
             ].map((item) => (
-              <a
+              <Link
                 key={item.dataset}
-                href="#playground"
+                href="/data-lab"
                 className="flex items-center justify-between gap-2 lg:pl-5 first:lg:pl-0 pt-3 sm:pt-0 group"
               >
                 <div className="min-w-0">
@@ -385,7 +416,7 @@ export function Hero({ onOpenResume, onOpenAtsScore }: HeroProps) {
                   size={16}
                   className="text-[var(--text-2)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
                 />
-              </a>
+              </Link>
             ))}
           </div>
         </GlowCard>

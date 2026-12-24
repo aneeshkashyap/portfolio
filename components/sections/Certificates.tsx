@@ -44,22 +44,22 @@ const PEKKA_PROXY_STAGES = [
   { id: "05", label: "0–100 Risk Score" },
 ];
 
-function PekkaProxyPipeline({ reducedMotion }: { reducedMotion: boolean }) {
+function PekkaProxyPipeline() {
   return (
-    <div className="p-3.5 rounded-xl border border-[#00F5A0]/30 bg-[var(--bg-0)]/90 space-y-2.5">
+    <div className="p-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--bg-0)] space-y-2.5">
       <div className="flex items-center justify-between font-mono text-[10px]">
-        <span className="inline-flex items-center gap-1.5 text-[var(--green)] font-bold">
+        <span className="inline-flex items-center gap-1.5 text-[var(--accent)] font-semibold">
           <Shield size={12} />
           PEKKA Guard · 5-Stage Security Proxy Pipeline
         </span>
-        <span className="text-[var(--text-2)]">live packet inspection</span>
+        <span className="text-[var(--text-2)]">request inspection</span>
       </div>
 
       <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 font-mono text-[10px]">
         {PEKKA_PROXY_STAGES.map((stage, idx) => (
           <React.Fragment key={stage.id}>
-            <div className="flex-1 min-w-[95px] px-2 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)]/90 text-center">
-              <span className="text-[9px] text-[var(--blue)] block">{stage.id}</span>
+            <div className="flex-1 min-w-[95px] px-2 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-center">
+              <span className="text-[9px] text-[var(--text-2)] block">{stage.id}</span>
               <span className="text-[var(--text-0)] font-semibold block truncate">
                 {stage.label}
               </span>
@@ -67,24 +67,9 @@ function PekkaProxyPipeline({ reducedMotion }: { reducedMotion: boolean }) {
             {idx < PEKKA_PROXY_STAGES.length - 1 && (
               <div
                 aria-hidden="true"
-                className="relative hidden sm:flex items-center w-6 h-3 shrink-0"
+                className="hidden sm:flex items-center justify-center w-4 shrink-0 text-[var(--accent)]"
               >
-                <div className="w-full h-[1px] bg-[var(--border-strong)]" />
-                    <span className="font-mono text-[10px] text-[var(--accent)]">
-                      {!reducedMotion && (
-                        <motion.span
-                          initial={{ x: 0, opacity: 0.4 }}
-                          animate={{ x: 20, opacity: [0.4, 1, 0.4] }}
-                          transition={{
-                            duration: 1.4,
-                            repeat: Infinity,
-                            delay: idx * 0.25,
-                            ease: "linear",
-                          }}
-                          className="block w-1.5 h-1.5 rounded-full bg-[var(--accent)]"
-                        />
-                      )}
-                    </span>
+                →
               </div>
             )}
           </React.Fragment>
@@ -276,7 +261,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                       {cert.summary}
                     </p>
 
-                    {isPekka && <PekkaProxyPipeline reducedMotion={reducedMotion} />}
+                    {isPekka && <PekkaProxyPipeline />}
 
                     {/* 4-Column Mono Stats Grid */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -196,17 +197,29 @@ export function Button({
       className="inline-flex"
     >
       {href ? (
-        <a
-          href={href}
-          target={target}
-          rel={rel}
-          onMouseDown={triggerPressFlash}
-          className={sharedClassName}
-          aria-label={rest["aria-label"]}
-          title={rest.title}
-        >
-          {innerContent}
-        </a>
+        href.startsWith("/") && !target ? (
+          <Link
+            href={href}
+            onMouseDown={triggerPressFlash}
+            className={sharedClassName}
+            aria-label={rest["aria-label"]}
+            title={rest.title}
+          >
+            {innerContent}
+          </Link>
+        ) : (
+          <a
+            href={href}
+            target={target}
+            rel={rel}
+            onMouseDown={triggerPressFlash}
+            className={sharedClassName}
+            aria-label={rest["aria-label"]}
+            title={rest.title}
+          >
+            {innerContent}
+          </a>
+        )
       ) : (
         <button
           type={type}
