@@ -95,8 +95,8 @@ export function Navbar({
     <>
       <ScrollProgress progress={scrollProgress} />
 
-      <header className="fixed top-2.5 inset-x-3 sm:inset-x-5 z-40 max-w-7xl mx-auto rounded-2xl bg-[var(--bg-0)]/88 backdrop-blur-xl border border-[var(--border)] shadow-[var(--elevated-shadow)] transition-colors">
-        <div className="px-3 sm:px-4 h-14 flex items-center justify-between gap-2 min-w-0">
+      <header className="fixed top-2.5 inset-x-3 sm:inset-x-5 z-40 rounded-2xl bg-[var(--bg-0)]/88 backdrop-blur-xl border border-[var(--border)] shadow-[var(--elevated-shadow)] transition-colors">
+        <div className="w-full px-3 sm:px-5 h-14 flex items-center justify-between gap-3 min-w-0">
           {/* Brand + Live Status Pill */}
           <div className="flex items-center gap-2 shrink-0 min-w-0">
             <Link
