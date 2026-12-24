@@ -12,7 +12,6 @@ import {
   FileText,
   Copy,
   Check,
-  GitCommitHorizontal,
   Shield,
 } from "lucide-react";
 import certificatesData, { CertificateData } from "@/data/certificates";
@@ -172,7 +171,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
 
           return (
             <div key={cert.id} className="relative">
-              {/* Green Commit Node on Timeline Rail */}
+              {/* Timeline Node on Rail */}
               <span
                 aria-hidden="true"
                 className="absolute -left-6 sm:-left-9 top-7 w-[22px] sm:w-[30px] flex items-center justify-center"
@@ -298,7 +297,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                     {/* Highlight Quote */}
                     <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/80 space-y-1.5">
                       <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[var(--green)]">
-                        {isHackathon && <GitCommitHorizontal size={13} />}
+                        {isHackathon && <Sparkles size={13} />}
                         <span>{cert.highlightBox.title}</span>
                       </div>
                       <p className="text-xs text-[var(--text-1)] leading-relaxed">

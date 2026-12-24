@@ -3,14 +3,14 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  GitCommitHorizontal,
-  GitBranch,
+  Calendar,
   GraduationCap,
   ChevronDown,
   ChevronRight,
   ShieldCheck,
   Building,
   CheckCircle2,
+  Briefcase,
 } from "lucide-react";
 import {
   experienceCommits,
@@ -22,26 +22,26 @@ import { Badge } from "@/components/ui/Badge";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
-const COMMIT_NODE_COLOR: Record<string, { border: string; dot: string; text: string }> = {
+const NODE_COLOR: Record<string, { border: string; dot: string; text: string }> = {
   cyan: {
-    border: "border-[#38BDF8]",
-    dot: "bg-[#38BDF8]",
-    text: "text-[#38BDF8]",
+    border: "border-[var(--blue)]",
+    dot: "bg-[var(--blue)]",
+    text: "text-[var(--blue)]",
   },
   emerald: {
-    border: "border-[#00F5A0]",
-    dot: "bg-[#00F5A0]",
-    text: "text-[#00F5A0]",
+    border: "border-[var(--green)]",
+    dot: "bg-[var(--green)]",
+    text: "text-[var(--green)]",
   },
   violet: {
-    border: "border-[#2563EB]",
-    dot: "bg-[#2563EB]",
-    text: "text-[#38BDF8]",
+    border: "border-[var(--blue-deep)]",
+    dot: "bg-[var(--blue-deep)]",
+    text: "text-[var(--blue)]",
   },
   amber: {
-    border: "border-[#10B981]",
-    dot: "bg-[#10B981]",
-    text: "text-[#10B981]",
+    border: "border-[var(--green-deep)]",
+    dot: "bg-[var(--green-deep)]",
+    text: "text-[var(--green-deep)]",
   },
 };
 
@@ -85,7 +85,7 @@ export function Experience() {
         {experienceCommits.map((commit, idx) => {
           const isOpen = !!expandedHashes[commit.hash];
           const isRight = idx % 2 === 1;
-          const nodeStyle = COMMIT_NODE_COLOR[commit.tone] ?? COMMIT_NODE_COLOR.cyan;
+          const nodeStyle = NODE_COLOR[commit.tone] ?? NODE_COLOR.cyan;
 
           return (
             <motion.div
@@ -102,7 +102,7 @@ export function Experience() {
                 isRight ? "lg:ml-auto" : "lg:mr-auto"
               }`}
             >
-              {/* Illuminated Commit Node on Central Spine */}
+              {/* Timeline Node on Central Spine */}
               <span
                 aria-hidden="true"
                 className={`absolute left-[9px] top-6 w-4 h-4 rounded-full bg-[var(--bg-0)] border-2 ${
@@ -117,26 +117,23 @@ export function Experience() {
               <GlowCard>
                 <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className={`${nodeStyle.text} font-bold`}>commit {commit.hash}</span>
-                    <span className="text-[var(--text-2)] truncate">({commit.branch})</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge category={commit.tone === "emerald" ? "data" : "web"} className="text-[10px] py-0.5 px-2">
+                    <Briefcase size={13} className={`${nodeStyle.text} shrink-0`} />
+                    <span className={`${nodeStyle.text} font-bold truncate`}>
                       {commit.badge}
-                    </Badge>
-                    <button
-                      type="button"
-                      onClick={() => toggleCommit(commit.hash)}
-                      aria-expanded={isOpen}
-                      className="inline-flex items-center gap-1 text-[10px] text-[var(--text-2)] hover:text-[var(--green)]"
-                    >
-                      <ChevronDown
-                        size={12}
-                        className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
-                      />
-                      {isOpen ? "Hide" : "Expand"}
-                    </button>
+                    </span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleCommit(commit.hash)}
+                    aria-expanded={isOpen}
+                    className="inline-flex items-center gap-1 text-[10px] text-[var(--text-2)] hover:text-[var(--green)]"
+                  >
+                    <ChevronDown
+                      size={12}
+                      className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    />
+                    {isOpen ? "Hide" : "Expand"}
+                  </button>
                 </div>
 
                 <div className="p-4 sm:p-5 space-y-3.5">
@@ -151,7 +148,7 @@ export function Experience() {
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px] text-[var(--text-1)] tabular-nums">
-                      <GitBranch size={10} className="text-[var(--blue)]" />
+                      <Calendar size={10} className="text-[var(--blue)]" />
                       {commit.period}
                     </span>
                   </div>
@@ -160,8 +157,11 @@ export function Experience() {
                     <div className="space-y-3.5 pt-1">
                       <ul className="space-y-1.5 text-xs sm:text-sm text-[var(--text-1)]">
                         {commit.summaryBullets.map((b) => (
-                          <li key={b} className="flex items-start gap-2">
-                            <GitCommitHorizontal size={14} className={`${nodeStyle.text} shrink-0 mt-0.5`} />
+                          <li key={b} className="flex items-start gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className={`w-1.5 h-1.5 rounded-full ${nodeStyle.dot} shrink-0 mt-2`}
+                            />
                             <span>{b}</span>
                           </li>
                         ))}
