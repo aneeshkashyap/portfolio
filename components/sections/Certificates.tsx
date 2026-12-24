@@ -69,20 +69,22 @@ function PekkaProxyPipeline({ reducedMotion }: { reducedMotion: boolean }) {
                 aria-hidden="true"
                 className="relative hidden sm:flex items-center w-6 h-3 shrink-0"
               >
-                <div className="w-full h-[1px] bg-gradient-to-r from-[#00F5A0] to-[#38BDF8]" />
-                {!reducedMotion && (
-                  <motion.span
-                    initial={{ x: 0, opacity: 0.4 }}
-                    animate={{ x: 20, opacity: [0.4, 1, 0.4] }}
-                    transition={{
-                      duration: 1.4,
-                      repeat: Infinity,
-                      delay: idx * 0.25,
-                      ease: "linear",
-                    }}
-                    className="absolute left-0 w-1.5 h-1.5 rounded-full bg-[#00F5A0] shadow-[0_0_6px_#00F5A0]"
-                  />
-                )}
+                <div className="w-full h-[1px] bg-[var(--border-strong)]" />
+                    <span className="font-mono text-[10px] text-[var(--accent)]">
+                      {!reducedMotion && (
+                        <motion.span
+                          initial={{ x: 0, opacity: 0.4 }}
+                          animate={{ x: 20, opacity: [0.4, 1, 0.4] }}
+                          transition={{
+                            duration: 1.4,
+                            repeat: Infinity,
+                            delay: idx * 0.25,
+                            ease: "linear",
+                          }}
+                          className="block w-1.5 h-1.5 rounded-full bg-[var(--accent)]"
+                        />
+                      )}
+                    </span>
               </div>
             )}
           </React.Fragment>
@@ -162,8 +164,8 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
         }
       />
 
-      {/* Git-Rail Timeline Connecting Certificate Cards */}
-      <div className="relative pl-6 sm:pl-9 space-y-6 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-6 before:bottom-6 before:w-[2px] before:bg-gradient-to-b before:from-[#00F5A0]/70 before:via-[#38BDF8]/65 before:to-[#2563EB]/25">
+      {/* Timeline Connecting Certificate Cards */}
+      <div className="relative pl-6 sm:pl-9 space-y-6 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-6 before:bottom-6 before:w-[1px] before:bg-[var(--border-strong)]">
         {filteredCertificates.map((cert) => {
           const isHackathon =
             cert.category === "Hackathon" || cert.category === "Machine Learning";
@@ -176,8 +178,8 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                 aria-hidden="true"
                 className="absolute -left-6 sm:-left-9 top-7 w-[22px] sm:w-[30px] flex items-center justify-center"
               >
-                <span className="w-3.5 h-3.5 rounded-full bg-[var(--bg-0)] border-2 border-[#00F5A0] flex items-center justify-center shadow-[0_0_12px_rgba(0,245,160,0.45)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00F5A0]" />
+                <span className="w-3 h-3 rounded-full bg-[var(--bg-0)] border-2 border-[var(--accent)] flex items-center justify-center">
+                  <span className="w-1 h-1 rounded-full bg-[var(--accent)]" />
                 </span>
               </span>
 

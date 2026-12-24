@@ -32,8 +32,8 @@ export function Radar({
   data,
   primaryLabel = "Current",
   secondaryLabel = "Baseline",
-  primaryColor = "#38BDF8",
-  secondaryColor = "#00F5A0",
+  primaryColor = "var(--accent)",
+  secondaryColor = "var(--series-muted)",
   height = 250,
 }: RadarProps) {
   const mounted = useMounted();

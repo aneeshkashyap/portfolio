@@ -80,8 +80,8 @@ export function Experience() {
         subtitle="Timeline of ML and data analytics internships, SVCE ACM Student Chapter leadership, 8.1 CGPA academic standing, and verified credentials."
       />
 
-      {/* Alternating Vertical Timeline with Glowing Spine */}
-      <div className="relative space-y-8 before:content-[''] before:absolute before:left-4 lg:before:left-1/2 lg:before:-translate-x-1/2 before:top-4 before:bottom-4 before:w-[2px] before:bg-gradient-to-b before:from-[#00F5A0] before:via-[#38BDF8] before:to-[#2563EB]">
+      {/* Alternating Vertical Timeline */}
+      <div className="relative space-y-8 before:content-[''] before:absolute before:left-4 lg:before:left-1/2 lg:before:-translate-x-1/2 before:top-4 before:bottom-4 before:w-[1px] before:bg-[var(--border-strong)]">
         {experienceCommits.map((commit, idx) => {
           const isOpen = !!expandedHashes[commit.hash];
           const isRight = idx % 2 === 1;
@@ -105,10 +105,8 @@ export function Experience() {
               {/* Timeline Node on Central Spine */}
               <span
                 aria-hidden="true"
-                className={`absolute left-[9px] top-6 w-4 h-4 rounded-full bg-[var(--bg-0)] border-2 ${
-                  nodeStyle.border
-                } flex items-center justify-center shadow-[0_0_12px_rgba(0,245,160,0.45)] ${
-                  isRight ? "lg:-left-[calc(1.5rem+8px)]" : "lg:left-auto lg:-right-[calc(1.5rem+8px)]"
+                className={`absolute left-[9px] top-6 w-3.5 h-3.5 rounded-full bg-[var(--bg-0)] border-2 border-[var(--accent)] flex items-center justify-center ${
+                  isRight ? "lg:-left-[calc(1.5rem+7px)]" : "lg:left-auto lg:-right-[calc(1.5rem+7px)]"
                 }`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${nodeStyle.dot}`} />
@@ -205,7 +203,7 @@ export function Experience() {
         >
           <span
             aria-hidden="true"
-            className="absolute left-[9px] top-6 w-4 h-4 rounded-full bg-[var(--bg-0)] border-2 border-[#00F5A0] flex items-center justify-center shadow-[0_0_12px_rgba(0,245,160,0.45)] lg:-left-[calc(1.5rem+8px)]"
+            className="absolute left-[9px] top-6 w-3.5 h-3.5 rounded-full bg-[var(--bg-0)] border-2 border-[var(--accent)] flex items-center justify-center lg:-left-[calc(1.5rem+7px)]"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#00F5A0]" />
           </span>
@@ -263,8 +261,8 @@ export function Experience() {
                     />
                     <defs>
                       <linearGradient id="cgpaGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#00F5A0" />
-                        <stop offset="100%" stopColor="#38BDF8" />
+                        <stop offset="0%" stopColor="var(--accent)" />
+                        <stop offset="100%" stopColor="var(--accent)" />
                       </linearGradient>
                     </defs>
                   </svg>

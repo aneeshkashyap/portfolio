@@ -35,8 +35,8 @@ export function Line({
   data,
   primaryLabel = "Primary",
   secondaryLabel = "Secondary",
-  primaryColor = "#38BDF8",
-  secondaryColor = "#00F5A0",
+  primaryColor = "var(--accent)",
+  secondaryColor = "var(--series-muted)",
   unitSuffix = "",
   height = 240,
   showBrush = false,
@@ -108,7 +108,7 @@ export function Line({
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-1)" }} />
             <YAxis tick={{ fontSize: 10, fill: "var(--text-2)" }} />
             <Tooltip
-              cursor={{ stroke: "#22D3EE", strokeDasharray: "3 3" }}
+              cursor={{ stroke: "var(--accent)", strokeDasharray: "3 3" }}
               content={<ChartTooltip unitSuffix={unitSuffix} />}
             />
             {showPrimary && (

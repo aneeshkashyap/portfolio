@@ -19,12 +19,12 @@ interface ChipProps {
 }
 
 const TONE_MAP: Record<ChipTone, string> = {
-  cyan: "text-[var(--blue)] border-[var(--blue)]/30 bg-[var(--blue)]/10",
-  emerald: "text-[var(--green)] border-[var(--green)]/30 bg-[var(--green)]/10",
-  amber: "text-[var(--green-deep)] border-[var(--green-deep)]/30 bg-[var(--green-deep)]/10",
-  violet: "text-[var(--blue)] border-[var(--blue-deep)]/40 bg-[var(--blue-deep)]/12",
-  rose: "text-[var(--blue)] border-[var(--blue)]/30 bg-[var(--blue)]/10",
-  neutral: "text-[var(--text-1)] border-[var(--border)] bg-[var(--bg-1)]",
+  cyan: "text-[var(--text-1)] border-[var(--border)] bg-[var(--bg-2)]",
+  emerald: "text-[var(--accent)] border-[var(--accent-border)] bg-[var(--accent-soft)]",
+  amber: "text-[var(--text-0)] border-[var(--border-strong)] bg-[var(--bg-2)]",
+  violet: "text-[var(--text-1)] border-[var(--border)] bg-[var(--bg-2)]",
+  rose: "text-[var(--text-1)] border-[var(--border)] bg-[var(--bg-2)]",
+  neutral: "text-[var(--text-1)] border-[var(--border)] bg-[var(--bg-2)]/70",
 };
 
 export function Chip({
@@ -41,9 +41,9 @@ export function Chip({
   const baseClass = cn(
     "relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[11px] tabular-nums transition-colors",
     active
-      ? "text-[var(--on-accent)] border-[var(--green)] font-semibold"
+      ? "text-[var(--on-accent)] border-[var(--accent)] font-semibold"
       : TONE_MAP[tone],
-    onClick && "hover:border-[var(--blue)]/60 active:scale-[0.98]",
+    onClick && "hover:border-[var(--border-strong)] active:scale-[0.985]",
     className
   );
 
@@ -52,8 +52,8 @@ export function Chip({
       {active && layoutId && (
         <motion.span
           layoutId={layoutId}
-          transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
-          className="absolute inset-0 rounded-lg bg-signature-gradient"
+          transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+          className="absolute inset-0 rounded-lg bg-[var(--accent)]"
         />
       )}
       <span className="relative z-10 inline-flex items-center gap-1">

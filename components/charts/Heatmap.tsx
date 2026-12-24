@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { scaleLinear } from "d3-scale";
+import { useTheme } from "next-themes";
 
 export interface HeatmapMatrix {
   labels: string[];
@@ -12,11 +13,18 @@ interface HeatmapProps {
   matrix: HeatmapMatrix;
 }
 
-const colorScale = scaleLinear<string>()
+const darkScale = scaleLinear<string>()
   .domain([-1, 0, 1])
-  .range(["#2563EB", "#0F1C2E", "#00F5A0"]);
+  .range(["#262930", "#181A1F", "#B5F23D"]);
+
+const lightScale = scaleLinear<string>()
+  .domain([-1, 0, 1])
+  .range(["#E4E4E7", "#F4F4F5", "#4D7C0F"]);
 
 export function Heatmap({ matrix }: HeatmapProps) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
+  const colorScale = isLight ? lightScale : darkScale;
   const [hoveredCell, setHoveredCell] = useState<string>("");
 
   return (
@@ -34,36 +42,43 @@ export function Heatmap({ matrix }: HeatmapProps) {
         >
           <div />
           {matrix.labels.map((col) => (
-            <div key={col} className="text-center text-[var(--text-muted)] font-semibold truncate px-1">
+            <div key={col} className="text-center text-[var(--text-2)] font-semibold truncate px-1">
               {col}
             </div>
           ))}
 
           {matrix.labels.map((rowLabel, rIdx) => (
             <React.Fragment key={rowLabel}>
-              <div className="flex items-center text-[var(--text-secondary)] font-semibold truncate pr-2">
+              <div className="flex items-center text-[var(--text-1)] font-semibold truncate pr-2">
                 {rowLabel}
               </div>
-              {matrix.values[rIdx].map((val, cIdx) => (
-                <div
-                  key={`${rIdx}-${cIdx}`}
-                  onMouseEnter={() =>
-                    setHoveredCell(`${rowLabel} × ${matrix.labels[cIdx]}: r = ${val.toFixed(2)}`)
-                  }
-                  onMouseLeave={() => setHoveredCell("")}
-                  style={{ backgroundColor: colorScale(val) }}
-                  className={`h-10 rounded-lg border border-white/10 flex items-center justify-center font-bold transition-transform hover:scale-[1.03] ${
-                    val >= 0.45 ? "text-[#030712]" : "text-[#F8FAFC]"
-                  }`}
-                >
-                  {val.toFixed(2)}
-                </div>
-              ))}
+              {matrix.values[rIdx].map((val, cIdx) => {
+                const textClass = isLight
+                  ? val >= 0.45
+                    ? "text-[#FFFFFF]"
+                    : "text-[#0D0F12]"
+                  : val >= 0.45
+                  ? "text-[#0A0A0B]"
+                  : "text-[#F5F5F7]";
+                return (
+                  <div
+                    key={`${rIdx}-${cIdx}`}
+                    onMouseEnter={() =>
+                      setHoveredCell(`${rowLabel} × ${matrix.labels[cIdx]}: r = ${val.toFixed(2)}`)
+                    }
+                    onMouseLeave={() => setHoveredCell("")}
+                    style={{ backgroundColor: colorScale(val) }}
+                    className={`h-10 rounded-lg border border-[var(--border)] flex items-center justify-center font-bold transition-transform hover:scale-[1.03] ${textClass}`}
+                  >
+                    {val.toFixed(2)}
+                  </div>
+                );
+              })}
             </React.Fragment>
           ))}
         </div>
 
-        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] pt-1">
+        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)] pt-1">
           <span>-1.00 (Inverse)</span>
           <span>0.00 (Neutral)</span>
           <span>+1.00 (Positive)</span>

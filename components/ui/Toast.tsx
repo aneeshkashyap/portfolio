@@ -61,20 +61,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
               animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.18 }}
               className={cn(
-                "pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-xl border bg-[var(--bg-1)]/95 backdrop-blur-xl shadow-2xl font-mono text-xs",
-                toast.tone === "success" && "border-[var(--green)]/45 text-[var(--green)]",
-                toast.tone === "info" && "border-[var(--blue)]/45 text-[var(--blue)]",
-                toast.tone === "warning" && "border-[var(--blue-deep)]/55 text-[var(--blue)]"
+                "pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border bg-[var(--bg-1)]/95 backdrop-blur-xl shadow-[var(--elevated-shadow)] font-mono text-xs",
+                toast.tone === "success"
+                  ? "border-[var(--accent-border)] text-[var(--accent)]"
+                  : "border-[var(--border-strong)] text-[var(--text-1)]"
               )}
             >
-              <span className="text-[10px] text-[var(--text-2)] tabular-nums shrink-0">
-                [{toast.timestamp}]
-              </span>
               {toast.tone === "success" && <Check size={13} className="shrink-0" />}
               {toast.tone === "info" && <Info size={13} className="shrink-0" />}
               {toast.tone === "warning" && <AlertTriangle size={13} className="shrink-0" />}

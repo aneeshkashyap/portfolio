@@ -396,9 +396,9 @@ export function DataLab() {
                       onChange={(e) => setSurgeMultiplier(parseFloat(e.target.value))}
                       className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
+                        background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${
                           ((surgeMultiplier - 1.0) / 1.5) * 100
-                        }%, #0F1C2E ${((surgeMultiplier - 1.0) / 1.5) * 100}%)`,
+                        }%, var(--bg-2) ${((surgeMultiplier - 1.0) / 1.5) * 100}%)`,
                       }}
                     />
                   </div>
@@ -426,9 +426,9 @@ export function DataLab() {
                       onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
                       className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
+                        background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${
                           (selectedMonth / 11) * 100
-                        }%, #0F1C2E ${(selectedMonth / 11) * 100}%)`,
+                        }%, var(--bg-2) ${(selectedMonth / 11) * 100}%)`,
                       }}
                     />
                   </div>
@@ -452,9 +452,9 @@ export function DataLab() {
                       onChange={(e) => setHumidityLevel(parseInt(e.target.value, 10))}
                       className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
+                        background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${
                           ((humidityLevel - 20) / 75) * 100
-                        }%, #0F1C2E ${((humidityLevel - 20) / 75) * 100}%)`,
+                        }%, var(--bg-2) ${((humidityLevel - 20) / 75) * 100}%)`,
                       }}
                     />
                   </div>
@@ -499,9 +499,9 @@ export function DataLab() {
                       onChange={(e) => setDiscountPercent(parseInt(e.target.value, 10))}
                       className="terminal-slider w-full cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, #00F5A0 0%, #38BDF8 ${
+                        background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${
                           (discountPercent / 40) * 100
-                        }%, #0F1C2E ${(discountPercent / 40) * 100}%)`,
+                        }%, var(--bg-2) ${(discountPercent / 40) * 100}%)`,
                       }}
                     />
                   </div>
@@ -764,8 +764,8 @@ export function DataLab() {
                         data={delhiAqiModel.monthlySeries}
                         primaryLabel="Simulated AQI"
                         secondaryLabel="PM2.5 (μg/m³)"
-                        primaryColor="#38BDF8"
-                        secondaryColor="#00F5A0"
+                        primaryColor="var(--accent)"
+                        secondaryColor="var(--series-muted)"
                         showBrush
                         height={215}
                       />
@@ -773,8 +773,8 @@ export function DataLab() {
                         data={delhiAqiModel.scatterSeries}
                         xLabel="Temp (°C)"
                         yLabel="AQI Index"
-                        pointColor="#38BDF8"
-                        trendColor="#00F5A0"
+                        pointColor="var(--series-muted)"
+                        trendColor="var(--accent)"
                         height={215}
                       />
                     </div>
@@ -801,8 +801,8 @@ export function DataLab() {
                         data={cricketModel.radarData}
                         primaryLabel="Current Phase"
                         secondaryLabel="Tournament Avg"
-                        primaryColor="#00F5A0"
-                        secondaryColor="#38BDF8"
+                        primaryColor="var(--accent)"
+                        secondaryColor="var(--series-muted)"
                         height={215}
                       />
                     </div>

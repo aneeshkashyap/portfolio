@@ -65,10 +65,10 @@ export function computeOlaUberModel(
   const appGlitch = 3.2;
 
   const bars: BarDatum[] = [
-    { label: "Driver Abort (Unprofitable Route)", value: driverRejection, color: "#00F5A0" },
-    { label: "Customer (High Wait Time)", value: customerCancel, color: "#38BDF8" },
-    { label: "Traffic Gridlock Rejection", value: gridlockReject, color: "#10B981" },
-    { label: "Payment / App Glitch", value: appGlitch, color: "#2563EB" },
+    { label: "Driver Abort (Unprofitable Route)", value: driverRejection, color: "var(--accent)" },
+    { label: "Customer (High Wait Time)", value: customerCancel, color: "var(--series-muted)" },
+    { label: "Traffic Gridlock Rejection", value: gridlockReject, color: "var(--series-soft)" },
+    { label: "Payment / App Glitch", value: appGlitch, color: "var(--series-soft)" },
   ];
 
   const kdeCurve: LineDatum[] = [
@@ -327,9 +327,9 @@ export function computeCricketModel(
   const deltaRpo = Math.round((active.runRate - 8.9) * 10) / 10;
 
   const phaseBars: BarDatum[] = [
-    { label: "Powerplay (1-6)", value: phaseStats.powerplay.runRate, color: cricketPhase === "powerplay" ? "#00F5A0" : "#38BDF8" },
-    { label: "Middle (7-15)", value: phaseStats.middle.runRate, color: cricketPhase === "middle" ? "#00F5A0" : "#10B981" },
-    { label: "Death (16-20)", value: phaseStats.death.runRate, color: cricketPhase === "death" ? "#00F5A0" : "#2563EB" },
+    { label: "Powerplay (1-6)", value: phaseStats.powerplay.runRate, color: cricketPhase === "powerplay" ? "var(--accent)" : "var(--series-muted)" },
+    { label: "Middle (7-15)", value: phaseStats.middle.runRate, color: cricketPhase === "middle" ? "var(--accent)" : "var(--series-muted)" },
+    { label: "Death (16-20)", value: phaseStats.death.runRate, color: cricketPhase === "death" ? "var(--accent)" : "var(--series-muted)" },
   ];
 
   const radarData: RadarDatum[] = [

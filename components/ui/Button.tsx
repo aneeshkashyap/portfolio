@@ -96,17 +96,17 @@ export function Button({
 
   const variantClasses = {
     primary:
-      "relative overflow-hidden bg-signature-gradient text-[var(--on-accent)] font-mono font-bold border border-transparent shadow-[0_0_24px_rgba(0,245,160,0.25)]",
+      "relative overflow-hidden bg-[var(--accent)] text-[var(--on-accent)] font-mono font-bold border border-transparent hover:brightness-105",
     secondary: cn(
-      "relative overflow-hidden font-mono text-[var(--text-0)] bg-[var(--bg-1)]/80 border transition-colors",
+      "relative overflow-hidden font-mono text-[var(--text-0)] bg-[var(--bg-1)] border transition-colors",
       active
-        ? "border-[var(--green)] bg-[var(--green)]/12 text-[var(--green)] font-semibold"
-        : "border-[var(--border)] hover:border-[var(--blue)] hover:bg-[linear-gradient(135deg,rgba(0,245,160,0.14),rgba(37,99,235,0.16))]"
+        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+        : "border-[var(--border)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-2)]"
     ),
     ghost:
-      "relative font-mono text-[var(--text-1)] hover:text-[var(--green)] bg-transparent border border-transparent px-1.5 py-1",
+      "relative font-mono text-[var(--text-1)] hover:text-[var(--text-0)] bg-transparent border border-transparent px-1.5 py-1",
     command:
-      "relative overflow-hidden bg-[var(--bg-0)] text-[var(--green)] font-mono border border-[var(--border)] hover:border-[var(--green)]/60 shadow-inner",
+      "relative overflow-hidden bg-[var(--bg-1)] text-[var(--accent)] font-mono border border-[var(--border)] hover:border-[var(--accent-border)]",
   }[normalizedVariant];
 
   const innerContent = (
@@ -124,7 +124,7 @@ export function Button({
       {flashed && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#10F5A0]/30 rounded-[inherit]"
+          className="pointer-events-none absolute inset-0 bg-[var(--accent)]/20 rounded-[inherit]"
         />
       )}
 

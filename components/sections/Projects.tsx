@@ -48,16 +48,16 @@ function getToolCategory(tool: string): BadgeCategory {
 function ProjectInlineVisual({ projectId }: { projectId: string }) {
   if (projectId === "ola-uber-cancellation") {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-2">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)] p-4 space-y-2">
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
           <span>Cancellation Split (37.9% total)</span>
-          <span className="text-[var(--green)] font-semibold">1.75x driver skew</span>
+          <span className="text-[var(--accent)] font-semibold">1.75x driver skew</span>
         </div>
         <Bar
           data={[
-            { label: "Driver", value: 17.9, color: "#00F5A0" },
-            { label: "Customer", value: 10.2, color: "#38BDF8" },
-            { label: "No Driver", value: 9.8, color: "#2563EB" },
+            { label: "Driver", value: 17.9, color: "var(--accent)" },
+            { label: "Customer", value: 10.2, color: "var(--series-muted)" },
+            { label: "No Driver", value: 9.8, color: "var(--series-soft)" },
           ]}
           primaryLabel="Share %"
           unitSuffix="%"
@@ -70,10 +70,10 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
 
   if (projectId === "delhi-weather-aqi") {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-1.5">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)] p-4 space-y-1.5">
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
-          <span>Temp vs PM2.5 Inverse Trend (r = -0.78)</span>
-          <span className="text-[#38BDF8]">illustrative</span>
+          <span>Temp vs PM2.5 Trend (r = -0.78)</span>
+          <span>illustrative</span>
         </div>
         <Line
           data={[
@@ -87,8 +87,8 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
           ]}
           primaryLabel="PM2.5"
           secondaryLabel="Temp °C"
-          primaryColor="#00F5A0"
-          secondaryColor="#38BDF8"
+          primaryColor="var(--accent)"
+          secondaryColor="var(--series-muted)"
           height={165}
         />
       </div>
@@ -97,17 +97,17 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
 
   if (projectId === "sports-footwear-sales") {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-2">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)] p-4 space-y-2">
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
           <span>Category Share ($3.45M Running)</span>
-          <span className="text-[var(--green)] font-semibold">30,000 orders</span>
+          <span className="text-[var(--accent)] font-semibold">30,000 orders</span>
         </div>
         <Bar
           data={[
-            { label: "Running", value: 36, color: "#00F5A0" },
-            { label: "Lifestyle", value: 30, color: "#38BDF8" },
-            { label: "Training", value: 18, color: "#10B981" },
-            { label: "Basketball", value: 16, color: "#2563EB" },
+            { label: "Running", value: 36, color: "var(--accent)" },
+            { label: "Lifestyle", value: 30, color: "var(--series-muted)" },
+            { label: "Training", value: 18, color: "var(--series-soft)" },
+            { label: "Basketball", value: 16, color: "var(--series-soft)" },
           ]}
           primaryLabel="Share %"
           unitSuffix="%"
@@ -118,16 +118,16 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/90 p-3.5 space-y-2">
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)] p-4 space-y-2">
       <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
         <span>Phase Run-Rate (RPO)</span>
-        <span className="text-[var(--green)] font-semibold">76% PP win corr.</span>
+        <span className="text-[var(--accent)] font-semibold">76% PP win corr.</span>
       </div>
       <Bar
         data={[
-          { label: "Powerplay", value: 6.8, color: "#38BDF8" },
-          { label: "Middle", value: 7.4, color: "#10B981" },
-          { label: "Death", value: 9.8, color: "#00F5A0" },
+          { label: "Powerplay", value: 6.8, color: "var(--series-soft)" },
+          { label: "Middle", value: 7.4, color: "var(--series-muted)" },
+          { label: "Death", value: 9.8, color: "var(--accent)" },
         ]}
         primaryLabel="Run Rate"
         unitSuffix="RPO"
@@ -339,29 +339,29 @@ export function Projects({
                         </p>
                       </div>
 
-                      {/* PROBLEM / METHOD / KEY FINDING */}
-                      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)]/75 p-3.5 space-y-2.5 text-xs">
-                        <div className="flex items-start gap-2 pl-2.5 border-l-2 border-[#2563EB]">
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#2563EB]/20 text-[#38BDF8] border border-[#2563EB]/40 shrink-0 font-bold">
-                            PROBLEM
+                      {/* PROBLEM / METHOD / KEY FINDING — Clean Typographic Rows */}
+                      <div className="space-y-3 text-xs sm:text-sm pt-1">
+                        <div className="pl-3 border-l border-[var(--border-strong)] space-y-0.5">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)] block">
+                            Problem
                           </span>
-                          <span className="text-[var(--text-1)] leading-snug">
+                          <span className="text-[var(--text-1)] leading-relaxed block">
                             {renderGreenMetrics(project.problemSummary)}
                           </span>
                         </div>
-                        <div className="flex items-start gap-2 pl-2.5 border-l-2 border-[#38BDF8]">
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30 shrink-0 font-bold">
-                            METHOD
+                        <div className="pl-3 border-l border-[var(--border-strong)] space-y-0.5">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)] block">
+                            Method
                           </span>
-                          <span className="text-[var(--text-1)] leading-snug">
+                          <span className="text-[var(--text-1)] leading-relaxed block">
                             {renderGreenMetrics(project.methodSummary)}
                           </span>
                         </div>
-                        <div className="flex items-start gap-2 pl-2.5 border-l-2 border-[#00F5A0]">
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#00F5A0]/15 text-[#00F5A0] border border-[#00F5A0]/30 shrink-0 font-bold">
-                            KEY FINDING
+                        <div className="pl-3 border-l-2 border-[var(--accent)] space-y-0.5">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold block">
+                            Key Finding
                           </span>
-                          <span className="text-[var(--text-0)] leading-snug">
+                          <span className="text-[var(--text-0)] leading-relaxed block">
                             {renderGreenMetrics(project.findingSummary)}
                           </span>
                         </div>
@@ -374,12 +374,12 @@ export function Projects({
                             key={dl.filename}
                             href={dl.path}
                             download={dl.filename}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px] text-[var(--text-1)] hover:border-[var(--green)]/50 hover:text-[var(--green)] transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px] text-[var(--text-1)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors"
                           >
-                            {dl.type === "notebook" && <FileCode2 size={11} className="text-[#10B981]" />}
-                            {dl.type === "powerbi" && <FileSpreadsheet size={11} className="text-[#38BDF8]" />}
-                            {dl.type === "dataset" && <Database size={11} className="text-[#00F5A0]" />}
-                            {dl.type === "presentation" && <Presentation size={11} className="text-[#2563EB]" />}
+                            {dl.type === "notebook" && <FileCode2 size={11} className="text-[var(--text-2)]" />}
+                            {dl.type === "powerbi" && <FileSpreadsheet size={11} className="text-[var(--text-2)]" />}
+                            {dl.type === "dataset" && <Database size={11} className="text-[var(--accent)]" />}
+                            {dl.type === "presentation" && <Presentation size={11} className="text-[var(--text-2)]" />}
                             <span>{dl.filename}</span>
                           </a>
                         ))}

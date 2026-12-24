@@ -13,11 +13,11 @@ interface PanelProps {
 }
 
 const STATUS_STYLE: Record<NonNullable<PanelProps["statusTone"]>, string> = {
-  cyan: "text-[var(--blue)] bg-[var(--blue)]/10 border-[var(--blue)]/30",
-  emerald: "text-[var(--green)] bg-[var(--green)]/10 border-[var(--green)]/30",
-  amber: "text-[var(--green-deep)] bg-[var(--green-deep)]/10 border-[var(--green-deep)]/30",
-  violet: "text-[var(--blue)] bg-[var(--blue-deep)]/12 border-[var(--blue-deep)]/35",
-  rose: "text-[var(--blue)] bg-[var(--blue)]/10 border-[var(--blue)]/30",
+  cyan: "text-[var(--text-1)] bg-[var(--bg-2)] border-[var(--border)]",
+  emerald: "text-[var(--accent)] bg-[var(--accent-soft)] border-[var(--accent-border)]",
+  amber: "text-[var(--text-0)] bg-[var(--bg-2)] border-[var(--border-strong)]",
+  violet: "text-[var(--text-1)] bg-[var(--bg-2)] border-[var(--border)]",
+  rose: "text-[var(--text-1)] bg-[var(--bg-2)] border-[var(--border)]",
 };
 
 export function Panel({
@@ -33,12 +33,12 @@ export function Panel({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl shadow-xl overflow-hidden transition-colors",
+        "rounded-2xl border border-[var(--border)] bg-[var(--bg-1)] overflow-hidden transition-colors",
         className
       )}
     >
       {(title || status || rightSlot) && (
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-2)]/50">
           <div className="flex items-center gap-2.5 min-w-0">
             {title && (
               <span className="font-mono text-xs text-[var(--text-2)] truncate">
@@ -67,7 +67,7 @@ export function Panel({
         <div className={cn("flex", bodyClassName)}>
           <div
             aria-hidden="true"
-            className="hidden sm:flex flex-col select-none px-3 py-4 border-r border-[var(--border)] bg-[var(--bg-1)]/50 font-mono text-[10px] leading-6 text-[var(--text-2)]/70 tabular-nums"
+            className="hidden sm:flex flex-col select-none px-3 py-4 border-r border-[var(--border)] bg-[var(--bg-2)]/30 font-mono text-[10px] leading-6 text-[var(--text-2)]/70 tabular-nums"
           >
             {Array.from({ length: lineNumbers }, (_, idx) => (
               <span key={idx}>{String(idx + 1).padStart(2, "0")}</span>

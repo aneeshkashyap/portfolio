@@ -37,8 +37,8 @@ export function Bar({
   data,
   primaryLabel = "Value",
   secondaryLabel = "Secondary",
-  primaryColor = "#38BDF8",
-  secondaryColor = "#10B981",
+  primaryColor = "var(--accent)",
+  secondaryColor = "var(--series-muted)",
   unitSuffix = "",
   height = 240,
   horizontal = false,
@@ -115,7 +115,7 @@ export function Bar({
               </>
             )}
             <Tooltip
-              cursor={{ fill: "rgba(34, 211, 238, 0.08)" }}
+              cursor={{ fill: "var(--accent-soft)" }}
               content={<ChartTooltip unitSuffix={unitSuffix} />}
             />
             {showPrimary && (

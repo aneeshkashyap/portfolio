@@ -14,13 +14,13 @@ export default function OpenGraphImage() {
         style={{
           width: "100%",
           height: "100%",
-          background: "linear-gradient(135deg, #030712 0%, #0A1220 60%, #0F1C2E 100%)",
-          color: "#E6F1FF",
+          background: "#0A0A0B",
+          color: "#F5F5F7",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "56px 64px",
-          border: "2px solid rgba(56, 189, 248, 0.25)",
+          padding: "64px 72px",
+          border: "1px solid rgba(255, 255, 255, 0.12)",
           fontFamily: "sans-serif",
         }}
       >
@@ -36,22 +36,22 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               gap: "12px",
-              color: "#00F5A0",
-              fontSize: "24px",
+              fontSize: "22px",
               fontWeight: 700,
+              letterSpacing: "0.06em",
             }}
           >
-            <span>AK_</span>
-            <span style={{ color: "#7C8DA6" }}>{"// DATA TERMINAL"}</span>
+            <span style={{ color: "#B5F23D" }}>AK</span>
+            <span style={{ color: "#858B96" }}>PORTFOLIO</span>
           </div>
           <div
             style={{
               display: "flex",
               padding: "8px 18px",
               borderRadius: "999px",
-              border: "1px solid #00F5A0",
-              color: "#00F5A0",
-              fontSize: "20px",
+              border: "1px solid rgba(181, 242, 61, 0.35)",
+              color: "#B5F23D",
+              fontSize: "18px",
               fontWeight: 600,
             }}
           >
@@ -60,14 +60,14 @@ export default function OpenGraphImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div style={{ fontSize: "66px", fontWeight: 800, lineHeight: 1.08 }}>
+          <div style={{ fontSize: "72px", fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.03em" }}>
             Aneesh Kashyap K S
           </div>
-          <div style={{ fontSize: "32px", color: "#38BDF8", fontWeight: 600 }}>
+          <div style={{ fontSize: "30px", color: "#B5F23D", fontWeight: 500 }}>
             Software Engineering Candidate &amp; Data Analyst
           </div>
-          <div style={{ fontSize: "24px", color: "#E6F1FF" }}>
-            Python • SQL • Pandas • NumPy • Power BI • Scikit-learn • Next.js
+          <div style={{ fontSize: "22px", color: "#B8BCC4" }}>
+            Python · SQL · Pandas · NumPy · Power BI · Scikit-learn · Next.js
           </div>
         </div>
 
@@ -75,14 +75,14 @@ export default function OpenGraphImage() {
           style={{
             display: "flex",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(56, 189, 248, 0.2)",
+            borderTop: "1px solid rgba(255, 255, 255, 0.1)",
             paddingTop: "24px",
-            fontSize: "22px",
-            color: "#7C8DA6",
+            fontSize: "20px",
+            color: "#858B96",
           }}
         >
-          <span>103,024+ Bookings • 52,560 AQI Readings • 30,000 Orders</span>
-          <span style={{ color: "#00F5A0" }}>portfolio-ksaneeshkashyap.vercel.app</span>
+          <span>103,024 Bookings · 52,560 AQI Readings · 30,000 Orders</span>
+          <span style={{ color: "#F5F5F7" }}>portfolio-ksaneeshkashyap.vercel.app</span>
         </div>
       </div>
     ),

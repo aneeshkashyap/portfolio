@@ -53,21 +53,21 @@ const AI_WORKFLOW_STEPS = [
 function getCategoryIcon(iconName: string) {
   switch (iconName) {
     case "Binary":
-      return <Binary size={14} className="text-[#38BDF8]" />;
+      return <Binary size={14} className="text-[var(--accent)]" />;
     case "BarChart3":
-      return <BarChart3 size={14} className="text-[#00F5A0]" />;
+      return <BarChart3 size={14} className="text-[var(--accent)]" />;
     case "BrainCircuit":
-      return <BrainCircuit size={14} className="text-[#10B981]" />;
+      return <BrainCircuit size={14} className="text-[var(--accent)]" />;
     case "Code2":
-      return <Code2 size={14} className="text-[#38BDF8]" />;
+      return <Code2 size={14} className="text-[var(--text-1)]" />;
     case "Layout":
-      return <Layout size={14} className="text-[#38BDF8]" />;
+      return <Layout size={14} className="text-[var(--text-1)]" />;
     case "Sparkles":
-      return <Sparkles size={14} className="text-[#00F5A0]" />;
+      return <Sparkles size={14} className="text-[var(--accent)]" />;
     case "Bot":
-      return <Bot size={14} className="text-[#00F5A0]" />;
+      return <Bot size={14} className="text-[var(--accent)]" />;
     default:
-      return <Cpu size={14} className="text-[#38BDF8]" />;
+      return <Cpu size={14} className="text-[var(--text-1)]" />;
   }
 }
 
@@ -453,8 +453,8 @@ export function Stack({ onOpenProject }: StackProps) {
                           className={`h-8 rounded-lg border flex items-center justify-center transition-all ${
                             used
                               ? highlighted
-                                ? "border-[#00F5A0] bg-[#00F5A0]/28 text-[#00F5A0] font-bold shadow-[0_0_12px_rgba(0,245,160,0.3)]"
-                                : "border-[#00F5A0]/35 bg-[#00F5A0]/14 text-[#00F5A0]"
+                                ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
+                                : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                               : highlighted
                               ? "border-[#38BDF8]/30 bg-[var(--bg-2)]/60 text-[var(--text-2)]"
                               : "border-[var(--border)]/50 bg-[var(--bg-0)]/55 text-[var(--text-2)]/40"

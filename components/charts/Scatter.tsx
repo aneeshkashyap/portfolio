@@ -35,8 +35,8 @@ export function Scatter({
   data,
   xLabel,
   yLabel,
-  pointColor = "#38BDF8",
-  trendColor = "#00F5A0",
+  pointColor = "var(--series-muted)",
+  trendColor = "var(--accent)",
   height = 240,
 }: ScatterProps) {
   const mounted = useMounted();
@@ -81,7 +81,7 @@ export function Scatter({
             />
             <ZAxis range={[64, 64]} />
             <Tooltip
-              cursor={{ strokeDasharray: "3 3", stroke: "#22D3EE" }}
+              cursor={{ strokeDasharray: "3 3", stroke: "var(--accent)" }}
               content={<ChartTooltip />}
             />
             <RechartsScatter name={yLabel} dataKey="y" fill={pointColor} />

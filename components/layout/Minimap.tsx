@@ -79,7 +79,7 @@ export function Minimap() {
                 className={cn(
                   "h-[3px] rounded-full transition-all duration-200",
                   isActive
-                    ? "w-6 bg-[var(--green)] shadow-[0_0_10px_rgba(0,245,160,0.85)]"
+                    ? "w-6 bg-[var(--accent)]"
                     : "w-3 bg-[var(--text-2)]/45 group-hover:w-5 group-hover:bg-[var(--blue)]"
                 )}
               />

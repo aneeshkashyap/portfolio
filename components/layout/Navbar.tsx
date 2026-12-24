@@ -145,7 +145,7 @@ export function Navbar({
               className="flex items-center gap-2 group shrink-0"
               aria-label="Aneesh Kashyap home"
             >
-              <div className="w-8 h-8 rounded-lg bg-[var(--bg-1)] border border-[var(--green)]/45 flex items-center justify-center font-mono font-bold text-xs text-signature-gradient group-hover:border-[var(--green)] transition-colors shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center font-heading font-bold text-xs shrink-0">
                 AK
               </div>
               <span className="font-mono font-bold text-xs sm:text-sm tracking-tight text-[var(--text-0)] whitespace-nowrap">

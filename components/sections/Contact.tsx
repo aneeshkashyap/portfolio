@@ -234,7 +234,7 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
                         setFormName(e.target.value);
                         if (errorMsg) setErrorMsg(null);
                       }}
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--blue)] focus:shadow-[0_0_20px_-6px_rgba(56,189,248,0.45)] transition-all"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)] transition-all"
                     />
                   </div>
 
@@ -258,7 +258,7 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
                         setFormMessage(e.target.value);
                         if (errorMsg) setErrorMsg(null);
                       }}
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--blue)] focus:shadow-[0_0_20px_-6px_rgba(56,189,248,0.45)] transition-all resize-none"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-1)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)] transition-all resize-none"
                     />
                   </div>
 

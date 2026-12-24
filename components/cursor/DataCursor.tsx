@@ -152,56 +152,34 @@ export function DataCursor() {
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-[9999] select-none overflow-hidden"
     >
-      {/* Full-length faint crosshair guides over grid */}
-      {mode === "default" && (
-        <>
-          <motion.div
-            style={{ y: dotY }}
-            className="fixed left-0 right-0 top-0 h-[1px] bg-[#00F5A0]/12"
-          />
-          <motion.div
-            style={{ x: dotX }}
-            className="fixed top-0 bottom-0 left-0 w-[1px] bg-[#00F5A0]/12"
-          />
-        </>
-      )}
-
-      {/* Chart hover vertical crosshair */}
+      {/* Minimal single crosshair over charts */}
       {mode === "chart" && (
         <motion.div
           style={{ x: dotX }}
-          className="fixed top-0 bottom-0 left-0 w-[1px] bg-[#38BDF8]/40"
+          className="fixed top-0 bottom-0 left-0 w-[1px] bg-[var(--accent)]/25"
         />
       )}
 
-      {/* Data-point click ping ripple (green -> deep green -> blue) */}
+      {/* Subtle click ripple */}
       <AnimatePresence>
         {ripples.map((ripple) => (
-          <React.Fragment key={ripple.id}>
-            {[
-              { delay: 0, color: "#00F5A0", maxScale: 1.9 },
-              { delay: 0.06, color: "#10B981", maxScale: 2.5 },
-              { delay: 0.12, color: "#38BDF8", maxScale: 3.1 },
-            ].map((ring, idx) => (
-              <motion.span
-                key={`${ripple.id}-${idx}`}
-                initial={{ opacity: 0.75, scale: 0.25 }}
-                animate={{ opacity: 0, scale: ring.maxScale }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.45, delay: ring.delay, ease: "easeOut" }}
-                style={{
-                  left: ripple.x - 14,
-                  top: ripple.y - 14,
-                  borderColor: ring.color,
-                }}
-                className="fixed w-7 h-7 rounded-full border"
-              />
-            ))}
-          </React.Fragment>
+          <motion.span
+            key={ripple.id}
+            initial={{ opacity: 0.5, scale: 0.3 }}
+            animate={{ opacity: 0, scale: 2.2 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            style={{
+              left: ripple.x - 14,
+              top: ripple.y - 14,
+              borderColor: "var(--accent)",
+            }}
+            className="fixed w-7 h-7 rounded-full border"
+          />
         ))}
       </AnimatePresence>
 
-      {/* Blue trailing spring ring */}
+      {/* Minimal trailing hairline ring */}
       <motion.div
         style={{
           x: ringX,
@@ -212,26 +190,22 @@ export function DataCursor() {
           marginTop: -ringSize / 2,
         }}
         className={`fixed top-0 left-0 rounded-full border flex items-center justify-center transition-[width,height,margin,border-color,background-color] duration-150 ${
-          mode === "run"
-            ? "border-[#00F5A0] bg-[#00F5A0]/12"
-            : mode === "open"
-            ? "border-[#38BDF8] bg-[#38BDF8]/12"
-            : mode === "chart"
-            ? "border-[#00F5A0] bg-[#38BDF8]/15"
-            : mode === "drag"
-            ? "border-[#38BDF8] bg-[#2563EB]/18"
-            : "border-[#38BDF8]/80"
+          mode === "run" || mode === "chart"
+            ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+            : mode === "open" || mode === "drag"
+            ? "border-[var(--border-strong)] bg-[var(--bg-2)]/30"
+            : "border-[var(--border-strong)]"
         }`}
       >
-        {(mode === "chart" || mode === "open") && <Plus size={12} className="text-[#00F5A0]" />}
+        {(mode === "chart" || mode === "open") && <Plus size={11} className="text-[var(--accent)]" />}
       </motion.div>
 
-      {/* Center 6px green dot */}
+      {/* Center crisp dot */}
       <motion.div
         style={{ x: dotX, y: dotY }}
         className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2"
       >
-        <span className="block w-1.5 h-1.5 rounded-full bg-[#00F5A0] shadow-[0_0_8px_rgba(0,245,160,0.9)]" />
+        <span className="block w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
       </motion.div>
 
       {/* Context Label */}

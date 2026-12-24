@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Binary, BarChart3, LayoutDashboard, BrainCircuit, Check } from "lucide-react";
 import { GlowCard } from "@/components/ui/GlowCard";
-import { Badge, BadgeCategory } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
@@ -12,23 +12,23 @@ interface CompetenciesProps {
   onSelectToolFilter: (tool: string) => void;
 }
 
-interface NotebookCellCapability {
-  cellIndex: number;
+interface CapabilityCard {
+  index: string;
   category: string;
   title: string;
   icon: React.ReactNode;
   summary: string;
   bullets: string[];
-  pills: Array<{ name: string; cat: BadgeCategory }>;
+  pills: string[];
   visual: "histogram" | "heatmap" | "tree" | "matrix";
 }
 
-const CAPABILITIES: NotebookCellCapability[] = [
+const CAPABILITIES: CapabilityCard[] = [
   {
-    cellIndex: 1,
-    category: "DATA ANALYTICS",
+    index: "01",
+    category: "Data Analytics",
     title: "Data Analytics & EDA",
-    icon: <Binary size={16} className="text-[#00F5A0]" />,
+    icon: <Binary size={16} className="text-[var(--accent)]" />,
     summary:
       "Transforming raw, unstructured operational datasets into clean, validated tabular formats with actionable findings.",
     bullets: [
@@ -36,20 +36,14 @@ const CAPABILITIES: NotebookCellCapability[] = [
       "Distribution analysis, outlier detection & correlation discovery",
       "Feature engineering: temporal derivations & turnaround metrics",
     ],
-    pills: [
-      { name: "Python", cat: "data" },
-      { name: "Pandas", cat: "data" },
-      { name: "NumPy", cat: "data" },
-      { name: "SQL", cat: "data" },
-      { name: "EDA", cat: "ml" },
-    ],
+    pills: ["Python", "Pandas", "NumPy", "SQL", "EDA"],
     visual: "histogram",
   },
   {
-    cellIndex: 2,
-    category: "DATA VISUALIZATION",
+    index: "02",
+    category: "Visualization",
     title: "Business Intelligence & Dashboards",
-    icon: <BarChart3 size={16} className="text-[#38BDF8]" />,
+    icon: <BarChart3 size={16} className="text-[var(--accent)]" />,
     summary:
       "Architecting interactive multi-page dashboards and KPI scorecards that allow stakeholders to slice operational metrics.",
     bullets: [
@@ -57,19 +51,14 @@ const CAPABILITIES: NotebookCellCapability[] = [
       "Statistical distribution plots, KDE distributions & correlation heatmaps",
       "Executive presentations summarizing data findings for operations teams",
     ],
-    pills: [
-      { name: "Power BI", cat: "data" },
-      { name: "Matplotlib", cat: "data" },
-      { name: "Seaborn", cat: "ml" },
-      { name: "DAX", cat: "web" },
-    ],
+    pills: ["Power BI", "Matplotlib", "Seaborn", "DAX"],
     visual: "heatmap",
   },
   {
-    cellIndex: 3,
-    category: "DATA APPLICATIONS",
+    index: "03",
+    category: "Engineering",
     title: "Data Applications & Tools",
-    icon: <LayoutDashboard size={16} className="text-[#38BDF8]" />,
+    icon: <LayoutDashboard size={16} className="text-[var(--accent)]" />,
     summary:
       "Developing interactive web-based data visualizers and exploratory tools using modern full-stack web technologies.",
     bullets: [
@@ -77,19 +66,14 @@ const CAPABILITIES: NotebookCellCapability[] = [
       "High-performance static rendering and responsive dashboard design",
       "Relational data schema definition and clean component architecture",
     ],
-    pills: [
-      { name: "React", cat: "web" },
-      { name: "Next.js", cat: "web" },
-      { name: "TypeScript", cat: "web" },
-      { name: "Tailwind CSS", cat: "web" },
-    ],
+    pills: ["React", "Next.js", "TypeScript", "Tailwind CSS"],
     visual: "tree",
   },
   {
-    cellIndex: 4,
-    category: "MACHINE LEARNING",
+    index: "04",
+    category: "Machine Learning",
     title: "Applied Machine Learning",
-    icon: <BrainCircuit size={16} className="text-[#00F5A0]" />,
+    icon: <BrainCircuit size={16} className="text-[var(--accent)]" />,
     summary:
       "Constructing supervised classification baselines, preprocessing transformations, and diagnostic evaluation pipelines.",
     bullets: [
@@ -97,16 +81,12 @@ const CAPABILITIES: NotebookCellCapability[] = [
       "Customer churn risk classification and baseline trend forecasting",
       "Evaluation with precision, recall, F1 score & confusion matrices",
     ],
-    pills: [
-      { name: "Scikit-learn", cat: "ml" },
-      { name: "Classification", cat: "ml" },
-      { name: "Evaluation Metrics", cat: "data" },
-    ],
+    pills: ["Scikit-learn", "Classification", "Evaluation Metrics"],
     visual: "matrix",
   },
 ];
 
-function MiniVisual({ kind }: { kind: NotebookCellCapability["visual"] }) {
+function MiniVisual({ kind }: { kind: CapabilityCard["visual"] }) {
   if (kind === "histogram") {
     const bars = [
       { h: 32, peak: false },
@@ -121,15 +101,16 @@ function MiniVisual({ kind }: { kind: NotebookCellCapability["visual"] }) {
     return (
       <div
         aria-hidden="true"
-        className="h-14 flex items-end gap-1.5 px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85"
+        className="h-14 flex items-end gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]"
       >
         {bars.map((b, i) => (
           <div
             key={i}
-            style={{ height: `${b.h}%` }}
-            className={`flex-1 rounded-t ${
-              b.peak ? "bg-[#38BDF8]" : "bg-[#00F5A0]/70"
-            }`}
+            style={{
+              height: `${b.h}%`,
+              backgroundColor: b.peak ? "var(--accent)" : "var(--series-soft)",
+            }}
+            className="flex-1 rounded-t"
           />
         ))}
       </div>
@@ -146,7 +127,7 @@ function MiniVisual({ kind }: { kind: NotebookCellCapability["visual"] }) {
     return (
       <div
         aria-hidden="true"
-        className="h-14 grid grid-cols-4 gap-1 p-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85"
+        className="h-14 grid grid-cols-4 gap-1 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)]"
       >
         {cells.map((v, i) => (
           <div
@@ -154,11 +135,12 @@ function MiniVisual({ kind }: { kind: NotebookCellCapability["visual"] }) {
             className="rounded-sm"
             style={{
               backgroundColor:
-                v > 0.5
-                  ? "rgba(0, 245, 160, 0.55)"
+                v > 0.6
+                  ? "var(--accent)"
                   : v > 0
-                  ? "rgba(56, 189, 248, 0.45)"
-                  : "rgba(37, 99, 235, 0.45)",
+                  ? "var(--series-muted)"
+                  : "var(--series-soft)",
+              opacity: v > 0.6 ? 0.8 : v > 0 ? 0.55 : 0.45,
             }}
           />
         ))}
@@ -170,9 +152,9 @@ function MiniVisual({ kind }: { kind: NotebookCellCapability["visual"] }) {
     return (
       <div
         aria-hidden="true"
-        className="h-14 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-[10px] text-[#38BDF8] flex flex-col justify-center leading-tight"
+        className="h-14 px-3.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px] flex flex-col justify-center leading-tight"
       >
-        <span>&lt;WorkstationApp /&gt;</span>
+        <span className="text-[var(--accent)]">&lt;PortfolioApp /&gt;</span>
         <span className="pl-3 text-[var(--text-1)]">├─ &lt;DataLab /&gt;</span>
         <span className="pl-3 text-[var(--text-2)]">└─ &lt;RechartsGrid /&gt;</span>
       </div>
@@ -182,18 +164,18 @@ function MiniVisual({ kind }: { kind: NotebookCellCapability["visual"] }) {
   return (
     <div
       aria-hidden="true"
-      className="h-14 grid grid-cols-2 gap-1 p-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85 font-mono text-[10px] tabular-nums"
+      className="h-14 grid grid-cols-2 gap-1 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-0)] font-mono text-[10px] tabular-nums"
     >
-      <div className="rounded bg-[#00F5A0]/20 text-[#00F5A0] flex items-center justify-center font-bold">
+      <div className="rounded bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-bold">
         TP
       </div>
-      <div className="rounded bg-[#2563EB]/25 text-[#38BDF8] flex items-center justify-center">
+      <div className="rounded bg-[var(--bg-2)] text-[var(--text-2)] flex items-center justify-center">
         FP
       </div>
-      <div className="rounded bg-[#2563EB]/25 text-[#38BDF8] flex items-center justify-center">
+      <div className="rounded bg-[var(--bg-2)] text-[var(--text-2)] flex items-center justify-center">
         FN
       </div>
-      <div className="rounded bg-[#10B981]/20 text-[#10B981] flex items-center justify-center font-bold">
+      <div className="rounded bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-bold">
         TN
       </div>
     </div>
@@ -210,94 +192,75 @@ export function Competencies({ onSelectToolFilter }: CompetenciesProps) {
     >
       <SectionHeader
         index="01"
-        label="WHAT I BUILD"
+        label="What I Build"
         title="Core Competencies"
-        subtitle="Notebook-cell modules grounded in verified analytical pipelines, BI dashboards, and full-stack software deliverables."
+        subtitle="Practical software engineering, machine learning, and analytical capabilities grounded in verified project deliverables."
       />
 
-      {/* 4 Jupyter Notebook Cell Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {CAPABILITIES.map((card, idx) => (
           <motion.div
             key={card.category}
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{
               duration: reducedMotion ? 0 : 0.45,
-              delay: reducedMotion ? 0 : idx * 0.06,
+              delay: reducedMotion ? 0 : idx * 0.05,
               ease: [0.22, 1, 0.36, 1],
             }}
           >
             <GlowCard className="h-full">
-              <div className="flex h-full group/cell">
-                {/* Notebook Cell Gutter */}
-                <div
-                  aria-hidden="true"
-                  className="hidden sm:flex flex-col items-center py-5 px-3 border-r border-[var(--border)] bg-[var(--bg-0)]/75 font-mono text-[11px] text-[var(--blue)] select-none shrink-0"
-                >
-                  <span>In [{card.cellIndex}]:</span>
-                  <div className="w-[1px] flex-1 mt-3 bg-gradient-to-b from-[#00F5A0]/40 to-transparent" />
+              <div className="p-6 sm:p-7 h-full flex flex-col justify-between gap-5 group/cell">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-2)]">
+                      <span className="text-[var(--accent)] font-semibold mr-2">{card.index}</span>
+                      {card.category}
+                    </span>
+                    <div className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]">
+                      {card.icon}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="font-heading text-xl font-semibold text-[var(--text-0)]">
+                      {card.title}
+                    </h3>
+                    <p className="text-sm text-[var(--text-1)] mt-1.5 leading-relaxed">
+                      {card.summary}
+                    </p>
+                  </div>
+
+                  <MiniVisual kind={card.visual} />
+
+                  <ul className="space-y-2 text-xs sm:text-sm text-[var(--text-1)]">
+                    {card.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-2 shrink-0" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                {/* Cell Content */}
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--green)] font-semibold">
-                        <span className="sm:hidden mr-1.5 text-[var(--blue)]">In [{card.cellIndex}]:</span>
-                        {card.category}
-                      </span>
-                      <div className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-0)]/85">
-                        {card.icon}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="font-mono text-lg font-bold text-[var(--text-0)]">
-                        {card.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[var(--text-1)] mt-1 leading-relaxed">
-                        {card.summary}
-                      </p>
-                    </div>
-
-                    <MiniVisual kind={card.visual} />
-
-                    <ul className="space-y-1.5 pt-1 text-xs text-[var(--text-1)]">
-                      {card.bullets.map((bullet) => (
-                        <li key={bullet} className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)] mt-1.5 shrink-0" />
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
+                <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {card.pills.map((pill) => (
+                      <button
+                        key={pill}
+                        type="button"
+                        onClick={() => onSelectToolFilter(pill)}
+                        title={`Filter projects using ${pill}`}
+                      >
+                        <Badge category="neutral">{pill}</Badge>
+                      </button>
+                    ))}
                   </div>
-
-                  <div className="pt-3 border-t border-[var(--border)] space-y-2.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      {card.pills.map((pill) => (
-                        <button
-                          key={pill.name}
-                          type="button"
-                          onClick={() => onSelectToolFilter(pill.name)}
-                          className="text-left"
-                          title={`Filter projects using ${pill.name}`}
-                        >
-                          <Badge category={pill.cat}>{pill.name}</Badge>
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Execution status line fading in on hover */}
-                    <div className="flex items-center justify-between font-mono text-[10px] text-[var(--green)] opacity-75 sm:opacity-0 sm:group-hover/cell:opacity-100 transition-opacity duration-200">
-                      <span className="inline-flex items-center gap-1">
-                        <Check size={11} />
-                        ✓ executed in 0.02s
-                      </span>
-                      <span className="text-[var(--text-2)]">Out[{card.cellIndex}] ready</span>
-                    </div>
-                  </div>
+                  <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-[var(--accent)] opacity-0 group-hover/cell:opacity-100 transition-opacity">
+                    <Check size={11} />
+                    Verified
+                  </span>
                 </div>
               </div>
             </GlowCard>
