@@ -12,6 +12,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BootIntro } from "@/components/layout/BootIntro";
 import { PageTransitionLoader } from "@/components/layout/PageTransitionLoader";
+import { AneeshAI } from "@/components/layout/AneeshAI";
 import { Hero } from "@/components/sections/Hero";
 import { AnalystSnapshot } from "@/components/sections/AnalystSnapshot";
 import { Competencies } from "@/components/sections/Competencies";
@@ -267,6 +268,8 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
       </main>
 
       <Footer />
+
+      <AneeshAI />
 
       {/* Modals & Command Palette */}
       <CommandPalette
