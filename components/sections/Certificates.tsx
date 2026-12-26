@@ -13,6 +13,8 @@ import {
   Copy,
   Check,
   Shield,
+  Search,
+  X,
 } from "lucide-react";
 import certificatesData, { CertificateData } from "@/data/certificates";
 import { GlowCard } from "@/components/ui/GlowCard";
@@ -83,21 +85,31 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
   const reducedMotion = useReducedMotionSafe();
   const { pushToast } = useToast();
   const [activeTab, setActiveTab] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filteredCertificates = certificatesData.filter((cert) => {
-    if (activeTab === "All") return true;
-    if (activeTab === "Data Analytics") return cert.category === "Data Science";
-    if (activeTab === "Machine Learning")
-      return cert.category === "Machine Learning" || cert.tags.includes("GenAI");
-    if (activeTab === "Hackathons & Competitions")
-      return (
-        cert.category === "Hackathon" ||
-        cert.tags.includes("Hackathon") ||
-        cert.tags.includes("Competitive Coding") ||
-        cert.tags.includes("Kaggle")
-      );
-    return true;
+    const matchesCat =
+      activeTab === "All"
+        ? true
+        : activeTab === "Data Analytics"
+        ? cert.category === "Data Science"
+        : activeTab === "Machine Learning"
+        ? cert.category === "Machine Learning" || cert.tags.includes("GenAI")
+        : cert.category === "Hackathon" ||
+          cert.tags.includes("Hackathon") ||
+          cert.tags.includes("Competitive Coding") ||
+          cert.tags.includes("Kaggle");
+
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      cert.title.toLowerCase().includes(q) ||
+      cert.organizedBy.toLowerCase().includes(q) ||
+      cert.tags.some((t) => t.toLowerCase().includes(q)) ||
+      (cert.teamName?.toLowerCase().includes(q) ?? false);
+
+    return matchesCat && matchesSearch;
   });
 
   const handleCopyCredential = (id: string) => {
@@ -118,38 +130,86 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
         title="Certifications & Hackathons"
         subtitle="Verified official credentials, competitive hackathon builds, and industry data analytics simulations with inspectable documents."
         rightSlot={
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
-            {CATEGORIES.map((cat) => {
-              const active = activeTab === cat;
-              return (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative w-full sm:w-56">
+              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-2)]" />
+              <input
+                type="text"
+                aria-label="Search certificates"
+                placeholder="Search credentials..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-8 pr-7 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] font-mono text-xs text-[var(--text-0)] placeholder:text-[var(--text-2)] focus:outline-none focus:border-[var(--accent)]"
+              />
+              {searchQuery && (
                 <button
-                  key={cat}
                   type="button"
-                  onClick={() => setActiveTab(cat)}
-                  className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                    active ? "text-[var(--on-accent)] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
-                  }`}
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear certificate search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-2)] hover:text-[var(--text-0)]"
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="cert-filter-pill"
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 420, damping: 32 }
-                      }
-                      className="absolute inset-0 rounded-lg bg-signature-gradient"
-                    />
-                  )}
-                  <span className="relative z-10">{cat}</span>
+                  <X size={12} />
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-1)]">
+              {CATEGORIES.map((cat) => {
+                const active = activeTab === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveTab(cat)}
+                    className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
+                      active ? "text-[var(--on-accent)] font-bold" : "text-[var(--text-1)] hover:text-[var(--text-0)]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="cert-filter-pill"
+                        transition={
+                          reducedMotion
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 420, damping: 32 }
+                        }
+                        className="absolute inset-0 rounded-lg bg-[var(--accent)]"
+                      />
+                    )}
+                    <span className="relative z-10">{cat}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         }
       />
 
-      {/* Timeline Connecting Certificate Cards */}
+      {filteredCertificates.length === 0 ? (
+        <GlowCard>
+          <div className="p-8 text-center space-y-3">
+            <h3 className="font-heading text-lg font-semibold text-[var(--text-0)]">
+              No matching certificates found
+            </h3>
+            <p className="text-sm text-[var(--text-1)]">
+              Try clearing your search query or switching back to All categories.
+            </p>
+            <div className="pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setActiveTab("All");
+                  setSearchQuery("");
+                }}
+              >
+                Show All Credentials
+              </Button>
+            </div>
+          </div>
+        </GlowCard>
+      ) : (
+      /* Timeline Connecting Certificate Cards */
       <div className="relative pl-6 sm:pl-9 space-y-6 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-6 before:bottom-6 before:w-[1px] before:bg-[var(--border-strong)]">
         {filteredCertificates.map((cert) => {
           const isHackathon =
@@ -172,8 +232,8 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
                 {/* Header strip */}
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-[var(--border)] bg-[var(--bg-1)]/90 font-mono text-xs">
                   <div className="flex items-center gap-2 min-w-0">
-                    {/* Holographic verified badge */}
-                    <span className="relative overflow-hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#00F5A0]/40 bg-gradient-to-r from-[#00F5A0]/15 via-[#38BDF8]/20 to-[#00F5A0]/15 text-[var(--green)] text-[10px] font-semibold">
+                    {/* Verified badge */}
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold">
                       <Check size={10} />
                       <span>Verified Official Credential</span>
                     </span>
@@ -370,6 +430,7 @@ export function Certificates({ onOpenCertificate }: CertificatesProps) {
           );
         })}
       </div>
+      )}
     </section>
   );
 }

@@ -38,6 +38,7 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
   const [formName, setFormName] = useState("");
   const [formEmail, setFormEmail] = useState("");
   const [formMessage, setFormMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sentSuccess, setSentSuccess] = useState<boolean>(false);
   const [sending, setSending] = useState(false);
@@ -64,6 +65,9 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     setSentSuccess(false);
+
+    // Honeypot spam guard
+    if (honeypot.trim().length > 0) return;
 
     if (!formName.trim()) {
       setErrorMsg("Please enter your name or organization.");
@@ -240,6 +244,19 @@ export function Contact({ onOpenResume, onOpenAtsScore }: ContactProps) {
                 </div>
 
                 <form onSubmit={handleSend} noValidate className="space-y-4">
+                  {/* Invisible honeypot field for basic spam protection */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="contact-website">Leave this field empty</label>
+                    <input
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                    />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label htmlFor="contact-name" className="block font-mono text-xs text-[var(--text-1)] mb-1.5">
