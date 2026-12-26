@@ -15,7 +15,7 @@ import { useHotkeys } from "@/lib/hooks";
 
 export type PageRoute = PortfolioSectionId;
 
-type ViewState = "cover" | "grid" | "section";
+type ViewState = "cover" | "navigation" | "section";
 
 interface PortfolioClientProps {
   page?: PageRoute;
@@ -75,11 +75,52 @@ export default function PortfolioClient({ page }: PortfolioClientProps) {
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Browser history sync (Back/Forward navigates cover <-> navigation <-> section)
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      const state = e.state as { view?: ViewState; section?: PortfolioSectionId } | null;
+      if (!state?.view) {
+        setView("cover");
+        return;
+      }
+      setView(state.view);
+      if (state.section) {
+        setActiveSection(state.section);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const pushViewState = useCallback((nextView: ViewState, nextSection?: PortfolioSectionId) => {
+    try {
+      window.history.pushState(
+        { view: nextView, section: nextSection ?? activeSection },
+        "",
+        nextView === "section" && nextSection ? `#${nextSection}` : window.location.pathname
+      );
+    } catch {
+      // Ignore history restrictions
+    }
+  }, [activeSection]);
+
+  const openNavigation = useCallback(() => {
+    setView("navigation");
+    pushViewState("navigation");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [pushViewState]);
+
+  const openCover = useCallback(() => {
+    setView("cover");
+    pushViewState("cover");
+  }, [pushViewState]);
+
   const openSection = useCallback((section: PortfolioSectionId) => {
     setActiveSection(section);
     setView("section");
+    pushViewState("section", section);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [pushViewState]);
 
   const openProjectCaseStudy = useCallback((project: Project) => {
     setSelectedProject(project);
@@ -165,15 +206,15 @@ export default function PortfolioClient({ page }: PortfolioClientProps) {
         {view === "cover" && (
           <PortfolioCover
             key="state-cover"
-            onExplore={() => setView("grid")}
+            onExplore={openNavigation}
           />
         )}
 
-        {view === "grid" && (
+        {view === "navigation" && (
           <NavigationCardGrid
-            key="state-grid"
+            key="state-navigation"
             onSelectSection={openSection}
-            onBackToCover={() => setView("cover")}
+            onBackToCover={openCover}
             onOpenResume={handleOpenResume}
           />
         )}
@@ -187,10 +228,7 @@ export default function PortfolioClient({ page }: PortfolioClientProps) {
             onSelectToolFilter={setSelectedToolFilter}
             onSelectToolFromCompetencies={handleSelectToolFromCompetencies}
             onSelectSection={openSection}
-            onBackToGrid={() => {
-              setView("grid");
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
+            onBackToGrid={openNavigation}
             onOpenCaseStudy={openProjectCaseStudy}
             onOpenCertificate={handleOpenCertificate}
             onOpenResume={handleOpenResume}

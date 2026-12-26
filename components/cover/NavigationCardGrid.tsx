@@ -16,6 +16,8 @@ import {
   Moon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import { GithubIcon, LinkedinIcon } from "@/components/Icons";
+import { personalInfo } from "@/data/resumeData";
 import { NavigationCard, NavCardItem } from "./NavigationCard";
 import { useMounted, useReducedMotionSafe } from "@/lib/hooks";
 
@@ -100,6 +102,26 @@ export function NavigationCardGrid({
         </button>
 
         <div className="flex items-center gap-2">
+          <a
+            href={personalInfo.github}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub profile"
+            className="hidden sm:inline-flex p-2 rounded-full border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+          >
+            <GithubIcon size={14} />
+          </a>
+
+          <a
+            href={personalInfo.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="LinkedIn profile"
+            className="hidden sm:inline-flex p-2 rounded-full border border-[var(--border)] bg-[var(--bg-1)] text-[var(--text-1)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+          >
+            <LinkedinIcon size={14} />
+          </a>
+
           <button
             type="button"
             onClick={() => onSelectSection("contact")}

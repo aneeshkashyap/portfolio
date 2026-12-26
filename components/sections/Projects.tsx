@@ -13,6 +13,8 @@ import {
   X,
   FileText,
   ShieldCheck,
+  ExternalLink,
+  Shield,
 } from "lucide-react";
 import projects, { Project } from "@/data/projects";
 import { GlowCard } from "@/components/ui/GlowCard";
@@ -141,6 +143,44 @@ function ProjectInlineVisual({ projectId }: { projectId: string }) {
           unitSuffix="%"
           height={165}
         />
+      </div>
+    );
+  }
+
+  if (projectId === "pekka-guard") {
+    const stages = [
+      { n: "01", label: "Role Policy" },
+      { n: "02", label: "Injection Detect" },
+      { n: "03", label: "PII Masking" },
+      { n: "04", label: "Quarantine" },
+      { n: "05", label: "Risk Score" },
+    ];
+    return (
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-0)] p-4 space-y-3">
+        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-2)]">
+          <span className="inline-flex items-center gap-1.5 text-[var(--accent)] font-semibold">
+            <Shield size={11} />
+            5-Stage Pre-Execution Proxy
+          </span>
+          <span>0–100 score</span>
+        </div>
+        <div className="grid grid-cols-5 gap-1.5 font-mono text-[9px]">
+          {stages.map((st) => (
+            <div
+              key={st.n}
+              className="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg-1)] text-center"
+            >
+              <span className="text-[var(--accent)] block">{st.n}</span>
+              <span className="text-[var(--text-0)] block mt-0.5 leading-tight">
+                {st.label}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="pt-1 font-mono text-[10px] text-[var(--text-2)] flex items-center justify-between">
+          <span>FastAPI · LangGraph · Ollama</span>
+          <span className="text-[var(--text-1)]">24-hr sprint</span>
+        </div>
       </div>
     );
   }
@@ -466,6 +506,20 @@ export function Projects({
                               GitHub
                             </Button>
                           </Tooltip>
+                        )}
+
+                        {project.demo && project.demo.startsWith("http") && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            href={project.demo}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Live demo for ${project.title}`}
+                          >
+                            <ExternalLink size={13} />
+                            Live Demo
+                          </Button>
                         )}
 
                         {project.demo === "#playground" && (

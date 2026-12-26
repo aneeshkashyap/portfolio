@@ -55,9 +55,9 @@ export const SKILL_PROJECT_LINKS: Record<string, string[]> = {
     "delhi-weather-aqi",
     "sports-footwear-sales",
   ],
-  React: ["icc-t20-world-cup-2024"],
+  React: ["icc-t20-world-cup-2024", "pekka-guard"],
   "Next.js": ["icc-t20-world-cup-2024"],
-  "Tailwind CSS": ["icc-t20-world-cup-2024"],
+  "Tailwind CSS": ["icc-t20-world-cup-2024", "pekka-guard"],
 };
 
 export const DOMAIN_DISTRIBUTION_RADAR = skillCategories.map((cat) => ({

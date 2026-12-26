@@ -400,7 +400,12 @@ export function Stack({ onOpenProject }: StackProps) {
 
         <div className="p-4 sm:p-5 overflow-x-auto">
           <div className="min-w-[620px]">
-            <div className="grid grid-cols-[190px_repeat(4,minmax(95px,1fr))] gap-1.5 font-mono text-[11px]">
+            <div
+              className="grid gap-1.5 font-mono text-[11px]"
+              style={{
+                gridTemplateColumns: `190px repeat(${projects.length}, minmax(95px, 1fr))`,
+              }}
+            >
               <div className="text-[10px] text-[var(--text-2)] py-2">SKILL \ PROJECT</div>
               {projects.map((p) => (
                 <button

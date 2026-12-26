@@ -19,6 +19,8 @@ import {
   Download,
   Camera,
   Terminal,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import {
   DatasetKey,
@@ -44,12 +46,59 @@ import { copySvgChartAsPng, downloadCsvFile } from "@/lib/utils";
 type ViewMode = "chart" | "table" | "sql";
 type SortField = "index" | "segment" | "primaryValue" | "secondaryValue" | "status";
 
+const DATASET_OVERVIEW_CARDS: {
+  id: DatasetKey;
+  title: string;
+  size: string;
+  features: string;
+  domain: string;
+  cleaningNote: string;
+}[] = [
+  {
+    id: "ola-uber",
+    title: "Ola / Uber Bookings",
+    size: "103,024 rows",
+    features: "19 columns",
+    domain: "Urban Mobility",
+    cleaningNote:
+      "Verified conditional nulls in cancellation reason columns (only populated on canceled trips), parsed Date/Time into hourly demand windows, standardized 10 vehicle classes, and audited V_TAT / C_TAT distributions.",
+  },
+  {
+    id: "delhi-aqi",
+    title: "Delhi Weather & AQI",
+    size: "52,560 rows",
+    features: "16 columns",
+    domain: "Environmental",
+    cleaningNote:
+      "Confirmed zero nulls across hourly sensor logs, converted date_ist into native datetime for seasonal decomposition, pruned redundant WMO description strings, and audited right-skewed PM2.5/PM10 extremes.",
+  },
+  {
+    id: "footwear-sales",
+    title: "Footwear Sales",
+    size: "30,000 rows",
+    features: "22 engineered",
+    domain: "Retail & Pricing",
+    cleaningNote:
+      "Verified 30,000 complete orders across 6 global markets, extracted year/month/quarter features (2018–2026), validated calculated_revenue against recorded totals, and encoded ordinal income brackets.",
+  },
+  {
+    id: "t20-cricket",
+    title: "ICC T20 WC 2024",
+    size: "12,850 balls",
+    features: "22 columns",
+    domain: "Sports Analytics",
+    cleaningNote:
+      "Flattened nested ball-by-ball JSON events into tabular DataFrames, engineered match phases (Powerplay 1–6, Middle 7–15, Death 16–20), and reconciled extras (wides, no-balls, leg byes) for accurate bowler economy.",
+  },
+];
+
 export function DataLab() {
   const { pushToast } = useToast();
   const reducedMotion = useReducedMotionSafe();
   const chartCaptureRef = useRef<HTMLDivElement | null>(null);
 
   const [activeDataset, setActiveDataset] = useState<DatasetKey>("ola-uber");
+  const [showMethodology, setShowMethodology] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("chart");
   const [copiedSql, setCopiedSql] = useState(false);
   const [sortField, setSortField] = useState<SortField>("index");
@@ -227,14 +276,18 @@ export function DataLab() {
           isZero
             ? "border-[var(--border)] bg-[var(--bg-0)] text-[var(--text-2)]"
             : good
-            ? "border-[#00F5A0]/35 bg-[#00F5A0]/12 text-[#00F5A0]"
-            : "border-[#2563EB]/40 bg-[#2563EB]/15 text-[#38BDF8]"
+            ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+            : "border-[var(--border-strong)] bg-[var(--bg-2)] text-[var(--text-1)]"
         }`}
       >
         {text}
       </span>
     );
   };
+
+  const activeOverview =
+    DATASET_OVERVIEW_CARDS.find((d) => d.id === activeDataset) ??
+    DATASET_OVERVIEW_CARDS[0];
 
   return (
     <section
@@ -245,15 +298,74 @@ export function DataLab() {
         index="03"
         label="DATA LAB"
         title="Interactive EDA Lab"
-        subtitle="BI dashboard workbench modeled from project datasets. Select a dataset in the sidebar, tune analytics filters, and inspect live KPIs, distributions, correlations, and queries."
+        subtitle="BI dashboard workbench modeled from project datasets. Select a dataset below, tune analytics filters, and inspect live KPIs, distributions, correlations, and SQL queries."
       />
 
-      {/* Methodology Note Disclaimer Banner (Preserved) */}
-      <div className="mb-6 p-3.5 rounded-xl border border-[var(--blue)]/30 bg-[var(--surface)] flex items-start gap-3 font-mono text-xs text-[var(--text-1)]">
-        <Info size={16} className="text-[var(--blue)] shrink-0 mt-0.5" />
-        <div>
-          <strong className="text-[var(--blue)]">Methodology Note:</strong> The controls and outputs below illustrate exploratory patterns derived from each project&apos;s verified findings using synthesized parameter curves for interactive demonstration.
-        </div>
+      {/* Dataset Overview Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+        {DATASET_OVERVIEW_CARDS.map((card) => {
+          const isCurrent = card.id === activeDataset;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => setActiveDataset(card.id)}
+              className={`p-4 rounded-xl border text-left transition-all ${
+                isCurrent
+                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)]"
+                  : "border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--border-strong)]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-[var(--text-2)]">
+                <span>{card.domain}</span>
+                {isCurrent && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                )}
+              </div>
+              <div className="font-heading text-base font-bold text-[var(--text-0)] mt-1">
+                {card.title}
+              </div>
+              <div className="font-mono text-[11px] text-[var(--accent)] mt-1 tabular-nums">
+                {card.size} · {card.features}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Expandable Methodology & Data Cleaning Note */}
+      <div className="mb-6 rounded-xl border border-[var(--border)] bg-[var(--bg-1)] overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowMethodology((prev) => !prev)}
+          aria-expanded={showMethodology}
+          className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left font-mono text-xs text-[var(--text-1)] hover:text-[var(--text-0)] transition-colors"
+        >
+          <span className="inline-flex items-center gap-2.5 min-w-0">
+            <Info size={15} className="text-[var(--accent)] shrink-0" />
+            <span className="truncate">
+              <strong className="text-[var(--text-0)]">Methodology &amp; Cleaning Notes:</strong>{" "}
+              {activeOverview.title} (synthesized interactive parameters from verified findings)
+            </span>
+          </span>
+          {showMethodology ? (
+            <ChevronUp size={15} className="shrink-0 text-[var(--text-2)]" />
+          ) : (
+            <ChevronDown size={15} className="shrink-0 text-[var(--text-2)]" />
+          )}
+        </button>
+
+        {showMethodology && (
+          <div className="px-4 pb-4 pt-2 border-t border-[var(--border)] space-y-2 text-xs text-[var(--text-1)] leading-relaxed">
+            <p>
+              <strong className="font-mono text-[var(--text-0)]">Data Preparation ({activeOverview.title}):</strong>{" "}
+              {activeOverview.cleaningNote}
+            </p>
+            <p className="text-[var(--text-2)] font-mono text-[11px]">
+              Note: Slider controls simulate parameter shifts across verified project baselines for interactive exploration.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Main BI Workbench Grid: Left Sidebar + Right Workspace */}

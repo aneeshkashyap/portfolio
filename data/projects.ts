@@ -817,6 +817,86 @@ const projects: Project[] = [
         }
       ]
     }
+  },
+  {
+    id: "pekka-guard",
+    title: "PEKKA Guard — AI Agent Firewall",
+    subtitle: "Pre-Execution Security Proxy for AI Assistants (Clash of Commits · VIT Chennai)",
+    description: "Built during a 24-hour hackathon at VIT Chennai (4–5 December 2026) with Team PEKKA Guard (Ananya Kannan, T Fayaz Ahmed, Akshaya, Gayatri V). Evaluates every AI tool call before execution across five deterministic and LLM-assisted checks.",
+    category: "Machine Learning",
+    tags: ["AI/ML", "FastAPI", "LangGraph", "Ollama", "React", "Tailwind CSS", "Hackathon"],
+    highlightMetric: {
+      value: "5-Stage Guard",
+      label: "0–100 Risk Scoring",
+    },
+    problemSummary: "AI assistants reading external PDFs, emails, or web pages can be hijacked via hidden prompt injection to leak secrets or trigger unauthorized actions.",
+    methodSummary: "Engineered a FastAPI proxy and LangGraph demo agent inspecting tool calls (read_file, send_email, query_db, post_slack) with rule + local Ollama (Llama 3.2) checks and a React security dashboard.",
+    findingSummary: "Delivered a working full-stack prototype and live Vercel demo within 24 hours with role policies, PII masking, cross-session quarantine, and keyed-hash audit logging.",
+    toolsSummary: ["FastAPI", "LangGraph", "Ollama", "React", "Tailwind CSS"],
+    demo: "https://pekka-guard.vercel.app/",
+    caseStudy: {
+      overview: "Competed as Team PEKKA Guard in Clash of Commits (24-hour hackathon at VIT Chennai, organized by IEEE RAS, SENSE & Atom Robotics) alongside Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.",
+      problemStatement: "Protect AI agent tool execution from indirect prompt injection, secret/PII exfiltration, and unauthorized cross-session data access before any action leaves the sandbox.",
+      datasetStats: {
+        records: "4 Demo Tool Channels",
+        features: "5 Security Inspection Stages",
+        timeline: "24-Hour Sprint (4–5 Dec 2026)",
+        source: "Team PEKKA Guard · VIT Chennai",
+      },
+      edaMethodology: [
+        "Stage 01 — JWT/YAML Role Policy enforcement per tool call.",
+        "Stage 02 — Rule-based + local Ollama (Llama 3.2) prompt-injection detection.",
+        "Stage 03 — Secrets and PII redaction / masking prior to execution.",
+        "Stage 04 — Cross-session data-flow quarantine for untrusted inputs.",
+        "Stage 05 — 0–100 risk scoring with origin proof, damage preview, and keyed-hash audit log.",
+      ],
+      keyInsights: [
+        {
+          label: "Team Squad",
+          value: "5 Members",
+          description: "Built collaboratively with Ananya Kannan, T Fayaz Ahmed, Akshaya, and Gayatri V.",
+        },
+        {
+          label: "Architecture",
+          value: "Pre-Execution Proxy",
+          description: "Every tool call passes through deterministic policies and local LLM checks before running.",
+        },
+        {
+          label: "Deployment",
+          value: "Live Demo",
+          description: "Interactive prototype deployed at pekka-guard.vercel.app within the 24-hour deadline.",
+        },
+      ],
+      businessImpact: [
+        "Demonstrated practical defense-in-depth patterns for autonomous AI assistants.",
+        "Shipped a complete frontend + backend security proxy demo inside a 24-hour hackathon sprint.",
+      ],
+      technologies: ["FastAPI", "LangGraph", "Ollama (Llama 3.2)", "React", "Vite", "Tailwind CSS"],
+      problemDescription: "AI agents granted tool access (reading files, querying databases, sending emails, or posting to Slack) are vulnerable to indirect prompt-injection attacks embedded in external documents.",
+      dataPreparationSteps: [
+        "Defined YAML/JWT role permissions across read_file, send_email, query_db, and post_slack.",
+        "Configured regex + local Ollama (Llama 3.2) classification checks for injection patterns.",
+      ],
+      analyticalMethods: [
+        "Evaluated each intercepted call across five sequential checkpoints to compute a 0–100 risk score.",
+        "Logged decision provenance and damage previews in a keyed-hash audit trail.",
+      ],
+      verifiedFindings: [
+        {
+          title: "Live Hackathon Delivery",
+          stat: "24-Hour Sprint",
+          finding: "Delivered a working end-to-end firewall prototype and deployed live demo.",
+          evidence: "Live demo verified at https://pekka-guard.vercel.app/ · Certificate issued at VIT Chennai (4–5 Dec 2026).",
+        },
+      ],
+      interpretations: [
+        {
+          type: "OBSERVED",
+          headline: "Layered pre-execution checks reduce blast radius without blocking safe workflows.",
+          detail: "Combining strict role policies with local LLM inspection catches both policy violations and obfuscated instructions.",
+        },
+      ],
+    },
   }
 ];
 
