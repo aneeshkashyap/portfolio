@@ -25,6 +25,9 @@ const siteSummary =
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portfolio-ksaneeshkashyap.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
   title: "Aneesh Kashyap | Software Engineering Candidate & Data Analyst",
   description: siteSummary,
   keywords: [
@@ -99,7 +102,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col font-sans selection:bg-[#00F5A0]/25 selection:text-[#E6F1FF] transition-colors duration-300"
+        className="min-h-full flex flex-col font-sans selection:bg-[var(--accent-soft)] selection:text-[var(--text-0)] transition-colors duration-300"
       >
         <script
           type="application/ld+json"
