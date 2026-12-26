@@ -394,3 +394,116 @@ input[type="range"].terminal-slider:focus-visible {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
 }
+<<<<<<< HEAD
+=======
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+/* Light Mode Scrollbars */
+.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border: 1px solid #94a3b8;
+}
+
+.light ::-webkit-scrollbar-thumb:hover {
+  background: #0891b2;
+}
+
+.light .custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.8);
+}
+
+.light .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+}
+
+
+
+/* ─────────────────────────────────────────────────────────
+   PORTFOLIO UI REFINEMENT — CHARCOAL / LIME / CLEAN
+   Keeps the existing Tailwind component structure intact.
+   ───────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+  --background: #0A0A0B;
+  --foreground: #F5F5F7;
+  --card-bg: #121316;
+  --card-border: rgba(255,255,255,.09);
+  --ui-bg: #0A0A0B;
+  --ui-surface: #121316;
+  --ui-surface-hover: #1A1C21;
+  --ui-text: #F5F5F7;
+  --ui-muted: #B8BCC4;
+  --ui-subtle: #858B96;
+  --ui-accent: #B5F23D;
+  --ui-accent-soft: rgba(181,242,61,.10);
+  --ui-accent-border: rgba(181,242,61,.28);
+}
+html.light, .light {
+  color-scheme: light;
+  --background: #FAFAF9;
+  --foreground: #0D0F12;
+  --card-bg: #FFFFFF;
+  --card-border: rgba(10,10,11,.10);
+  --ui-bg: #FAFAF9;
+  --ui-surface: #FFFFFF;
+  --ui-surface-hover: #F1F2F4;
+  --ui-text: #0D0F12;
+  --ui-muted: #374151;
+  --ui-subtle: #5B6270;
+  --ui-accent: #4D7C0F;
+  --ui-accent-soft: rgba(77,124,15,.10);
+  --ui-accent-border: rgba(77,124,15,.28);
+}
+html, body { background: var(--ui-bg); color: var(--ui-text); }
+body { font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif; line-height: 1.65; }
+h1,h2,h3,h4 { font-family: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, sans-serif; letter-spacing: -.035em; }
+code,pre,.font-mono { font-family: var(--font-jetbrains-mono), "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+::selection { background: var(--ui-accent-soft); color: var(--ui-text); }
+:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+
+/* Unify legacy utility colours without changing component logic. */
+.text-cyan-300,.text-cyan-400,.text-emerald-300,.text-emerald-400 { color: var(--ui-accent) !important; }
+.bg-cyan-500,.bg-cyan-400,.bg-emerald-500,.bg-emerald-400 { background-color: var(--ui-accent) !important; }
+.border-cyan-500\/20,.border-cyan-500\/30,.border-cyan-500\/40,
+.border-emerald-500\/20,.border-emerald-500\/30,.border-emerald-500\/40 { border-color: var(--ui-accent-border) !important; }
+.bg-cyan-500\/5,.bg-cyan-500\/10,.bg-cyan-500\/15,.bg-cyan-500\/20,
+.bg-emerald-500\/5,.bg-emerald-500\/10,.bg-emerald-500\/15,.bg-emerald-500\/20 { background-color: var(--ui-accent-soft) !important; }
+.text-purple-300,.text-purple-400,.text-violet-300,.text-violet-400 { color: var(--ui-muted) !important; }
+.bg-zinc-950\/95,.bg-zinc-950\/90,.bg-zinc-950\/85,.bg-zinc-950\/80,.bg-zinc-950\/75,.bg-zinc-950\/70,.bg-zinc-950\/60 {
+  background-color: color-mix(in srgb, var(--ui-surface) 92%, transparent) !important;
+}
+.bg-zinc-900\/90,.bg-zinc-900\/80,.bg-zinc-900\/70,.bg-zinc-900\/60 {
+  background-color: color-mix(in srgb, var(--ui-surface-hover) 88%, transparent) !important;
+}
+.border-zinc-800,.border-zinc-800\/80,.border-zinc-800\/60,.border-zinc-700 { border-color: var(--card-border) !important; }
+.shadow-cyan-500\/20,.shadow-cyan-500\/10 { --tw-shadow-color: transparent !important; }
+
+/* Clean, non-animated page atmosphere. */
+.portfolio-atmosphere {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.035), transparent 48%), var(--ui-bg);
+}
+::-webkit-scrollbar-track { background: var(--ui-bg); }
+::-webkit-scrollbar-thumb { background: #414650; border-color: var(--ui-bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--ui-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+>>>>>>> c3f2062e0f5c03a03108e21afd2de3ec04588de5
