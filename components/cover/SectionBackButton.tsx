@@ -15,28 +15,14 @@ export type PortfolioSectionId =
   | "contact";
 
 interface SectionBackButtonProps {
-  activeSection: PortfolioSectionId;
   onBack: () => void;
-  onSelectSection: (section: PortfolioSectionId) => void;
   onOpenCommandPalette: () => void;
   onOpenResume: () => void;
   onOpenTerminal: () => void;
 }
 
-const QUICK_SECTIONS: { id: PortfolioSectionId; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "projects", label: "Projects" },
-  { id: "data-lab", label: "Data Lab" },
-  { id: "skills", label: "Skills" },
-  { id: "certificates", label: "Certificates" },
-  { id: "experience", label: "Experience" },
-  { id: "contact", label: "Contact" },
-];
-
 export function SectionBackButton({
-  activeSection,
   onBack,
-  onSelectSection,
   onOpenCommandPalette,
   onOpenResume,
   onOpenTerminal,
@@ -60,30 +46,6 @@ export function SectionBackButton({
           <span className="hidden sm:inline">Back to Navigation</span>
           <span className="sm:hidden">Menu</span>
         </button>
-
-        {/* Center Compact Quick Switcher (Desktop) */}
-        <nav
-          aria-label="Quick section navigation"
-          className="hidden xl:flex items-center gap-0.5 p-1 rounded-full border border-[var(--border)] bg-[var(--bg-1)]"
-        >
-          {QUICK_SECTIONS.map((sec) => {
-            const active = activeSection === sec.id;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => onSelectSection(sec.id)}
-                className={`px-3 py-1.5 rounded-full font-sans text-xs font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold border border-[var(--accent-border)]"
-                    : "text-[var(--text-1)] hover:text-[var(--text-0)]"
-                }`}
-              >
-                {sec.label}
-              </button>
-            );
-          })}
-        </nav>
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 shrink-0">

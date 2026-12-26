@@ -77,9 +77,7 @@ export function PortfolioSectionRenderer({
       className="relative z-20 min-h-screen w-full flex flex-col"
     >
       <SectionBackButton
-        activeSection={section}
         onBack={onBackToGrid}
-        onSelectSection={onSelectSection}
         onOpenCommandPalette={onOpenCommandPalette}
         onOpenResume={onOpenResume}
         onOpenTerminal={onOpenTerminal}
