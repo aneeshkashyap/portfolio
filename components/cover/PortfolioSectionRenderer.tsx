@@ -47,6 +47,7 @@ interface PortfolioSectionRendererProps {
   onOpenResume: () => void;
   onOpenAtsScore: () => void;
   onOpenCommandPalette: () => void;
+  onOpenTerminal: () => void;
 }
 
 export function PortfolioSectionRenderer({
@@ -62,6 +63,7 @@ export function PortfolioSectionRenderer({
   onOpenResume,
   onOpenAtsScore,
   onOpenCommandPalette,
+  onOpenTerminal,
 }: PortfolioSectionRendererProps) {
   const reducedMotion = useReducedMotionSafe();
 
@@ -80,6 +82,7 @@ export function PortfolioSectionRenderer({
         onSelectSection={onSelectSection}
         onOpenCommandPalette={onOpenCommandPalette}
         onOpenResume={onOpenResume}
+        onOpenTerminal={onOpenTerminal}
       />
 
       <main id="main-content" className="flex-1 w-full">

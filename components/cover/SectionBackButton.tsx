@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowLeft, Search, FileText, Sun, Moon } from "lucide-react";
+import { ArrowLeft, Search, FileText, Sun, Moon, Terminal } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/lib/hooks";
 
@@ -20,6 +20,7 @@ interface SectionBackButtonProps {
   onSelectSection: (section: PortfolioSectionId) => void;
   onOpenCommandPalette: () => void;
   onOpenResume: () => void;
+  onOpenTerminal: () => void;
 }
 
 const QUICK_SECTIONS: { id: PortfolioSectionId; label: string }[] = [
@@ -38,6 +39,7 @@ export function SectionBackButton({
   onSelectSection,
   onOpenCommandPalette,
   onOpenResume,
+  onOpenTerminal,
 }: SectionBackButtonProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
@@ -85,6 +87,16 @@ export function SectionBackButton({
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenTerminal}
+            aria-label="Open Developer Terminal"
+            title="Developer Terminal (`)"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--border)] text-[var(--text-1)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] font-mono text-[11px] transition-colors"
+          >
+            <Terminal size={13} />
+          </button>
+
           <button
             type="button"
             onClick={onOpenCommandPalette}

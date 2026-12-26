@@ -27,6 +27,8 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Bar } from "@/components/charts/Bar";
 import { Line } from "@/components/charts/Line";
+import { ProjectArchitectureExplorer } from "@/components/sections/ProjectArchitectureExplorer";
+import { GitHubActivity } from "@/components/sections/GitHubActivity";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
 interface ProjectsProps {
@@ -543,6 +545,12 @@ export function Projects({
           })}
         </div>
       )}
+
+      {/* Interactive Project Architecture Explorer */}
+      <ProjectArchitectureExplorer />
+
+      {/* Live Public GitHub Repositories */}
+      <GitHubActivity />
 
       {/* Post-Projects Recruiter Bar */}
       <GlowCard className="mt-8">

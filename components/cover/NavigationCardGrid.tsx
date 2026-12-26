@@ -14,6 +14,7 @@ import {
   FileText,
   Sun,
   Moon,
+  Terminal,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { GithubIcon, LinkedinIcon } from "@/components/Icons";
@@ -25,6 +26,7 @@ interface NavigationCardGridProps {
   onSelectSection: (section: NavCardItem["id"] | "contact") => void;
   onBackToCover: () => void;
   onOpenResume: () => void;
+  onOpenTerminal: () => void;
 }
 
 const NAV_CARDS: NavCardItem[] = [
@@ -76,6 +78,7 @@ export function NavigationCardGrid({
   onSelectSection,
   onBackToCover,
   onOpenResume,
+  onOpenTerminal,
 }: NavigationCardGridProps) {
   const reducedMotion = useReducedMotionSafe();
   const { resolvedTheme, setTheme } = useTheme();
@@ -121,6 +124,17 @@ export function NavigationCardGrid({
           >
             <LinkedinIcon size={14} />
           </a>
+
+          <button
+            type="button"
+            onClick={onOpenTerminal}
+            aria-label="Open Developer Terminal"
+            title="Developer Terminal (`)"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[var(--border)] bg-[var(--bg-1)] hover:border-[var(--accent-border)] font-mono text-xs text-[var(--text-1)] hover:text-[var(--accent)] transition-colors"
+          >
+            <Terminal size={13} />
+            <span>CLI</span>
+          </button>
 
           <button
             type="button"

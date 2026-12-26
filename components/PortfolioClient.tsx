@@ -7,6 +7,7 @@ import projects, { Project } from "@/data/projects";
 import certificatesData, { CertificateData } from "@/data/certificates";
 import { WorkstationBackground } from "@/components/layout/WorkstationBackground";
 import { AneeshAI } from "@/components/layout/AneeshAI";
+import { DevTerminal } from "@/components/layout/DevTerminal";
 import { PortfolioCover } from "@/components/cover/PortfolioCover";
 import { NavigationCardGrid } from "@/components/cover/NavigationCardGrid";
 import { PortfolioSectionRenderer } from "@/components/cover/PortfolioSectionRenderer";
@@ -53,6 +54,7 @@ export default function PortfolioClient({ page }: PortfolioClientProps) {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [resumeTab, setResumeTab] = useState<"resume" | "ats-score">("resume");
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isTerminalOpen, setIsTerminalOpen] = useState(false);
   const [selectedToolFilter, setSelectedToolFilter] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [certModalState, setCertModalState] = useState<{
@@ -149,18 +151,23 @@ export default function PortfolioClient({ page }: PortfolioClientProps) {
   );
 
   useEffect(() => {
-    const onSlash = (e: KeyboardEvent) => {
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+    const onShortcut = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) {
         return;
       }
-      e.preventDefault();
-      setIsPaletteOpen(true);
+      if (e.key === "/") {
+        e.preventDefault();
+        setIsPaletteOpen(true);
+      } else if (e.key === "`") {
+        e.preventDefault();
+        setIsTerminalOpen((prev) => !prev);
+      }
     };
-    window.addEventListener("keydown", onSlash);
-    return () => window.removeEventListener("keydown", onSlash);
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
   }, []);
 
   const handleOpenResume = useCallback(() => {
@@ -216,6 +223,7 @@ export default function PortfolioClient({ page }: PortfolioClientProps) {
             onSelectSection={openSection}
             onBackToCover={openCover}
             onOpenResume={handleOpenResume}
+            onOpenTerminal={() => setIsTerminalOpen(true)}
           />
         )}
 
@@ -234,11 +242,18 @@ export default function PortfolioClient({ page }: PortfolioClientProps) {
             onOpenResume={handleOpenResume}
             onOpenAtsScore={handleOpenAtsScore}
             onOpenCommandPalette={() => setIsPaletteOpen(true)}
+            onOpenTerminal={() => setIsTerminalOpen(true)}
           />
         )}
       </AnimatePresence>
 
       <AneeshAI />
+
+      <DevTerminal
+        isOpen={isTerminalOpen}
+        onClose={() => setIsTerminalOpen(false)}
+        onOpenSection={openSection}
+      />
 
       {/* Modals & Command Palette */}
       <CommandPalette
