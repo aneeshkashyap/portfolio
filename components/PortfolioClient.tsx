@@ -2,56 +2,24 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import Lenis from "lenis";
+import { AnimatePresence } from "framer-motion";
 import projects, { Project } from "@/data/projects";
 import certificatesData, { CertificateData } from "@/data/certificates";
 import { WorkstationBackground } from "@/components/layout/WorkstationBackground";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { BootIntro } from "@/components/layout/BootIntro";
-import { PageTransitionLoader } from "@/components/layout/PageTransitionLoader";
 import { AneeshAI } from "@/components/layout/AneeshAI";
-import { Hero } from "@/components/sections/Hero";
-import { AnalystSnapshot } from "@/components/sections/AnalystSnapshot";
-import { Competencies } from "@/components/sections/Competencies";
-import { Projects } from "@/components/sections/Projects";
-import { Stack } from "@/components/sections/Stack";
-import { Certificates } from "@/components/sections/Certificates";
-import { Experience } from "@/components/sections/Experience";
-import { Contact } from "@/components/sections/Contact";
-import { useHotkeys, useReducedMotionSafe } from "@/lib/hooks";
+import { PortfolioCover } from "@/components/cover/PortfolioCover";
+import { NavigationCardGrid } from "@/components/cover/NavigationCardGrid";
+import { PortfolioSectionRenderer } from "@/components/cover/PortfolioSectionRenderer";
+import { PortfolioSectionId } from "@/components/cover/SectionBackButton";
+import { useHotkeys } from "@/lib/hooks";
 
-export type PageRoute =
-  | "overview"
-  | "projects"
-  | "data-lab"
-  | "skills"
-  | "certificates"
-  | "experience"
-  | "contact";
+export type PageRoute = PortfolioSectionId;
+
+type ViewState = "cover" | "grid" | "section";
 
 interface PortfolioClientProps {
   page?: PageRoute;
 }
-
-const DataLab = dynamic(
-  () => import("@/components/sections/DataLab").then((mod) => mod.DataLab),
-  {
-    ssr: false,
-    loading: () => (
-      <section
-        id="playground"
-        className="w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-10 relative z-10"
-      >
-        <div className="h-80 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] animate-pulse flex items-center justify-center font-mono text-xs text-[var(--text-muted)]">
-          Loading Interactive EDA Lab...
-        </div>
-      </section>
-    ),
-  }
-);
 
 const ProjectNotebookModal = dynamic(
   () =>
@@ -79,9 +47,9 @@ const ResumeModal = dynamic(() => import("@/components/ResumeModal"), {
   ssr: false,
 });
 
-export default function PortfolioClient({ page = "overview" }: PortfolioClientProps) {
-  const router = useRouter();
-  const reducedMotion = useReducedMotionSafe();
+export default function PortfolioClient({ page }: PortfolioClientProps) {
+  const [view, setView] = useState<ViewState>(() => (page && page !== "overview" ? "section" : "cover"));
+  const [activeSection, setActiveSection] = useState<PortfolioSectionId>(page ?? "overview");
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [resumeTab, setResumeTab] = useState<"resume" | "ats-score">("resume");
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -92,28 +60,6 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
     tab: "certificate" | "story" | "presentation" | "verification";
   }>({ index: null, tab: "certificate" });
 
-  // Smooth scrolling via Lenis, disabled automatically under reduced motion
-  useEffect(() => {
-    if (reducedMotion) return;
-    const lenis = new Lenis({
-      duration: 1.05,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, [reducedMotion]);
-
   // Deep-link URL hash support (#project=<id>)
   useEffect(() => {
     const hash = window.location.hash;
@@ -121,8 +67,18 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
     const id = hash.replace("#project=", "").trim();
     const match = projects.find((p) => p.id === id);
     if (!match) return;
-    const timer = window.setTimeout(() => setSelectedProject(match), 0);
+    const timer = window.setTimeout(() => {
+      setActiveSection("projects");
+      setView("section");
+      setSelectedProject(match);
+    }, 0);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  const openSection = useCallback((section: PortfolioSectionId) => {
+    setActiveSection(section);
+    setView("section");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const openProjectCaseStudy = useCallback((project: Project) => {
@@ -138,7 +94,7 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
     setSelectedProject(null);
     if (window.location.hash.startsWith("#project=")) {
       try {
-        window.history.replaceState(null, "", "#projects");
+        window.history.replaceState(null, "", window.location.pathname);
       } catch {
         // Ignore history errors
       }
@@ -176,21 +132,12 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
     setIsResumeOpen(true);
   }, []);
 
-  const handleSelectToolFromCompetencies = useCallback(
-    (tool: string) => {
-      setSelectedToolFilter(tool);
-      if (page !== "projects") {
-        router.push("/projects");
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    },
-    [page, router]
-  );
-
-  const handleScrollToPlayground = useCallback(() => {
-    router.push("/data-lab");
-  }, [router]);
+  const handleSelectToolFromCompetencies = useCallback((tool: string) => {
+    setSelectedToolFilter(tool);
+    setActiveSection("projects");
+    setView("section");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   const handleOpenCertificate = useCallback(
     (
@@ -204,70 +151,54 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
   );
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-[var(--bg-0)] text-[var(--text-0)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[9999] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[var(--bg-0)] focus:text-[var(--green)] focus:border focus:border-[var(--green)] font-mono text-xs font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[9999] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[var(--bg-0)] focus:text-[var(--accent)] focus:border focus:border-[var(--accent)] font-mono text-xs font-semibold"
       >
         Skip to main content
       </a>
-      <BootIntro />
-      <PageTransitionLoader pageKey={page} />
+
       <WorkstationBackground />
 
-      <Navbar
-        onOpenResume={handleOpenResume}
-        onOpenAtsScore={handleOpenAtsScore}
-        onOpenCommandPalette={() => setIsPaletteOpen(true)}
-      />
+      <AnimatePresence mode="wait">
+        {view === "cover" && (
+          <PortfolioCover
+            key="state-cover"
+            onExplore={() => setView("grid")}
+          />
+        )}
 
-      <main
-        id="main-content"
-        className={`relative z-10 flex-1 w-full ${page !== "overview" ? "pt-14 sm:pt-16" : ""}`}
-      >
-        <motion.div
-          key={page}
-          initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {page === "overview" && (
-            <>
-              <Hero onOpenResume={handleOpenResume} onOpenAtsScore={handleOpenAtsScore} />
-              <AnalystSnapshot />
-              <Competencies onSelectToolFilter={handleSelectToolFromCompetencies} />
-            </>
-          )}
+        {view === "grid" && (
+          <NavigationCardGrid
+            key="state-grid"
+            onSelectSection={openSection}
+            onBackToCover={() => setView("cover")}
+            onOpenResume={handleOpenResume}
+          />
+        )}
 
-          {page === "projects" && (
-            <Projects
-              selectedToolFilter={selectedToolFilter}
-              onClearToolFilter={() => setSelectedToolFilter(null)}
-              onSelectToolFilter={setSelectedToolFilter}
-              onOpenCaseStudy={openProjectCaseStudy}
-              onOpenPlayground={handleScrollToPlayground}
-              onOpenResume={handleOpenResume}
-              onOpenAtsScore={handleOpenAtsScore}
-            />
-          )}
-
-          {page === "data-lab" && <DataLab />}
-
-          {page === "skills" && <Stack onOpenProject={openProjectCaseStudy} />}
-
-          {page === "certificates" && (
-            <Certificates onOpenCertificate={handleOpenCertificate} />
-          )}
-
-          {page === "experience" && <Experience />}
-
-          {page === "contact" && (
-            <Contact onOpenResume={handleOpenResume} onOpenAtsScore={handleOpenAtsScore} />
-          )}
-        </motion.div>
-      </main>
-
-      <Footer />
+        {view === "section" && (
+          <PortfolioSectionRenderer
+            key={`state-section-${activeSection}`}
+            section={activeSection}
+            selectedToolFilter={selectedToolFilter}
+            onClearToolFilter={() => setSelectedToolFilter(null)}
+            onSelectToolFilter={setSelectedToolFilter}
+            onSelectToolFromCompetencies={handleSelectToolFromCompetencies}
+            onSelectSection={openSection}
+            onBackToGrid={() => {
+              setView("grid");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onOpenCaseStudy={openProjectCaseStudy}
+            onOpenCertificate={handleOpenCertificate}
+            onOpenResume={handleOpenResume}
+            onOpenAtsScore={handleOpenAtsScore}
+            onOpenCommandPalette={() => setIsPaletteOpen(true)}
+          />
+        )}
+      </AnimatePresence>
 
       <AneeshAI />
 
@@ -284,7 +215,7 @@ export default function PortfolioClient({ page = "overview" }: PortfolioClientPr
       <ProjectNotebookModal
         project={selectedProject}
         onClose={closeProjectCaseStudy}
-        onOpenPlayground={handleScrollToPlayground}
+        onOpenPlayground={() => openSection("data-lab")}
       />
 
       <CertificateInspectModal
